@@ -7,164 +7,219 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#121316);--card:light-dark(#fff,#1c1d22);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#6b6b6b,#9a9aa2);--line:light-dark(#e2e0db,#2c2d33);--acc:#0a5cff;--soft:light-dark(#eef3ff,#1a2233)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#121316);--card:light-dark(#fff,#1c1d22);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#6b6b6b,#9a9aa2);--line:light-dark(#e2e0db,#2c2d33);--acc:#0a5cff;--soft:light-dark(#eef3ff,#1a2233);--okc:#13a05a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-header{padding:16px max(4vw,14px) 6px;max-width:1240px;margin:auto}
-h1{font-size:26px;line-height:1.1;margin:0;font-weight:800}
-#status{margin:4px 0 0;color:var(--mute);font-size:14px}
-.wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;padding:10px max(4vw,14px) 28px;max-width:1240px;margin:auto;align-items:start}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:861px){.stagecol{position:sticky;top:10px}}
-.stage{--ar:1.333;position:relative;width:min(100%,calc(70vh * var(--ar)));aspect-ratio:var(--ar);margin:auto;background:#0d0d0f;border-radius:18px;overflow:hidden}
+.col{max-width:720px;margin:auto;padding:14px max(4vw,14px) 32px}
+h1{font-size:24px;line-height:1.1;margin:0 0 10px;font-weight:800}
+.prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.prog button{all:unset;cursor:default;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);text-align:center}
+.prog button i{height:5px;border-radius:3px;background:var(--line)}
+.prog button.done{cursor:pointer;color:var(--ink)}.prog button.done i{background:var(--acc)}
+.prog button.cur{color:var(--acc);font-weight:700}.prog button.cur i{background:var(--acc)}
+.prog button:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
+.stage{--ar:1.333;position:relative;width:min(100%,calc(58vh * var(--ar)));aspect-ratio:var(--ar);margin:0 auto 14px;background:#0d0d0f;border-radius:18px;overflow:hidden}
 .mirror{position:absolute;inset:0;transform:scaleX(-1)}.mirror.flat{transform:none}
 .mirror video,.mirror canvas{position:absolute;inset:0;width:100%;height:100%}
-.ph{position:absolute;left:0;right:0;bottom:0;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;text-align:center;font-size:14px}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.on{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.flash.on{animation:none}}
+.hint{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;text-align:center;font-size:15px;font-weight:600}
 [hidden]{display:none!important}
-.chip{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap}
-.chip span{background:rgba(0,0,0,.62);color:#fff;padding:5px 10px;border-radius:999px;font-size:13px}
-.chip span.ok::before{content:"● ";color:#3ddc84}.chip span.no::before{content:"● ";color:#ffb020}
-.row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+h2{font-size:22px;line-height:1.15;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 12px}
+h3{font-size:15px;margin:18px 0 8px}
+.big{font-size:34px;font-weight:800;line-height:1.05;margin:4px 0}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks li{display:flex;align-items:center;gap:10px;font-size:15px}
+.checks li::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;box-sizing:border-box}
+.checks li.ok::before{background:var(--okc) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 12l4 4 8-8" stroke="white" stroke-width="3" fill="none"/></svg>') center/16px no-repeat;border-color:var(--okc)}
+.checks li span{color:var(--mute);font-size:13px;margin-left:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button,.btn{font:inherit;font-weight:600;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible,select:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.panel+.panel{margin-top:14px}
-h2{font-size:18px;margin:0 0 4px;line-height:1.2}
-h3{font-size:14px;margin:14px 0 6px;color:var(--mute);font-weight:600}
-.big{font-size:30px;font-weight:800;line-height:1.1;margin:2px 0}
-.note{color:var(--mute);font-size:13px;margin:6px 0 0}
-.empty{color:var(--mute);font-size:15px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.trait{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
-.sw{width:38px;height:38px;border-radius:10px;flex:none;border:1px solid rgba(0,0,0,.12)}
-.trait b{display:block;font-size:13px;color:var(--mute);font-weight:600}
-select{font:inherit;font-size:15px;min-height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.meas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.meas div{background:var(--soft);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--mute)}.meas div b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.opt{flex-direction:column;height:auto;min-height:56px;padding:10px 8px;border-radius:14px;font-size:14px;gap:4px;text-align:center;line-height:1.2}
+.opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);background:var(--soft)}
+.opt small{color:var(--mute);font-weight:400;font-size:12px}
+.opt svg{width:48px;height:60px}
+.opt .dot{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.traits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trait{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:14px}
+.trait i{display:block;width:44px;height:44px;border-radius:50%;margin:0 auto 6px;border:1px solid rgba(0,0,0,.12)}
+.trait b{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.meas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.meas div{background:var(--soft);border-radius:10px;padding:6px 8px;font-size:11px;color:var(--mute);line-height:1.25}.meas b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:480px){.meas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum{display:flex;gap:14px;align-items:center}
+.sum img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;transform:scaleX(-1)}.sum img.flat{transform:none}
+.sum dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}.sum dt{color:var(--mute)}.sum dd{margin:0;font-weight:600}
 .shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .shape{border:1px solid var(--line);border-radius:12px;padding:8px 4px 6px;text-align:center;font-size:13px}
-.shape svg{width:100%;height:30px}
-.shape.avoid{opacity:.55;border-style:dashed}
+.shape svg{width:100%;height:30px}.shape.avoid{opacity:.55;border-style:dashed}
 .pal{display:flex;flex-wrap:wrap;gap:8px}
-.pal span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);width:64px;text-align:center}
-.pal span i{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);margin-bottom:3px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.card{border:1px solid var(--line);border-radius:14px;padding:10px}
-.card svg{width:100%;height:44px}
-.card b{display:block;font-size:14px;line-height:1.25}
-.card small{color:var(--mute);font-size:12px}
-.tag{display:inline-block;background:var(--soft);color:var(--acc);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;margin-top:4px}
-.chk{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:10px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.pal span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);width:62px;text-align:center}
+.pal span i{width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.12);margin-bottom:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick{border:1px solid var(--line);border-radius:14px;padding:10px}
+.pick svg{width:100%;height:44px}
+.pick b{display:block;font-size:14px;line-height:1.25;margin-top:4px}.pick small{color:var(--mute);font-size:12px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tags span{background:var(--soft);color:var(--acc);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.pick.top{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 ul.tips{margin:6px 0 0;padding-left:18px}ul.tips li{margin:3px 0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
 </style>
 </head>
 <body>
-<header><h1>Asesor de lentes</h1><p id="status">Cargando detector facial…</p></header>
-<main class="wrap">
-  <section class="stagecol">
-    <div id="stage" class="stage">
-      <div class="mirror" id="mir"><video id="video" playsinline muted></video><canvas id="cap" hidden></canvas><canvas id="ov"></canvas></div>
-      <div class="chip" id="chips" hidden></div>
-      <div class="ph" id="ph"><span>Luz natural de frente, sin lentes y con el pelo despejado de la cara.</span>
-        <div class="row" style="margin:0"><button class="pri" id="start">Iniciar cámara</button><label class="btn">Subir foto<input type="file" id="file" accept="image/*" hidden></label></div></div>
+<div class="col">
+  <h1>Asesor de lentes</h1>
+  <nav class="prog" id="prog" aria-label="Pasos"></nav>
+
+  <div id="stage" class="stage">
+    <div class="mirror" id="mir"><video id="video" playsinline muted></video><canvas id="cap" hidden></canvas><canvas id="ov"></canvas></div>
+    <div class="count" id="count" hidden></div><div class="flash" id="flash"></div>
+    <div class="hint" id="hint">Activa la cámara para comenzar</div>
+  </div>
+
+  <!-- Paso 1 -->
+  <section class="card" id="s1">
+    <h2>Verifiquemos tu rostro</h2>
+    <p class="lead">Quítate los lentes, despeja la frente y ponte frente a una luz natural. La foto se toma sola cuando todo esté en verde.</p>
+    <ul class="checks" id="checks">
+      <li data-k="face">Rostro detectado</li>
+      <li data-k="front">Mirando de frente</li>
+      <li data-k="near">A buena distancia</li>
+      <li data-k="light">Buena iluminación</li>
+      <li data-k="still">Quieto un momento</li>
+    </ul>
+    <div class="row">
+      <button class="pri" id="start">Activar cámara</button>
+      <button id="snap" hidden>Tomar foto ahora</button>
+      <label class="btn">Usar una foto<input type="file" id="file" accept="image/*" hidden></label>
     </div>
-    <div class="row"><button class="pri" id="go" disabled>Analizar</button><button id="back" hidden>Volver a la cámara</button></div>
-    <div class="legend" id="legend" hidden>
-      <span><i style="background:#22d3ee"></i>Largo</span><span><i style="background:#facc15"></i>Frente</span><span><i style="background:#f472b6"></i>Pómulos</span><span><i style="background:#4ade80"></i>Mandíbula</span><span><i style="background:#fff"></i>Muestras de color</span>
-    </div>
+    <p class="note" id="status">Cargando detector facial…</p>
   </section>
 
-  <section>
-    <div class="panel" id="pShape">
-      <h2>Forma del rostro</h2>
-      <p class="empty" id="shapeEmpty">Toca “Analizar” para medir las proporciones de tu rostro.</p>
-      <div id="shapeRes" hidden>
-        <div class="big" id="shapeName"></div>
-        <p class="note" id="shapeWhy"></p>
-        <div class="meas" id="meas"></div>
-        <h3>¿No te representa? Corrígelo</h3>
-        <select id="selShape"></select>
-      </div>
-    </div>
-
-    <div class="panel" id="pColor">
-      <h2>Colorimetría</h2>
-      <p class="empty" id="colorEmpty">Se analizan la piel, los ojos y el pelo para estimar tu subtono y tu estación de color.</p>
-      <div id="colorRes" hidden>
-        <div class="big" id="seasonName"></div>
-        <p class="note" id="seasonWhy"></p>
-        <div class="grid2" style="margin-top:10px">
-          <div class="trait"><div class="sw" id="swSkin"></div><div style="flex:1"><b>Piel</b><span id="txSkin"></span></div></div>
-          <div class="trait"><div class="sw" id="swEye"></div><div style="flex:1"><b>Ojos</b><span id="txEye"></span></div></div>
-          <div class="trait"><div class="sw" id="swHair"></div><div style="flex:1"><b>Pelo</b><span id="txHair"></span></div></div>
-          <div class="trait"><div class="sw" id="swUnder"></div><div style="flex:1"><b>Subtono</b><span id="txUnder"></span></div></div>
-        </div>
-        <label class="chk"><input type="checkbox" id="wb" checked> Corregir la luz usando el blanco de los ojos</label>
-        <h3>Corrige si algo no calza</h3>
-        <div class="grid2"><select id="selUnder"></select><select id="selSeason"></select></div>
-      </div>
-    </div>
-
-    <div class="panel" id="pRec">
-      <h2>Lo que te recomendamos</h2>
-      <p class="empty" id="recEmpty">Aquí aparecerán las formas y colores de marco que mejor te quedan.</p>
-      <div id="recRes" hidden>
-        <h3>Formas de marco</h3><div class="shapes" id="recShapes"></div>
-        <ul class="tips" id="recTips"></ul>
-        <h3>Colores de marco</h3><div class="pal" id="recColors"></div>
-        <p class="note" id="recMetal"></p>
-        <h3>Del catálogo</h3><div class="cards" id="recCards"></div>
-        <p class="note">Catálogo de ejemplo. Cada óptica etiqueta sus marcos por forma y color.</p>
-        <div class="row" style="justify-content:flex-start"><a class="btn pri" href="probador-lentes.html">Probarme lentes</a></div>
-      </div>
-    </div>
-    <p class="note">Orientación de estilo, estimada a partir de la imagen: depende de la luz y la cámara. No reemplaza la asesoría de tu óptica.</p>
+  <!-- Paso 2 -->
+  <section class="card" id="s2" hidden>
+    <h2>Tu forma de rostro</h2>
+    <p class="lead" id="shapeLead"></p>
+    <div class="big" id="shapeName"></div>
+    <p class="note" id="shapeWhy"></p>
+    <div class="meas" id="meas"></div>
+    <div class="legend"><span><i style="background:#22d3ee"></i>Largo</span><span><i style="background:#facc15"></i>Frente</span><span><i style="background:#f472b6"></i>Pómulos</span><span><i style="background:#4ade80"></i>Mandíbula</span></div>
+    <h3>¿Te identificas con esta forma?</h3>
+    <div class="opts" id="shapeOpts"></div>
+    <div class="row"><button id="retake2">Repetir foto</button><button class="pri" id="next2">Continuar</button></div>
   </section>
-</main>
+
+  <!-- Paso 3 -->
+  <section class="card" id="s3" hidden>
+    <h2>Tus colores</h2>
+    <p class="lead">Esto es lo que vemos en la foto. Responde una pregunta para afinar tu subtono.</p>
+    <div class="traits">
+      <div class="trait"><i id="swSkin"></i><b>Piel</b><span id="txSkin"></span></div>
+      <div class="trait"><i id="swEye"></i><b>Ojos</b><span id="txEye"></span></div>
+      <div class="trait"><i id="swHair"></i><b>Pelo</b><span id="txHair"></span></div>
+    </div>
+    <h3>¿Qué joyas te quedan mejor?</h3>
+    <div class="opts" id="jewelOpts"></div>
+    <h3>Tu estación de color</h3>
+    <div class="big" id="seasonName"></div>
+    <p class="note" id="seasonWhy"></p>
+    <div class="pal" id="seasonPal" style="margin-top:10px"></div>
+    <div class="row"><button id="back3">Atrás</button><button class="pri" id="next3">Continuar</button></div>
+  </section>
+
+  <!-- Paso 4 -->
+  <section class="card" id="s4" hidden>
+    <h2>Cuéntanos qué buscas</h2>
+    <p class="lead">Con esto elegimos entre los marcos que ya te favorecen.</p>
+    <h3>¿Para qué los usarás?</h3><div class="opts" id="useOpts"></div>
+    <h3>¿Qué estilo te representa?</h3><div class="opts" id="styleOpts"></div>
+    <h3>¿Material preferido?</h3><div class="opts" id="matOpts"></div>
+    <div class="row"><button id="back4">Atrás</button><button class="pri" id="next4" disabled>Ver mis lentes</button></div>
+  </section>
+
+  <!-- Paso 5 -->
+  <section class="card" id="s5" hidden>
+    <h2>Tus lentes ideales</h2>
+    <div class="sum" style="margin:12px 0 4px"><img id="sumImg" alt="Tu foto"><dl id="sumDl"></dl></div>
+    <h3>Del catálogo, para ti</h3><div class="cards" id="picks"></div>
+    <p class="note">Catálogo de ejemplo. Cada óptica carga sus marcos con forma, color, material y estilo.</p>
+    <h3>Formas que te favorecen</h3><div class="shapes" id="recShapes"></div>
+    <ul class="tips" id="recTips"></ul>
+    <h3>Tus colores de marco</h3><div class="pal" id="recColors"></div>
+    <p class="note" id="recMetal"></p>
+    <div class="row">
+      <a class="btn pri" href="probador-lentes.html">Probármelos</a>
+      <a class="btn" id="wa" target="_blank" rel="noopener">Enviar a mi óptica</a>
+      <button id="copy">Copiar resumen</button>
+      <button id="restart">Empezar de nuevo</button>
+    </div>
+  </section>
+  <p class="note">Orientación de estilo estimada a partir de la imagen; depende de la luz y la cámara. No reemplaza la asesoría de tu óptica.</p>
+</div>
+
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
 {
+// Número de WhatsApp de la óptica (formato internacional sin +, ej. 56912345678). Vacío = el cliente elige el contacto.
+const OPTICA_WHATSAPP = '';
+
 const $ = id => document.getElementById(id);
-const video = $('video'), cap = $('cap'), ov = $('ov'), stage = $('stage');
+const video = $('video'), cap = $('cap'), ov = $('ov');
 const say = t => $('status').textContent = t;
+const hint = t => $('hint').textContent = t;
 
 // ================= Conocimiento de estilo =================
 const FACES = {
-  ovalado:{n:'Ovalado', rec:['wayfarer','rectangular','cuadrado','aviador','geometrico','gato'], avoid:['oversize'],
+  ovalado:{n:'Ovalado', rec:['wayfarer','rectangular','cuadrado','aviador','geometrico','gato'], avoid:['oversize'], d:'M30 4C46 4 54 20 54 40S46 76 30 76 6 60 6 40 14 4 30 4Z',
     tips:['Tu rostro es equilibrado: casi cualquier forma te queda bien.','Elige un marco del mismo ancho que tu rostro, no más ancho.']},
-  redondo:{n:'Redondo', rec:['rectangular','cuadrado','wayfarer','geometrico','browline'], avoid:['redondo','ovalado'],
-    tips:['Los marcos angulosos dan estructura y alargan visualmente el rostro.','Un puente alto y marcos más anchos que altos te favorecen.']},
-  cuadrado:{n:'Cuadrado', rec:['redondo','ovalado','gato','aviador'], avoid:['cuadrado','rectangular','geometrico'],
+  redondo:{n:'Redondo', rec:['rectangular','cuadrado','wayfarer','geometrico','browline'], avoid:['redondo','ovalado'], d:'M30 12C47 12 56 24 56 42S47 72 30 72 4 60 4 42 13 12 30 12Z',
+    tips:['Los marcos angulosos dan estructura y alargan visualmente el rostro.','Busca marcos más anchos que altos.']},
+  cuadrado:{n:'Cuadrado', rec:['redondo','ovalado','gato','aviador'], avoid:['cuadrado','rectangular','geometrico'], d:'M10 10H50Q55 10 55 16V60Q55 72 44 72H16Q5 72 5 60V16Q5 10 10 10Z',
     tips:['Las curvas suavizan una mandíbula marcada.','Marcos finos o en metal equilibran los rasgos fuertes.']},
-  corazon:{n:'Corazón', rec:['aviador','ovalado','redondo','wayfarer'], avoid:['gato','browline','oversize'],
-    tips:['Busca marcos más anchos en la parte inferior para equilibrar la frente.','Evita adornos o colores fuertes en la parte superior.']},
-  alargado:{n:'Alargado', rec:['oversize','cuadrado','wayfarer','redondo','browline'], avoid:['rectangular'],
+  corazon:{n:'Corazón', rec:['aviador','ovalado','redondo','wayfarer'], avoid:['gato','browline','oversize'], d:'M8 14Q8 6 18 6H42Q52 6 52 14Q52 40 30 76Q8 40 8 14Z',
+    tips:['Marcos más anchos abajo equilibran una frente amplia.','Evita adornos o colores fuertes en la parte superior.']},
+  alargado:{n:'Alargado', rec:['oversize','cuadrado','wayfarer','redondo','browline'], avoid:['rectangular'], d:'M30 2C44 2 50 12 50 26V56C50 70 42 78 30 78S10 70 10 56V26C10 12 16 2 30 2Z',
     tips:['Marcos altos y profundos acortan visualmente el rostro.','Un puente bajo o con detalle también ayuda.']},
-  diamante:{n:'Diamante', rec:['gato','ovalado','browline','redondo'], avoid:['rectangular','geometrico'],
-    tips:['Resalta los pómulos con marcos que destaquen arriba, como ojo de gato o browline.','Las formas ovaladas suavizan la frente y el mentón estrechos.']}
+  diamante:{n:'Diamante', rec:['gato','ovalado','browline','redondo'], avoid:['rectangular','geometrico'], d:'M30 4Q40 14 54 36Q44 60 30 76Q16 60 6 36Q20 14 30 4Z',
+    tips:['Resalta los pómulos con marcos que destaquen arriba, como ojo de gato o browline.','Las formas ovaladas suavizan frente y mentón estrechos.']}
 };
 const FRAMES = {wayfarer:'Wayfarer', rectangular:'Rectangular', cuadrado:'Cuadrado', redondo:'Redondo', ovalado:'Ovalado', gato:'Ojo de gato', aviador:'Aviador', oversize:'Oversize', browline:'Browline', geometrico:'Geométrico'};
 const SEASONS = {
-  primavera:{n:'Primavera', why:'Subtono cálido y colores claros y luminosos.', pal:[['Dorado','#c9a24a'],['Miel','#c98a3c'],['Coral','#e8735a'],['Carey claro','#b07a45'],['Verde manzana','#8bbf5a'],['Beige','#d8c3a0']]},
-  verano:{n:'Verano', why:'Subtono frío y bajo contraste entre piel, ojos y pelo.', pal:[['Plateado','#b8bcc4'],['Rosa empolvado','#d9a5b3'],['Gris perla','#a9adb5'],['Azul suave','#7a9cc6'],['Lavanda','#a99ad1'],['Transparente','#e6e9ee']]},
-  otono:{n:'Otoño', why:'Subtono cálido con tonos más profundos o intensos.', pal:[['Carey','#6b3f1f'],['Café','#5a3a22'],['Oliva','#6b6b2e'],['Mostaza','#c49a2c'],['Cobre','#b4673a'],['Dorado mate','#a88a4a']]},
-  invierno:{n:'Invierno', why:'Subtono frío y alto contraste entre piel y pelo.', pal:[['Negro','#151515'],['Plateado brillante','#d0d4da'],['Azul marino','#1d2d5a'],['Rojo intenso','#b0102a'],['Blanco','#f4f4f4'],['Gunmetal','#4a4f57']]}
+  primavera:{n:'Primavera', why:'Te favorecen colores claros, cálidos y luminosos.', pal:[['Dorado','#c9a24a'],['Miel','#c98a3c'],['Coral','#e8735a'],['Carey claro','#b07a45'],['Verde manzana','#8bbf5a'],['Beige','#d8c3a0']]},
+  verano:{n:'Verano', why:'Te favorecen colores suaves y fríos, de poco contraste.', pal:[['Plateado','#b8bcc4'],['Rosa empolvado','#d9a5b3'],['Gris perla','#a9adb5'],['Azul suave','#7a9cc6'],['Lavanda','#a99ad1'],['Transparente','#e6e9ee']]},
+  otono:{n:'Otoño', why:'Te favorecen colores cálidos, profundos e intensos.', pal:[['Carey','#6b3f1f'],['Café','#5a3a22'],['Oliva','#6b6b2e'],['Mostaza','#c49a2c'],['Cobre','#b4673a'],['Dorado mate','#a88a4a']]},
+  invierno:{n:'Invierno', why:'Te favorecen colores fríos e intensos, de alto contraste.', pal:[['Negro','#151515'],['Plateado brillante','#d0d4da'],['Azul marino','#1d2d5a'],['Rojo intenso','#b0102a'],['Blanco','#f4f4f4'],['Gunmetal','#4a4f57']]}
 };
 const UNDER = {calido:'Cálido', neutro:'Neutro', frio:'Frío'};
-const METAL = {calido:'Metales: dorado, oro rosa o cobre.', frio:'Metales: plateado o gunmetal.', neutro:'Metales: te quedan tanto dorados como plateados.'};
+const METAL = {calido:'En metal, prefiere dorado, oro rosa o cobre.', frio:'En metal, prefiere plateado o gunmetal.', neutro:'En metal, te quedan tanto dorados como plateados.'};
+const JEWEL = {dorado:['Dorado','#d4af37','calido'], plateado:['Plateado','#c0c4cc','frio'], ambos:['Ambos','linear-gradient(135deg,#d4af37 50%,#c0c4cc 50%)','neutro'], nose:['No sé','transparent',null]};
+const USES = {diario:'Uso diario', pantalla:'Computador y lectura', sol:'Lentes de sol', ocasion:'Ocasiones especiales'};
+const STYLES = {clasico:'Clásico', moderno:'Moderno', atrevido:'Atrevido', discreto:'Discreto'};
+const MATS = {acetato:'Acetato', metal:'Metal', igual:'Me da igual'};
+// [nombre, forma, color, material, estilos, tipo]
 const CATALOG = [
-  ['Wayfarer negro','wayfarer','Negro'], ['Redondo carey','redondo','Carey'], ['Aviador dorado','aviador','Dorado'], ['Ojo de gato rojo','gato','Rojo intenso'],
-  ['Rectangular marino','rectangular','Azul marino'], ['Ovalado plateado','ovalado','Plateado'], ['Cuadrado miel','cuadrado','Miel'], ['Browline cobre','browline','Cobre'],
-  ['Oversize rosa','oversize','Rosa empolvado'], ['Hexagonal oliva','geometrico','Oliva'], ['Redondo lavanda','redondo','Lavanda'], ['Rectangular coral','rectangular','Coral'],
-  ['Aviador plateado','aviador','Plateado brillante'], ['Ojo de gato carey claro','gato','Carey claro'], ['Cuadrado gunmetal','cuadrado','Gunmetal'], ['Ovalado café','ovalado','Café']
+  ['Wayfarer negro','wayfarer','Negro','acetato',['clasico','moderno'],'optico'], ['Redondo carey','redondo','Carey','acetato',['clasico','discreto'],'optico'],
+  ['Aviador dorado','aviador','Dorado','metal',['clasico','atrevido'],'sol'], ['Ojo de gato rojo','gato','Rojo intenso','acetato',['atrevido'],'optico'],
+  ['Rectangular marino','rectangular','Azul marino','acetato',['discreto','clasico'],'optico'], ['Ovalado plateado','ovalado','Plateado','metal',['discreto'],'optico'],
+  ['Cuadrado miel','cuadrado','Miel','acetato',['moderno'],'optico'], ['Browline cobre','browline','Cobre','metal',['clasico','moderno'],'optico'],
+  ['Oversize rosa','oversize','Rosa empolvado','acetato',['atrevido','moderno'],'sol'], ['Hexagonal oliva','geometrico','Oliva','metal',['moderno','atrevido'],'optico'],
+  ['Redondo lavanda','redondo','Lavanda','acetato',['moderno'],'optico'], ['Rectangular coral','rectangular','Coral','acetato',['atrevido'],'optico'],
+  ['Aviador plateado','aviador','Plateado brillante','metal',['clasico'],'sol'], ['Ojo de gato carey claro','gato','Carey claro','acetato',['clasico','moderno'],'optico'],
+  ['Cuadrado gunmetal','cuadrado','Gunmetal','metal',['discreto','moderno'],'optico'], ['Ovalado café','ovalado','Café','acetato',['discreto'],'optico'],
+  ['Wayfarer carey sol','wayfarer','Carey','acetato',['clasico'],'sol'], ['Oversize negro sol','oversize','Negro','acetato',['atrevido'],'sol']
 ];
 const colorHex = name => { for (const s of Object.values(SEASONS)) for (const [n, h] of s.pal) if (n === name) return h; return '#333'; };
 
-// Dibujo simple de marcos (SVG)
 function lensPath(shape, cx, cy, w, h){
   if (shape === 'geometrico'){ const p = []; for (let i = 0; i < 6; i++){ const a = Math.PI/6 + i*Math.PI/3; p.push(`${(cx + w/2*Math.cos(a)*1.08).toFixed(1)},${(cy + h/2*Math.sin(a)*1.1).toFixed(1)}`); } return 'M' + p.join('L') + 'Z'; }
   const n = {wayfarer:4, rectangular:6, cuadrado:6, redondo:2, ovalado:2.2, gato:3.6, aviador:2.5, oversize:4, browline:3}[shape] || 4, pts = [];
@@ -180,8 +235,7 @@ function lensPath(shape, cx, cy, w, h){
   return 'M' + pts.join('L') + 'Z';
 }
 function frameSvg(shape, color, sw = 3.2){
-  const dims = {redondo:[34,34], cuadrado:[36,34], rectangular:[40,24], ovalado:[40,28], oversize:[44,38], aviador:[40,34], gato:[40,27], wayfarer:[38,28], browline:[38,28], geometrico:[36,32]}[shape] || [38,28];
-  const [w, h] = dims, g = 10;
+  const [w, h] = {redondo:[34,34], cuadrado:[36,34], rectangular:[40,24], ovalado:[40,28], oversize:[44,38], aviador:[40,34], gato:[40,27], wayfarer:[38,28], browline:[38,28], geometrico:[36,32]}[shape] || [38,28], g = 10;
   const L = lensPath(shape, 80 - g/2 - w/2, 22, w, h), R = lensPath(shape, 80 + g/2 + w/2, 22, w, h);
   const extra = shape === 'browline' ? `<path d="M${80 - g/2 - w} ${22 - h/2 + 2}H${80 + g/2 + w}" stroke="${color}" stroke-width="${sw*2.4}" stroke-linecap="round"/>` : '';
   return `<svg viewBox="0 0 160 44" aria-hidden="true"><path d="${L} ${R} M${80 - g/2} 19Q80 15 ${80 + g/2} 19" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"/>${extra}</svg>`;
@@ -197,11 +251,9 @@ function lab([r, g, b]){
   return [116*fy - 16, 500*(fx - fy), 200*(fy - fz)];
 }
 const hex = ([r, g, b]) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-// Muestra píxeles en un círculo (o anillo) y devuelve la mediana por canal, con filtro opcional
 function sample(ctx, x, y, r, opt = {}){
-  const x0 = Math.max(0, Math.floor(x - r)), y0 = Math.max(0, Math.floor(y - r)), s = Math.ceil(r*2) + 1;
-  const W = ctx.canvas.width, H = ctx.canvas.height;
-  if (x0 >= W || y0 >= H) return null;
+  const x0 = Math.max(0, Math.floor(x - r)), y0 = Math.max(0, Math.floor(y - r)), s = Math.ceil(r*2) + 1, W = ctx.canvas.width, H = ctx.canvas.height;
+  if (x0 >= W || y0 >= H || r < 1) return null;
   const d = ctx.getImageData(x0, y0, Math.min(s, W - x0), Math.min(s, H - y0));
   let px = [];
   for (let j = 0; j < d.height; j++) for (let i = 0; i < d.width; i++){
@@ -218,156 +270,165 @@ function sample(ctx, x, y, r, opt = {}){
 }
 
 // ================= Análisis =================
-let landmarker = null, stream = null, lastFace = null, frozen = false, lastT = -1, A = null;
 const geo = (f, W, H) => { const P = i => [f[i].x*W, f[i].y*H, f[i].z*W]; const D = (a, b) => { const p = P(a), q = P(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }; return {P, D}; };
-
 function faceShape(f, W, H){
   const {P, D} = geo(f, W, H);
   const C = D(234, 454), F = D(54, 284), J = D(172, 397), L = D(10, 152);
-  const ch = P(152), a = P(172), b = P(397);
-  const v1 = [a[0] - ch[0], a[1] - ch[1]], v2 = [b[0] - ch[0], b[1] - ch[1]];
+  const ch = P(152), a = P(172), b = P(397), v1 = [a[0] - ch[0], a[1] - ch[1]], v2 = [b[0] - ch[0], b[1] - ch[1]];
   const ang = Math.acos((v1[0]*v2[0] + v1[1]*v2[1]) / (Math.hypot(...v1)*Math.hypot(...v2))) * 180/Math.PI;
   const rl = L/C, rf = F/C, rj = J/C;
-  // Proporciones de referencia (ajustables con más fotos reales)
+  // Proporciones de referencia: valores iniciales, ajustables con fotos reales
   const dL = rl - 1.18, dF = rf - 0.78, dJ = rj - 0.78, dA = (ang - 100)/20;
   const sc = {
     ovalado: 0.55 - 2.5*(Math.abs(dL) + Math.abs(dF) + Math.abs(dJ)) - 0.3*Math.abs(dA),
-    alargado: 7*dL - 0.2,
-    redondo: -5*dL + 0.6*dA - 3*Math.max(0, dJ) - 0.1,
-    cuadrado: 6*dJ - 3*dL + 0.8*dA - 0.1,
-    corazon: 6*(dF - dJ) - 0.8*dA - 0.15,
-    diamante: -4*(dF + dJ) - 0.6*dA - 0.25
+    alargado: 7*dL - 0.2, redondo: -5*dL + 0.6*dA - 3*Math.max(0, dJ) - 0.1,
+    cuadrado: 6*dJ - 3*dL + 0.8*dA - 0.1, corazon: 6*(dF - dJ) - 0.8*dA - 0.15, diamante: -4*(dF + dJ) - 0.6*dA - 0.25
   };
-  const best = Object.entries(sc).sort((p, q) => q[1] - p[1]);
-  const why = [];
-  if (dL > 0.06) why.push('rostro más largo que ancho'); else if (dL < -0.06) why.push('rostro casi tan ancho como largo');
-  if (dF - dJ > 0.06) why.push('frente más ancha que la mandíbula'); else if (dJ - dF > 0.06) why.push('mandíbula más ancha que la frente');
-  if (dA > 0.4) why.push('mentón ancho'); else if (dA < -0.4) why.push('mentón en punta');
-  if (rf < 0.72 && rj < 0.72) why.push('pómulos marcadamente más anchos');
+  const best = Object.entries(sc).sort((p, q) => q[1] - p[1]), why = [];
+  if (dL > 0.06) why.push('tu rostro es más largo que ancho'); else if (dL < -0.06) why.push('tu rostro es casi tan ancho como largo');
+  if (dF - dJ > 0.06) why.push('tu frente es más ancha que la mandíbula'); else if (dJ - dF > 0.06) why.push('tu mandíbula es más ancha que la frente');
+  if (dA > 0.4) why.push('tu mentón es ancho'); else if (dA < -0.4) why.push('tu mentón es en punta');
+  if (rf < 0.72 && rj < 0.72) why.push('tus pómulos destacan');
   return {shape:best[0][0], second:best[1][0], why, m:{rl, rf, rj, ang}};
 }
-
-function colors(ctx, f, W, H, useWB){
-  const {P, D} = geo(f, W, H);
-  const C = D(234, 454), L = D(10, 152), pts = [];
+function colors(ctx, f, W, H){
+  const {P, D} = geo(f, W, H), C = D(234, 454), L = D(10, 152), pts = [];
   const at = (i, r, o) => { const p = P(i); pts.push([p[0], p[1], r]); return sample(ctx, p[0], p[1], r, o); };
-  // Blanco de los ojos (esclerótica) como referencia de luz
+  // Blanco de los ojos como referencia de la luz
   const scl = [];
-  for (const [ir, c1, c2] of [[468, 33, 133], [473, 263, 362]]){
-    const pi = P(ir), irR = D(ir === 468 ? 469 : 474, ir === 468 ? 471 : 476)/2;
-    for (const c of [c1, c2]){ const pc = P(c); const t = 0.55, x = pi[0] + (pc[0] - pi[0])*t, y = pi[1] + (pc[1] - pi[1])*t; pts.push([x, y, irR*0.35]); const s = sample(ctx, x, y, irR*0.35, {brightest:0.5}); if (s) scl.push(s); }
+  for (const [ir, a, b, c1, c2] of [[468, 469, 471, 33, 133], [473, 474, 476, 263, 362]]){
+    const pi = P(ir), irR = D(a, b)/2;
+    for (const c of [c1, c2]){ const pc = P(c), x = pi[0] + (pc[0] - pi[0])*0.55, y = pi[1] + (pc[1] - pi[1])*0.55; const s = sample(ctx, x, y, irR*0.35, {brightest:0.5}); if (s) scl.push(s); }
   }
-  let gain = [1, 1, 1], cast = 0;
-  if (scl.length){
-    const avg = [0, 1, 2].map(k => scl.reduce((a, s) => a + s[k], 0)/scl.length), g = (avg[0] + avg[1] + avg[2])/3;
-    cast = Math.max(...avg) - Math.min(...avg);
-    if (useWB && g > 60) gain = avg.map(v => Math.max(0.75, Math.min(1.35, g/Math.max(1, v))));
-  }
-  const wb = c => c && c.map((v, k) => v*gain[k]);
-  const r = C*0.035;
+  let gain = [1, 1, 1];
+  if (scl.length){ const avg = [0, 1, 2].map(k => scl.reduce((s, v) => s + v[k], 0)/scl.length), g = (avg[0] + avg[1] + avg[2])/3; if (g > 60) gain = avg.map(v => Math.max(0.75, Math.min(1.35, g/Math.max(1, v)))); }
+  const wb = c => c && c.map((v, k) => v*gain[k]), r = C*0.035;
   const skins = [at(50, r, {trim:0.2}), at(280, r, {trim:0.2}), at(151, r, {trim:0.2})].filter(Boolean).map(wb);
-  const skin = [0, 1, 2].map(k => skins.reduce((a, s) => a + s[k], 0)/skins.length);
+  const skin = [0, 1, 2].map(k => skins.reduce((s, v) => s + v[k], 0)/skins.length);
   const eyes = [];
-  for (const [ir, a, b] of [[468, 469, 471], [473, 474, 476]]){
-    const R = D(a, b)/2, p = P(ir); pts.push([p[0], p[1], R*0.85]);
-    const s = sample(ctx, p[0], p[1], R*0.85, {inner:R*0.4, trim:0.2}); if (s) eyes.push(wb(s));
-  }
-  const eye = eyes.length ? [0, 1, 2].map(k => eyes.reduce((a, s) => a + s[k], 0)/eyes.length) : [80, 60, 45];
-  const top = P(10), chin = P(152), ux = (top[0] - chin[0])/L, uy = (top[1] - chin[1])/L;
-  const hx = top[0] + ux*L*0.17, hy = top[1] + uy*L*0.17; pts.push([hx, hy, r*1.3]);
-  const hairS = hy > 0 ? sample(ctx, hx, hy, r*1.3, {trim:0.2}) : null;
-  const hair = hairS ? wb(hairS) : null;
+  for (const [ir, a, b] of [[468, 469, 471], [473, 474, 476]]){ const R = D(a, b)/2, p = P(ir); pts.push([p[0], p[1], R*0.85]); const s = sample(ctx, p[0], p[1], R*0.85, {inner:R*0.4, trim:0.2}); if (s) eyes.push(wb(s)); }
+  const eye = eyes.length ? [0, 1, 2].map(k => eyes.reduce((s, v) => s + v[k], 0)/eyes.length) : [80, 60, 45];
+  const top = P(10), chin = P(152), hx = top[0] + (top[0] - chin[0])/L*L*0.17, hy = top[1] + (top[1] - chin[1])/L*L*0.17;
+  pts.push([hx, hy, r*1.3]);
+  const hs = hy > 0 ? sample(ctx, hx, hy, r*1.3, {trim:0.2}) : null, hair = hs ? wb(hs) : null;
   const Ls = lab(skin), Le = lab(eye), Lh = hair ? lab(hair) : null;
   const hue = Math.atan2(Ls[2], Ls[1])*180/Math.PI;
   const under = hue >= 58 ? 'calido' : hue <= 50 ? 'frio' : 'neutro';
-  const depth = Ls[0] > 68 ? 'clara' : Ls[0] > 52 ? 'media' : 'profunda';
-  let eyeName;
-  if (Le[0] < 28) eyeName = 'Café oscuro';
-  else if (Le[2] < 4 && Le[0] > 35) eyeName = Le[1] < 1 ? 'Azul o gris' : 'Gris';
-  else if (Le[1] < 6 && Le[2] > 8 && Le[0] > 35) eyeName = 'Verde o avellana';
-  else eyeName = 'Café';
-  let hairName = 'No visible', hairDeep = 30;
+  const depth = Ls[0] > 68 ? 'Clara' : Ls[0] > 52 ? 'Media' : 'Profunda';
+  const eyeName = Le[0] < 28 ? 'Café oscuro' : (Le[2] < 4 && Le[0] > 35) ? (Le[1] < 1 ? 'Azul o gris' : 'Gris') : (Le[1] < 6 && Le[2] > 8 && Le[0] > 35) ? 'Verde o avellana' : 'Café';
+  let hairName = 'No visible', hairL = null;
   if (Lh){
-    const chroma = Math.hypot(Lh[1], Lh[2]);
-    hairDeep = Lh[0];
+    const chroma = Math.hypot(Lh[1], Lh[2]); hairL = Lh[0];
     hairName = Lh[0] < 22 ? 'Negro' : Lh[0] < 35 ? 'Castaño oscuro' : Lh[0] < 50 ? (Lh[2] > 18 && Lh[1] > 10 ? 'Cobrizo' : 'Castaño claro') : (chroma < 10 ? 'Canoso o platinado' : 'Rubio');
-    if (Math.abs(Lh[0] - Ls[0]) < 6 && chroma < 12) hairName = 'No visible';
+    if (Math.abs(Lh[0] - Ls[0]) < 6 && chroma < 12){ hairName = 'No visible'; hairL = null; }
   }
-  const contrast = Math.abs(Ls[0] - (hairName === 'No visible' ? Le[0] : Math.min(hairDeep, Le[0] + 10)));
-  const warm = under === 'calido' || (under === 'neutro' && hue >= 54);
-  const season = warm ? (Ls[0] > 62 && contrast < 38 ? 'primavera' : 'otono') : (contrast >= 38 ? 'invierno' : 'verano');
-  return {skin, eye, hair, Ls, hue, under, depth, eyeName, hairName, contrast, season, cast, pts};
+  const contrast = Math.abs(Ls[0] - (hairL == null ? Le[0] : Math.min(hairL, Le[0] + 10)));
+  return {skin, eye, hair, Ls, hue, under, depth, eyeName, hairName, contrast, pts};
 }
-
+const seasonOf = (under, co) => {
+  const warm = under === 'calido' || (under === 'neutro' && co.hue >= 54);
+  return warm ? (co.Ls[0] > 62 && co.contrast < 38 ? 'primavera' : 'otono') : (co.contrast >= 38 ? 'invierno' : 'verano');
+};
 function drawOverlay(f, W, H, pts){
   ov.width = W; ov.height = H; const x = ov.getContext('2d'); x.clearRect(0, 0, W, H);
   const {P} = geo(f, W, H), lw = Math.max(2, W/320);
   const line = (a, b, c) => { const p = P(a), q = P(b); x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); for (const r of [p, q]){ x.fillStyle = c; x.beginPath(); x.arc(r[0], r[1], lw*1.6, 0, 7); x.fill(); } };
   line(10, 152, '#22d3ee'); line(54, 284, '#facc15'); line(234, 454, '#f472b6'); line(172, 397, '#4ade80');
-  x.setLineDash([lw*2, lw*2]); line(152, 172, 'rgba(74,222,128,.7)'); line(152, 397, 'rgba(74,222,128,.7)'); x.setLineDash([]);
-  x.strokeStyle = '#fff'; x.lineWidth = lw*0.8;
+  x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = lw*0.8;
   for (const [px, py, r] of pts){ x.beginPath(); x.arc(px, py, Math.max(r, lw*2), 0, 7); x.stroke(); }
 }
 const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
-function drawLive(f, W, H){
+function drawLive(f, W, H, allOk){
   ov.width = W; ov.height = H; const x = ov.getContext('2d'); x.clearRect(0, 0, W, H);
   if (!f) return;
-  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = Math.max(2, W/400); x.beginPath();
+  x.strokeStyle = allOk ? '#3ddc84' : 'rgba(255,255,255,.8)'; x.lineWidth = Math.max(3, W/300); x.beginPath();
   OVAL.forEach((i, k) => { const px = f[i].x*W, py = f[i].y*H; k ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath(); x.stroke();
 }
-function quality(f, W, H){
-  const {P, D} = geo(f, W, H);
-  const yaw = D(1, 234)/D(1, 454), size = D(234, 454)/W;
-  const c = cap.getContext('2d', {willReadFrequently:true});
-  const s = sample(c, P(151)[0], P(151)[1], D(234, 454)*0.08);
-  const lum = s ? (s[0]*0.3 + s[1]*0.59 + s[2]*0.11) : 128;
-  return {front:yaw > 0.8 && yaw < 1.25, near:size > 0.28, light:lum > 70 && lum < 225, lum};
-}
 
-// ================= Resultados =================
-const sel = (id, opts) => { $(id).innerHTML = Object.entries(opts).map(([k, v]) => `<option value="${k}">${typeof v === 'string' ? v : v.n}</option>`).join(''); };
-sel('selShape', FACES); sel('selUnder', UNDER); sel('selSeason', SEASONS);
-const fmt = v => v.toFixed(2).replace('.', ',');
-function showAll(){
-  if (!A) return;
-  const fs = A.face, co = A.col;
-  $('shapeEmpty').hidden = $('colorEmpty').hidden = $('recEmpty').hidden = true;
-  $('shapeRes').hidden = $('colorRes').hidden = $('recRes').hidden = false;
-  const shape = $('selShape').value, season = $('selSeason').value, under = $('selUnder').value;
-  $('shapeName').textContent = FACES[shape].n;
-  $('shapeWhy').textContent = shape === fs.shape ? `Detectado por: ${fs.why.length ? fs.why.join(', ') : 'proporciones equilibradas'}. Segunda opción: ${FACES[fs.second].n.toLowerCase()}.` : 'Elegido por ti.';
-  $('meas').innerHTML = [['Largo/ancho', fmt(fs.m.rl)], ['Frente/pómulos', fmt(fs.m.rf)], ['Mandíbula/pómulos', fmt(fs.m.rj)], ['Ángulo mentón', Math.round(fs.m.ang) + '°']].map(([l, v]) => `<div>${l}<b>${v}</b></div>`).join('');
-  $('seasonName').textContent = SEASONS[season].n;
-  $('seasonWhy').textContent = (season === co.season ? '' : 'Elegida por ti. ') + SEASONS[season].why + (co.cast > 28 && !$('wb').checked ? ' La luz tiene un tono marcado: activa la corrección o usa luz natural.' : '');
-  $('swSkin').style.background = hex(co.skin); $('txSkin').textContent = co.depth[0].toUpperCase() + co.depth.slice(1);
+// ================= Estado del asistente =================
+const ST = {step:1, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:'igual', photo:'', flat:false};
+const STEPS = ['Rostro', 'Forma', 'Color', 'Estilo', 'Resultado'];
+function go(n){
+  ST.step = n; ST.done = Math.max(ST.done, n - 1);
+  for (let i = 1; i <= 5; i++) $('s' + i).hidden = i !== n;
+  $('stage').hidden = n > 3;
+  $('prog').innerHTML = STEPS.map((s, i) => `<button data-s="${i + 1}" class="${i + 1 === n ? 'cur' : i + 1 <= ST.done ? 'done' : ''}" ${i + 1 <= ST.done && i + 1 !== n ? '' : 'tabindex="-1"'}><i></i>${s}</button>`).join('');
+  if (n === 2) renderShape(); if (n === 3) renderColor(); if (n === 4) renderPrefs(); if (n === 5) renderResult();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+$('prog').onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = +b.dataset.s; if (s <= ST.done && s !== ST.step && (s === 1 ? true : ST.face)) s === 1 ? retake() : go(s); };
+const optBtns = (id, opts, cur, extra = () => '') => { $(id).innerHTML = Object.entries(opts).map(([k, v]) => `<button class="opt" data-k="${k}" aria-pressed="${k === cur}">${extra(k, v)}${typeof v === 'string' ? v : v.n || v[0]}</button>`).join(''); };
+
+function renderShape(){
+  const fs = ST.face, sh = ST.shape;
+  $('shapeLead').textContent = sh === fs.shape ? 'Según las proporciones de tu rostro, eres:' : 'Elegiste:';
+  $('shapeName').textContent = FACES[sh].n;
+  $('shapeWhy').textContent = sh === fs.shape ? (fs.why.length ? 'Porque ' + fs.why.join(', ') + '.' : 'Tus proporciones son equilibradas.') : '';
+  const fm = v => v.toFixed(2).replace('.', ',');
+  $('meas').innerHTML = [['Largo / ancho', fm(fs.m.rl)], ['Frente / pómulos', fm(fs.m.rf)], ['Mandíbula / pómulos', fm(fs.m.rj)], ['Ángulo del mentón', Math.round(fs.m.ang) + '°']].map(([l, v]) => `<div>${l}<b>${v}</b></div>`).join('');
+  const order = [fs.shape, fs.second, ...Object.keys(FACES).filter(k => k !== fs.shape && k !== fs.second)];
+  $('shapeOpts').innerHTML = order.map((k, i) => `<button class="opt" data-k="${k}" aria-pressed="${k === sh}"><svg viewBox="0 0 60 80" aria-hidden="true"><path d="${FACES[k].d}" fill="none" stroke="currentColor" stroke-width="3"/></svg>${FACES[k].n}<small>${i === 0 ? 'Detectada' : i === 1 ? 'También posible' : '&nbsp;'}</small></button>`).join('');
+}
+$('shapeOpts').onclick = e => { const b = e.target.closest('button'); if (b){ ST.shape = b.dataset.k; renderShape(); } };
+
+function renderColor(){
+  const co = ST.col;
+  $('swSkin').style.background = hex(co.skin); $('txSkin').textContent = co.depth;
   $('swEye').style.background = hex(co.eye); $('txEye').textContent = co.eyeName;
   $('swHair').style.background = co.hair ? hex(co.hair) : 'transparent'; $('txHair').textContent = co.hairName;
-  $('swUnder').style.background = under === 'calido' ? 'linear-gradient(135deg,#e7b97a,#c98a3c)' : under === 'frio' ? 'linear-gradient(135deg,#d9c6d6,#9aa7c9)' : 'linear-gradient(135deg,#e7b97a,#9aa7c9)';
-  $('txUnder').textContent = UNDER[under] + (under === co.under ? '' : ' (elegido)');
-  const F = FACES[shape], S = SEASONS[season];
-  $('recShapes').innerHTML = F.rec.map(s => `<div class="shape">${frameSvg(s, 'currentColor')}${FRAMES[s]}</div>`).join('') + F.avoid.map(s => `<div class="shape avoid" title="Mejor evitar">${frameSvg(s, 'currentColor')}Evitar: ${FRAMES[s].toLowerCase()}</div>`).join('');
-  $('recTips').innerHTML = F.tips.map(t => `<li>${t}</li>`).join('');
+  optBtns('jewelOpts', JEWEL, ST.jewel, (k, v) => `<span class="dot" style="background:${v[1]}"></span>`);
+  ST.under = ST.jewel && JEWEL[ST.jewel][2] ? JEWEL[ST.jewel][2] : co.under;
+  ST.season = seasonOf(ST.under, co);
+  const S = SEASONS[ST.season];
+  $('seasonName').textContent = S.n;
+  $('seasonWhy').textContent = `Subtono ${UNDER[ST.under].toLowerCase()}${ST.jewel && ST.jewel !== 'nose' ? ' (según tu respuesta)' : ' (estimado en la foto)'}. ${S.why}`;
+  $('seasonPal').innerHTML = S.pal.map(([n, h]) => `<span><i style="background:${h}"></i>${n}</span>`).join('');
+}
+$('jewelOpts').onclick = e => { const b = e.target.closest('button'); if (b){ ST.jewel = b.dataset.k; renderColor(); } };
+
+function renderPrefs(){
+  optBtns('useOpts', USES, ST.use); optBtns('styleOpts', STYLES, ST.style); optBtns('matOpts', MATS, ST.mat);
+  $('next4').disabled = !(ST.use && ST.style);
+}
+for (const [id, key] of [['useOpts', 'use'], ['styleOpts', 'style'], ['matOpts', 'mat']]) $(id).onclick = e => { const b = e.target.closest('button'); if (b){ ST[key] = b.dataset.k; renderPrefs(); } };
+
+function picks(){
+  const F = FACES[ST.shape], pal = SEASONS[ST.season].pal.map(p => p[0]);
+  return CATALOG.map(([n, s, c, m, st, t]) => {
+    let sc = 0; const why = [];
+    if (F.rec.includes(s)){ sc += 3; why.push('Forma ideal'); } if (F.avoid.includes(s)) sc -= 4;
+    if (pal.includes(c)){ sc += 2; why.push('Tu paleta'); }
+    if (st.includes(ST.style)){ sc += 1.5; why.push('Tu estilo'); }
+    if (ST.mat !== 'igual'){ if (m === ST.mat){ sc += 1; why.push(m === 'metal' ? 'Metal' : 'Acetato'); } else sc -= 1; }
+    if (ST.use === 'sol'){ if (t === 'sol'){ sc += 2; why.push('De sol'); } else sc -= 1; } else if (t === 'sol') sc -= 3;
+    if (ST.use === 'ocasion' && st.includes('atrevido')) sc += 0.5;
+    return {n, s, c, sc, why};
+  }).filter(x => x.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, 6);
+}
+function summary(){
+  return `Hola, hice el asesor de lentes y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat]}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Me pueden asesorar?`;
+}
+function renderResult(){
+  const F = FACES[ST.shape], S = SEASONS[ST.season];
+  $('sumImg').src = ST.photo; $('sumImg').hidden = !ST.photo; $('sumImg').classList.toggle('flat', ST.flat);
+  $('sumDl').innerHTML = `<dt>Rostro</dt><dd>${F.n}</dd><dt>Estación</dt><dd>${S.n}</dd><dt>Subtono</dt><dd>${UNDER[ST.under]}</dd><dt>Busco</dt><dd>${USES[ST.use]}, ${STYLES[ST.style].toLowerCase()}</dd>`;
+  const P = picks();
+  $('picks').innerHTML = P.length ? P.map((x, i) => `<div class="pick${i < 2 ? ' top' : ''}">${frameSvg(x.s, colorHex(x.c), 3.6)}<b>${x.n}</b><small>${FRAMES[x.s]} · ${x.c}</small><div class="tags">${x.why.map(w => `<span>${w}</span>`).join('')}</div></div>`).join('') : '<p class="note">No encontramos marcos del catálogo que cumplan todo. Prueba con "Me da igual" en material.</p>';
+  $('recShapes').innerHTML = F.rec.map(s => `<div class="shape">${frameSvg(s, 'currentColor')}${FRAMES[s]}</div>`).join('') + F.avoid.map(s => `<div class="shape avoid">${frameSvg(s, 'currentColor')}Evitar: ${FRAMES[s].toLowerCase()}</div>`).join('');
+  const tips = [...F.tips]; if (ST.use === 'pantalla') tips.push('Para pantallas, pide cristales con filtro de luz azul.'); if (ST.use === 'sol') tips.push('En lentes de sol, verifica que tengan protección UV400.');
+  $('recTips').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
   $('recColors').innerHTML = S.pal.map(([n, h]) => `<span><i style="background:${h}"></i>${n}</span>`).join('');
-  $('recMetal').textContent = METAL[under];
-  const palNames = S.pal.map(p => p[0]);
-  const scored = CATALOG.map(([n, s, c]) => ({n, s, c, sc:(F.rec.includes(s) ? 2 : 0) - (F.avoid.includes(s) ? 3 : 0) + (palNames.includes(c) ? 2 : 0)})).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 6);
-  $('recCards').innerHTML = scored.length ? scored.map(x => `<div class="card">${frameSvg(x.s, colorHex(x.c), 3.6)}<b>${x.n}</b><small>${FRAMES[x.s]} · ${x.c}</small>${x.sc >= 4 ? '<br><span class="tag">Ideal para ti</span>' : ''}</div>`).join('') : '<p class="empty">No hay marcos del catálogo que calcen; revisa los colores recomendados.</p>';
+  $('recMetal').textContent = METAL[ST.under];
+  $('wa').href = `https://wa.me/${OPTICA_WHATSAPP}?text=${encodeURIComponent(summary())}`;
 }
-for (const id of ['selShape', 'selUnder', 'selSeason']) $(id).onchange = showAll;
-$('wb').onchange = () => { if (!A) return; A.col = colors(cap.getContext('2d', {willReadFrequently:true}), A.f, cap.width, cap.height, $('wb').checked); $('selUnder').value = A.col.under; $('selSeason').value = A.col.season; drawOverlay(A.f, cap.width, cap.height, A.col.pts); showAll(); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(summary()); $('copy').textContent = 'Copiado ✓'; setTimeout(() => $('copy').textContent = 'Copiar resumen', 1800); } catch { $('copy').textContent = 'No se pudo copiar'; } };
+$('next2').onclick = () => go(3); $('back3').onclick = () => go(2); $('next3').onclick = () => go(4);
+$('back4').onclick = () => go(3); $('next4').onclick = () => go(5);
+$('retake2').onclick = () => retake();
+$('restart').onclick = () => { Object.assign(ST, {jewel:null, use:null, style:null, mat:'igual'}); ST.done = 0; retake(); };
 
-function analyze(f){
-  const W = cap.width, H = cap.height, ctx = cap.getContext('2d', {willReadFrequently:true});
-  const face = faceShape(f, W, H), col = colors(ctx, f, W, H, $('wb').checked);
-  A = {f, face, col};
-  $('selShape').value = face.shape; $('selUnder').value = col.under; $('selSeason').value = col.season;
-  drawOverlay(f, W, H, col.pts); showAll();
-  $('legend').hidden = false; $('chips').hidden = true;
-  say('Análisis listo. Puedes corregir cualquier resultado y las recomendaciones se actualizan.');
-  if (matchMedia('(max-width:860px)').matches) $('pShape').scrollIntoView({behavior:'smooth', block:'start'});
-}
-
-// ================= Cámara y foto =================
+// ================= Cámara y captura automática =================
+let landmarker = null, stream = null, lastFace = null, live = false, lastT = -1, okSince = 0, counting = false, countTimer = 0, noseHist = [];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 (async () => {
@@ -375,66 +436,96 @@ const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/f
     const fs = await FilesetResolver.forVisionTasks(MP);
     const opts = d => ({baseOptions:{modelAssetPath:MODEL, delegate:d}, runningMode:'VIDEO', numFaces:1});
     try { landmarker = await FaceLandmarker.createFromOptions(fs, opts('GPU')); } catch { landmarker = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
-    say('Listo. Inicia la cámara o sube una foto de frente.');
+    say('Listo. Activa la cámara o usa una foto de frente.');
   } catch (e){ say('No se pudo cargar el detector facial: ' + e.message); }
 })();
 
-$('start').onclick = async () => {
+async function startCam(){
   try {
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:1280}, height:{ideal:960}}, audio:false});
-    video.srcObject = stream; await video.play();
-    stage.style.setProperty('--ar', (video.videoWidth/video.videoHeight).toFixed(4));
+    if (!stream){
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:1280}, height:{ideal:960}}, audio:false});
+      video.srcObject = stream; await video.play();
+    }
+    $('stage').style.setProperty('--ar', (video.videoWidth/video.videoHeight).toFixed(4));
     cap.width = video.videoWidth; cap.height = video.videoHeight;
-    $('mir').classList.remove('flat'); frozen = false; cap.hidden = true; video.hidden = false;
-    $('ph').hidden = true; $('chips').hidden = false; $('go').disabled = false; $('back').hidden = true; $('legend').hidden = true;
-    say('Centra tu rostro dentro de la guía y toca “Analizar”.');
+    $('mir').classList.remove('flat'); ST.flat = false; cap.hidden = true; video.hidden = false;
+    live = true; okSince = 0; noseHist = []; $('start').hidden = true; $('snap').hidden = false;
+    hint('Centra tu rostro en la pantalla');
+    say(landmarker ? 'Mantén el rostro dentro de la guía.' : 'Esperando el detector facial…');
   } catch (e){ say('No se pudo abrir la cámara. Revisa los permisos y que la página esté en HTTPS. (' + e.name + ')'); }
-};
-$('go').onclick = () => {
-  if (!lastFace){ say('No veo un rostro. Acércate a la cámara y mira de frente.'); return; }
+}
+$('start').onclick = startCam;
+function retake(){ stopCount(); go(1); if (stream) startCam(); else { $('start').hidden = false; $('snap').hidden = true; cap.hidden = true; video.hidden = false; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); hint('Activa la cámara para comenzar'); } }
+function stopCount(){ counting = false; clearTimeout(countTimer); $('count').hidden = true; }
+function startCount(){
+  counting = true; let n = 3; $('count').hidden = false; $('count').textContent = n;
+  const tick = () => { n--; if (!counting) return; if (n <= 0){ $('count').hidden = true; counting = false; capture(); } else { $('count').textContent = n; countTimer = setTimeout(tick, 750); } };
+  countTimer = setTimeout(tick, 750);
+}
+function capture(){
+  if (!lastFace) return;
   cap.getContext('2d').drawImage(video, 0, 0, cap.width, cap.height);
-  frozen = true; cap.hidden = false; video.hidden = true;
-  $('go').disabled = true; $('back').hidden = false;
+  live = false; cap.hidden = false; video.hidden = true;
+  $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on');
   analyze(lastFace);
-};
-$('back').onclick = () => {
-  if (!stream){ $('ph').hidden = false; $('back').hidden = true; cap.hidden = true; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); return; }
-  frozen = false; cap.hidden = true; video.hidden = false; $('go').disabled = false; $('back').hidden = true; $('legend').hidden = true; $('chips').hidden = false;
-};
+}
+$('snap').onclick = () => { if (lastFace){ stopCount(); capture(); } else say('Aún no veo tu rostro.'); };
+function analyze(f){
+  const W = cap.width, H = cap.height, ctx = cap.getContext('2d', {willReadFrequently:true});
+  ST.f = f; ST.face = faceShape(f, W, H); ST.col = colors(ctx, f, W, H); ST.shape = ST.face.shape;
+  // miniatura para el resumen
+  const {P, D} = geo(f, W, H), c = P(6), s = D(234, 454)*1.25, t = document.createElement('canvas'); t.width = t.height = 168;
+  t.getContext('2d').drawImage(cap, c[0] - s/2, c[1] - s/2, s, s, 0, 0, 168, 168); ST.photo = t.toDataURL('image/jpeg', 0.85);
+  drawOverlay(f, W, H, ST.col.pts); hint('Foto tomada');
+  go(2);
+}
 $('file').onchange = async e => {
-  const file = e.target.files[0]; e.target.value = ''; if (!file || !landmarker){ if (!landmarker) say('Espera a que cargue el detector.'); return; }
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return; if (!landmarker){ say('Espera a que cargue el detector.'); return; }
   const img = new Image(); img.src = URL.createObjectURL(file);
   try { await img.decode(); } catch { say('No pude leer la imagen.'); return; }
   const k = Math.min(1, 1280/Math.max(img.naturalWidth, img.naturalHeight));
   cap.width = Math.round(img.naturalWidth*k); cap.height = Math.round(img.naturalHeight*k);
   cap.getContext('2d').drawImage(img, 0, 0, cap.width, cap.height);
-  stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
-  stage.style.setProperty('--ar', (cap.width/cap.height).toFixed(4));
-  $('mir').classList.add('flat'); frozen = true; cap.hidden = false; video.hidden = true; $('ph').hidden = true; $('chips').hidden = true;
-  $('go').disabled = true; $('back').hidden = false;
+  live = false; stopCount();
+  $('stage').style.setProperty('--ar', (cap.width/cap.height).toFixed(4));
+  $('mir').classList.add('flat'); ST.flat = true; cap.hidden = false; video.hidden = true;
   await landmarker.setOptions({runningMode:'IMAGE'});
   const r = landmarker.detect(cap);
   await landmarker.setOptions({runningMode:'VIDEO'}); lastT = -1;
   const f = r.faceLandmarks && r.faceLandmarks[0];
-  if (!f){ say('No encontré un rostro en la foto. Prueba con una foto de frente y bien iluminada.'); ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); return; }
+  if (!f){ say('No encontré un rostro en la foto. Usa una foto de frente y bien iluminada.'); ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); return; }
   analyze(f);
 };
 
+function setChecks(q){ for (const li of $('checks').children) li.classList.toggle('ok', !!q[li.dataset.k]); }
 function loop(){
   requestAnimationFrame(loop);
-  if (!stream || frozen || !landmarker || video.readyState < 2 || video.currentTime === lastT) return;
+  if (!stream || !live || !landmarker || video.readyState < 2 || video.currentTime === lastT) return;
   lastT = video.currentTime;
+  const W = video.videoWidth, H = video.videoHeight;
   const r = landmarker.detectForVideo(video, performance.now());
-  const f = r.faceLandmarks && r.faceLandmarks[0];
-  lastFace = f || null;
-  drawLive(f, video.videoWidth, video.videoHeight);
+  const f = r.faceLandmarks && r.faceLandmarks[0]; lastFace = f || null;
+  const q = {face:!!f};
   if (f){
-    cap.getContext('2d', {willReadFrequently:true}).drawImage(video, 0, 0, cap.width, cap.height);
-    const q = quality(f, video.videoWidth, video.videoHeight);
-    $('chips').innerHTML = `<span class="${q.front ? 'ok' : 'no'}">${q.front ? 'De frente' : 'Gira hacia la cámara'}</span><span class="${q.near ? 'ok' : 'no'}">${q.near ? 'Distancia bien' : 'Acércate'}</span><span class="${q.light ? 'ok' : 'no'}">${q.light ? 'Luz bien' : q.lum <= 70 ? 'Falta luz' : 'Demasiada luz'}</span>`;
-  } else $('chips').innerHTML = '<span class="no">Buscando rostro…</span>';
+    const {P, D} = geo(f, W, H), yaw = D(1, 234)/D(1, 454), size = D(234, 454)/W, n = P(1);
+    q.front = yaw > 0.82 && yaw < 1.22 && Math.abs(P(10)[0] - P(152)[0]) < D(234, 454)*0.12;
+    q.near = size > 0.3 && size < 0.75;
+    const c = cap.getContext('2d', {willReadFrequently:true}); c.drawImage(video, 0, 0, W, H);
+    const s = sample(c, P(151)[0], P(151)[1], D(234, 454)*0.08), lum = s ? s[0]*0.3 + s[1]*0.59 + s[2]*0.11 : 0;
+    q.light = lum > 75 && lum < 225;
+    noseHist.push([n[0], n[1]]); if (noseHist.length > 12) noseHist.shift();
+    const mv = noseHist.length > 6 ? Math.max(...noseHist.map(p => Math.hypot(p[0] - n[0], p[1] - n[1]))) : 1e9;
+    q.still = mv < W*0.012;
+    hint(!q.near ? (size <= 0.3 ? 'Acércate un poco' : 'Aléjate un poco') : !q.front ? 'Mira directo a la cámara' : !q.light ? (lum <= 75 ? 'Busca más luz' : 'Hay demasiada luz') : !q.still ? 'Quédate quieto un momento' : 'Perfecto, no te muevas');
+  } else { noseHist = []; hint('Centra tu rostro en la pantalla'); }
+  const all = q.face && q.front && q.near && q.light && q.still;
+  setChecks(q); drawLive(f, W, H, all);
+  if (all){ if (!okSince) okSince = performance.now(); if (!counting && performance.now() - okSince > 600) startCount(); }
+  else { okSince = 0; if (counting){ stopCount(); } }
 }
 requestAnimationFrame(loop);
+go(1);
 }
 </script>
 </body>
