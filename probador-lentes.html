@@ -2,246 +2,161 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Asesor de lentes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#121316);--card:light-dark(#fff,#1c1d22);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#6b6b6b,#9a9aa2);--line:light-dark(#e2e0db,#2c2d33);--acc:#0a5cff;--soft:light-dark(#eef3ff,#1a2233);--okc:#13a05a}
+/*
+VOICE: asesor amable y rápido, como una app de cámara.
+IDEA: un espejo de probador: la cámara ocupa toda la pantalla y cada paso sube como una tarjeta.
+PICTURE: tu propio rostro, con las medidas dibujadas encima.
+COLOUR and TYPE: negro de cámara, tarjetas claras y un acento que toma el color de tu estación; Figtree.
+LAYOUT: una sola pantalla sin desplazamiento vertical; tarjeta inferior que cambia de contenido.
+*/
+:root{color-scheme:light dark;--card:light-dark(#ffffff,#1c1d22);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#6b6b6b,#9a9aa2);--line:light-dark(#e4e2dd,#2f3036);--soft:light-dark(#f1f4fb,#232937);--acc:#0a5cff;--okc:#13a05a;--sheetH:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-.col{max-width:720px;margin:auto;padding:14px max(4vw,14px) 32px}
-h1{font-size:24px;line-height:1.1;margin:0 0 10px;font-weight:800}
-.prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
-.prog button{all:unset;cursor:default;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);text-align:center}
-.prog button i{height:5px;border-radius:3px;background:var(--line)}
-.prog button.done{cursor:pointer;color:var(--ink)}.prog button.done i{background:var(--acc)}
-.prog button.cur{color:var(--acc);font-weight:700}.prog button.cur i{background:var(--acc)}
-.prog button:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
-.stage{--ar:1.333;position:relative;width:min(100%,calc(58vh * var(--ar)));aspect-ratio:var(--ar);margin:0 auto 14px;background:#0d0d0f;border-radius:18px;overflow:hidden}
-.mirror{position:absolute;inset:0;transform:scaleX(-1)}.mirror.flat{transform:none}
-.mirror video,.mirror canvas{position:absolute;inset:0;width:100%;height:100%}
-.count{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.on{animation:fl .5s ease-out}
-@keyframes fl{0%{opacity:.9}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.flash.on{animation:none}}
-.hint{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;text-align:center;font-size:15px;font-weight:600}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;background:#0d0d0f}
 [hidden]{display:none!important}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-h2{font-size:22px;line-height:1.15;margin:0 0 4px}
-.lead{color:var(--mute);margin:0 0 12px}
-h3{font-size:15px;margin:18px 0 8px}
-.big{font-size:34px;font-weight:800;line-height:1.05;margin:4px 0}
-.note{color:var(--mute);font-size:13px;margin:8px 0 0}
-.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.checks li{display:flex;align-items:center;gap:10px;font-size:15px}
-.checks li::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;box-sizing:border-box}
-.checks li.ok::before{background:var(--okc) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 12l4 4 8-8" stroke="white" stroke-width="3" fill="none"/></svg>') center/16px no-repeat;border-color:var(--okc)}
-.checks li span{color:var(--mute);font-size:13px;margin-left:auto}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-button,.btn{font:inherit;font-weight:600;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.opt{flex-direction:column;height:auto;min-height:56px;padding:10px 8px;border-radius:14px;font-size:14px;gap:4px;text-align:center;line-height:1.2}
-.opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);background:var(--soft)}
-.opt small{color:var(--mute);font-weight:400;font-size:12px}
-.opt svg{width:48px;height:60px}
-.opt .dot{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
-.traits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.trait{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:14px}
-.trait i{display:block;width:44px;height:44px;border-radius:50%;margin:0 auto 6px;border:1px solid rgba(0,0,0,.12)}
-.trait b{display:block;font-size:12px;color:var(--mute);font-weight:600}
-.meas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
-.meas div{background:var(--soft);border-radius:10px;padding:6px 8px;font-size:11px;color:var(--mute);line-height:1.25}.meas b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
-@media(max-width:480px){.meas{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sum{display:flex;gap:14px;align-items:center}
-.sum img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;transform:scaleX(-1)}.sum img.flat{transform:none}
-.sum dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}.sum dt{color:var(--mute)}.sum dd{margin:0;font-weight:600}
-.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.shape{border:1px solid var(--line);border-radius:12px;padding:8px 4px 6px;text-align:center;font-size:13px}
-.shape svg{width:100%;height:30px}.shape.avoid{opacity:.55;border-style:dashed}
-.pal{display:flex;flex-wrap:wrap;gap:8px}
-.pal span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);width:62px;text-align:center}
-.pal span i{width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.12);margin-bottom:3px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.pick{border:1px solid var(--line);border-radius:14px;padding:10px}
-.pick svg{width:100%;height:44px}
-.pick b{display:block;font-size:14px;line-height:1.25;margin-top:4px}.pick small{color:var(--mute);font-size:12px}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tags span{background:var(--soft);color:var(--acc);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
-.pick.top{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-ul.tips{margin:6px 0 0;padding-left:18px}ul.tips li{margin:3px 0}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
-
-/* ===== Movimiento y estilo visual ===== */
-:root{--accT:background-color .6s,border-color .6s,color .6s}
-body{background:radial-gradient(1200px 600px at 110% -10%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 60%),radial-gradient(900px 500px at -20% 110%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 60%),var(--bg);background-attachment:fixed;transition:background .8s}
-button.pri,.btn.pri,.prog button i,.opt[aria-pressed=true]{transition:var(--accT),transform .15s}
-button:active,.btn:active{transform:scale(.97)}
-.opt{transition:transform .15s,border-color .2s,box-shadow .2s,background .2s}
-.opt:hover{transform:translateY(-2px)}
-.opt[aria-pressed=true]{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{0%{transform:scale(.94)}100%{transform:scale(1)}}
-.prog button i{position:relative;overflow:hidden;background:var(--line)}
-.prog button i::after{content:"";position:absolute;inset:0;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1),background .6s}
-.prog button.done i::after,.prog button.cur i::after{transform:scaleX(1)}
-.prog button.done i,.prog button.cur i{background:var(--line)}
-.enter-r{animation:inR .5s cubic-bezier(.2,.8,.2,1) both}.enter-l{animation:inL .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes inR{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
-@keyframes inL{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
-.stagger>*{animation:up .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 120ms)}
-@keyframes up{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease forwards;animation-delay:inherit}
-@keyframes draw{to{stroke-dashoffset:0}}
-.reveal{animation:rev .8s cubic-bezier(.2,.8,.2,1) both}
-@keyframes rev{from{opacity:0;letter-spacing:.25em;filter:blur(8px)}to{opacity:1;letter-spacing:normal;filter:none}}
+#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(900px 600px at 20% 10%,color-mix(in srgb,var(--acc) 45%,#0d0d0f),#0d0d0f 70%);transition:background .8s}
+/* Fondo: cámara o foto */
+.bg{position:absolute;left:0;right:0;top:0;bottom:max(0px,calc(var(--sheetH) - 22px));transition:bottom .5s cubic-bezier(.2,.8,.2,1)}
+.mirror{position:absolute;inset:0;transform:scaleX(-1)}.mirror.flat{transform:none}
+.mirror video,.mirror canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#app.ready .bg{box-shadow:inset 0 0 0 5px #3ddc84}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
 .count.pulse{animation:cnt .75s ease-out}
 @keyframes cnt{0%{transform:scale(1.6);opacity:0}30%{opacity:1}100%{transform:scale(.9);opacity:.85}}
-.checks li{transition:color .3s}.checks li.ok{color:var(--ink)}
-.checks li.ok::before{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
-.stage{transition:box-shadow .4s}.stage.ready{box-shadow:0 0 0 4px #3ddc84,0 10px 40px rgba(61,220,132,.35)}
-.scanmsg{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
-/* Portada */
-.hero{text-align:center;padding:26px 18px}
-.hero svg.g{width:min(320px,80%);height:auto;color:var(--acc)}
-.hero h2{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:14px 0 8px;text-wrap:balance}
-.hero p{color:var(--mute);margin:0 auto 18px;max-width:34em}
-.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 22px;text-align:center}
-.feats div{border:1px solid var(--line);border-radius:16px;padding:14px 8px;font-size:14px;font-weight:600}
-.feats svg{width:34px;height:34px;color:var(--acc);display:block;margin:0 auto 6px}
-.hero .pri{min-height:54px;padding:0 34px;font-size:17px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.on{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+.scanmsg{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.62);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
+/* Barra superior */
+.top{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(12px + env(safe-area-inset-top)) 14px 0;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:min(420px,92%)}
+.prog i{height:4px;border-radius:2px;background:rgba(255,255,255,.28);position:relative;overflow:hidden}
+.prog i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.prog i.on::after{transform:scaleX(1)}
+#hint{background:rgba(0,0,0,.55);color:#fff;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;backdrop-filter:blur(8px);transition:background .3s}
+#hint:empty{display:none}
+#app.ready #hint{background:rgba(19,160,90,.9)}
+/* Tarjeta inferior */
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:4;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(20px);border-radius:26px 26px 0 0;padding:8px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.28);transform:translateY(110%);transition:transform .5s cubic-bezier(.2,.8,.2,1);max-height:74dvh;overflow:hidden auto;overscroll-behavior:contain}
+.sheet.show{transform:none}.sheet.full{max-height:94dvh}
+@media(min-width:700px){.sheet{bottom:16px;border-radius:26px}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.pane{transition:opacity .17s,transform .17s}.pane.out{opacity:0;transform:translateY(10px)}
+.pane.in>*{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kick{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.02em;transition:color .6s}
+h2{font-size:22px;line-height:1.15;margin:2px 0 8px;text-wrap:balance}
+h3{font-size:14px;margin:12px 0 7px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.big{font-size:34px;font-weight:800;line-height:1.05}
+.reveal{animation:rev .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rev{from{opacity:0;letter-spacing:.25em;filter:blur(8px)}to{opacity:1;letter-spacing:normal;filter:none}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row>*{flex:1 1 auto}
+button,.btn{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform .15s,background-color .6s,border-color .6s}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:active,.btn:active{transform:scale(.97)}
+button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+/* Verificación */
+.checkrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}
+.checkrow span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mute);text-align:center}
+.checkrow i{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);transition:background .25s,border-color .25s}
+.checkrow span.ok{color:var(--ink)}
+.checkrow span.ok i{background:var(--okc) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 12l4 4 8-8" stroke="white" stroke-width="3" fill="none"/></svg>') center/18px no-repeat;border-color:var(--okc);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+/* Opciones */
+.opts{display:grid;gap:8px}
+.six{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{flex-direction:column;height:auto;min-height:54px;padding:8px 6px;border-radius:16px;font-size:13px;gap:3px;text-align:center;line-height:1.15}
+.opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);background:var(--soft);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.opt small{color:var(--mute);font-weight:400;font-size:11px}
+.opt svg.face{width:30px;height:40px}
+.opt .dot{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.tile{min-height:104px;font-size:15px;padding:12px 8px}
+.tile svg{width:64px;height:30px;color:var(--acc)}
+.meas{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.meas span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--mute)}.meas b{color:var(--ink);font-variant-numeric:tabular-nums}
+.traits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trait{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:7px 8px;font-size:13px;line-height:1.15}
+.trait i{width:30px;height:30px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.12)}
+.trait b{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.season{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--soft)}
+.season small{font-size:12px;color:var(--mute);font-weight:600}
+.season .big{font-size:28px}
+.palstrip{display:flex;gap:4px}
+.palstrip i{width:26px;height:26px;border-radius:50%;border:2px solid var(--card);margin-left:-8px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.palstrip.in i{animation:up .45s both;animation-delay:calc(var(--i)*60ms)}
 /* Resultado */
-.banner{position:relative;border-radius:18px;padding:22px 18px;color:#fff;overflow:hidden;margin:-4px 0 14px;min-height:150px;display:flex;align-items:flex-end;gap:14px}
-.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.45))}
+.banner{position:relative;border-radius:20px;padding:16px;color:#fff;overflow:hidden;min-height:118px;display:flex;align-items:flex-end;gap:12px}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.5))}
 .banner>*{position:relative;z-index:1}
-.banner small{display:block;font-size:13px;opacity:.9;font-weight:600}
-.banner strong{display:block;font-size:clamp(30px,7vw,44px);line-height:1;font-weight:800}
-.banner img{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #fff;transform:scaleX(-1);flex:none}.banner img.flat{transform:none}
-.burst{position:absolute;width:12px;height:12px;border-radius:50%;pointer-events:none;z-index:2}
-.pick{transition:transform .2s,box-shadow .2s}.pick:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
-.pick.top{position:relative;overflow:hidden}
+.banner small{display:block;font-size:13px;opacity:.92;font-weight:600}
+.banner strong{display:block;font-size:30px;line-height:1;font-weight:800}
+.banner img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #fff;transform:scaleX(-1);flex:none}.banner img.flat{transform:none}
+.burst{position:absolute;width:11px;height:11px;border-radius:50%;pointer-events:none;z-index:2}
+.carousel{display:grid;grid-auto-flow:column;grid-auto-columns:min(46%,200px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.pick{scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card)}
+.pick svg{width:100%;height:42px}
+.pick b{display:block;font-size:14px;line-height:1.2;margin-top:4px}.pick small{color:var(--mute);font-size:12px}
+.pick.top{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);position:relative;overflow:hidden}
 .pick.top::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--acc) 18%,transparent) 50%,transparent 70%);transform:translateX(-100%);animation:shine 2.4s 1s ease-in-out infinite}
 @keyframes shine{60%,100%{transform:translateX(100%)}}
-.pal span i{transition:transform .2s}.pal span:hover i{transform:scale(1.12)}
+.tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.tags span{background:var(--soft);color:var(--acc);border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px}
+.chip svg{width:38px;height:16px}
+.mute{color:var(--mute);font-weight:400;font-size:12px}
+.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease forwards;animation-delay:inherit}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* Portada */
+.intro{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;color:#fff;text-align:center;transition:opacity .45s,transform .45s}
+.intro.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+.intro svg.g{width:min(300px,76vw);height:auto;color:#fff}
+.intro h1{font-size:clamp(30px,8vw,46px);line-height:1.04;margin:16px 0 10px;text-wrap:balance}
+.intro p{opacity:.85;margin:0 auto 22px;max-width:30em}
+.feats{display:flex;justify-content:center;gap:10px;margin-bottom:26px;flex-wrap:wrap}
+.feats span{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;animation:up .6s both;animation-delay:calc(.6s + var(--i)*120ms)}
+.intro .pri{min-height:56px;padding:0 40px;font-size:18px;background:#fff;color:#111;border-color:#fff}
+.intro small{display:block;opacity:.65;font-size:12px;margin-top:18px;max-width:28em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw path{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
-<div class="col">
-  <h1>Asesor de lentes</h1>
-  <nav class="prog" id="prog" aria-label="Pasos" hidden></nav>
-
-  <section class="card hero" id="s0">
-    <svg class="g draw" viewBox="0 0 160 60" aria-hidden="true"><path pathLength="1" d="M8 22h22M130 22h22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path pathLength="1" d="M30 14h36q6 0 6 6v12q0 16-22 16q-20 0-20-18zM130 14H94q-6 0-6 6v12q0 16 22 16q20 0 20-18zM72 22q8-6 16 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>
-    <h2>Descubre los lentes que mejor te quedan</h2>
-    <p>En menos de un minuto analizamos la forma de tu rostro y tus colores, y te recomendamos marcos pensados para ti.</p>
-    <div class="feats stagger">
-      <div style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="7" ry="9"/><path d="M9 10h.01M15 10h.01M9.5 15q2.5 2 5 0"/></svg>Tu rostro</div>
-      <div style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="16" r="4"/></svg>Tus colores</div>
-      <div style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11h4l3 4h4l3-4h4"/><circle cx="7" cy="14" r="3"/><circle cx="17" cy="14" r="3"/></svg>Tu estilo</div>
-    </div>
-    <button class="pri" id="begin">Comenzar</button>
-  </section>
-
-  <div id="stage" class="stage" hidden>
+<div id="app">
+  <div class="bg" id="bg">
     <div class="mirror" id="mir"><video id="video" playsinline muted></video><canvas id="cap" hidden></canvas><canvas id="ov"></canvas></div>
     <div class="count" id="count" hidden></div><div class="flash" id="flash"></div><div class="scanmsg" id="scanmsg" hidden></div>
-    <div class="hint" id="hint">Activa la cámara para comenzar</div>
   </div>
-
-  <!-- Paso 1 -->
-  <section class="card" id="s1" hidden>
-    <h2>Verifiquemos tu rostro</h2>
-    <p class="lead">Quítate los lentes, despeja la frente y ponte frente a una luz natural. La foto se toma sola cuando todo esté en verde.</p>
-    <ul class="checks" id="checks">
-      <li data-k="face">Rostro detectado</li>
-      <li data-k="front">Mirando de frente</li>
-      <li data-k="near">A buena distancia</li>
-      <li data-k="light">Buena iluminación</li>
-      <li data-k="still">Quieto un momento</li>
-    </ul>
-    <div class="row">
-      <button class="pri" id="start">Activar cámara</button>
-      <button id="snap" hidden>Tomar foto ahora</button>
-      <label class="btn">Usar una foto<input type="file" id="file" accept="image/*" hidden></label>
+  <div class="top" id="top" hidden><div class="prog" id="prog"></div><div id="hint"></div></div>
+  <div class="sheet" id="sheet" role="dialog" aria-live="polite"><div class="grab"></div><div class="pane" id="pane"></div></div>
+  <div class="intro" id="intro">
+    <div>
+      <svg class="g draw" viewBox="0 0 160 60" aria-hidden="true"><path pathLength="1" d="M8 22h22M130 22h22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path pathLength="1" d="M30 14h36q6 0 6 6v12q0 16-22 16q-20 0-20-18zM130 14H94q-6 0-6 6v12q0 16 22 16q20 0 20-18zM72 22q8-6 16 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>
+      <h1>Descubre los lentes que mejor te quedan</h1>
+      <p>En menos de un minuto leemos la forma de tu rostro y tus colores, y te mostramos marcos pensados para ti.</p>
+      <div class="feats"><span style="--i:0">Tu rostro</span><span style="--i:1">Tus colores</span><span style="--i:2">Tu estilo</span></div>
+      <button class="pri" id="begin">Comenzar</button>
+      <small>Orientación de estilo estimada con la cámara. No reemplaza la asesoría de tu óptica.</small>
     </div>
-    <p class="note" id="status">Cargando detector facial…</p>
-  </section>
-
-  <!-- Paso 2 -->
-  <section class="card" id="s2" hidden>
-    <h2>Tu forma de rostro</h2>
-    <p class="lead" id="shapeLead"></p>
-    <div class="big" id="shapeName"></div>
-    <p class="note" id="shapeWhy"></p>
-    <div class="meas" id="meas"></div>
-    <div class="legend"><span><i style="background:#22d3ee"></i>Largo</span><span><i style="background:#facc15"></i>Frente</span><span><i style="background:#f472b6"></i>Pómulos</span><span><i style="background:#4ade80"></i>Mandíbula</span></div>
-    <h3>¿Te identificas con esta forma?</h3>
-    <div class="opts" id="shapeOpts"></div>
-    <div class="row"><button id="retake2">Repetir foto</button><button class="pri" id="next2">Continuar</button></div>
-  </section>
-
-  <!-- Paso 3 -->
-  <section class="card" id="s3" hidden>
-    <h2>Tus colores</h2>
-    <p class="lead">Esto es lo que vemos en la foto. Responde una pregunta para afinar tu subtono.</p>
-    <div class="traits">
-      <div class="trait"><i id="swSkin"></i><b>Piel</b><span id="txSkin"></span></div>
-      <div class="trait"><i id="swEye"></i><b>Ojos</b><span id="txEye"></span></div>
-      <div class="trait"><i id="swHair"></i><b>Pelo</b><span id="txHair"></span></div>
-    </div>
-    <h3>¿Qué joyas te quedan mejor?</h3>
-    <div class="opts" id="jewelOpts"></div>
-    <h3>Tu estación de color</h3>
-    <div class="big" id="seasonName"></div>
-    <p class="note" id="seasonWhy"></p>
-    <div class="pal" id="seasonPal" style="margin-top:10px"></div>
-    <div class="row"><button id="back3">Atrás</button><button class="pri" id="next3">Continuar</button></div>
-  </section>
-
-  <!-- Paso 4 -->
-  <section class="card" id="s4" hidden>
-    <h2>Cuéntanos qué buscas</h2>
-    <p class="lead">Con esto elegimos entre los marcos que ya te favorecen.</p>
-    <h3>¿Para qué los usarás?</h3><div class="opts" id="useOpts"></div>
-    <h3>¿Qué estilo te representa?</h3><div class="opts" id="styleOpts"></div>
-    <h3>¿Material preferido?</h3><div class="opts" id="matOpts"></div>
-    <div class="row"><button id="back4">Atrás</button><button class="pri" id="next4" disabled>Ver mis lentes</button></div>
-  </section>
-
-  <!-- Paso 5 -->
-  <section class="card" id="s5" hidden>
-    <div class="banner" id="banner"><img id="sumImg" alt="Tu foto"><div><small id="banSmall"></small><strong id="banBig"></strong></div></div>
-    <h2>Tus lentes ideales</h2>
-    <div class="sum" style="margin:8px 0 4px"><dl id="sumDl"></dl></div>
-    <h3>Del catálogo, para ti</h3><div class="cards" id="picks"></div>
-    <p class="note">Catálogo de ejemplo. Cada óptica carga sus marcos con forma, color, material y estilo.</p>
-    <h3>Formas que te favorecen</h3><div class="shapes" id="recShapes"></div>
-    <ul class="tips" id="recTips"></ul>
-    <h3>Tus colores de marco</h3><div class="pal" id="recColors"></div>
-    <p class="note" id="recMetal"></p>
-    <div class="row">
-      <a class="btn pri" href="probador-lentes.html">Probármelos</a>
-      <a class="btn" id="wa" target="_blank" rel="noopener">Enviar a mi óptica</a>
-      <button id="copy">Copiar resumen</button>
-      <button id="restart">Empezar de nuevo</button>
-    </div>
-  </section>
-  <p class="note">Orientación de estilo estimada a partir de la imagen; depende de la luz y la cámara. No reemplaza la asesoría de tu óptica.</p>
+  </div>
 </div>
-
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
 {
-// Número de WhatsApp de la óptica (formato internacional sin +, ej. 56912345678). Vacío = el cliente elige el contacto.
 const OPTICA_WHATSAPP = '';
 
 const $ = id => document.getElementById(id);
 const video = $('video'), cap = $('cap'), ov = $('ov');
-const say = t => $('status').textContent = t;
-const hint = t => $('hint').textContent = t;
+const say = t => { const el = $('status'); if (el) el.textContent = t; };
+const hint = t => { const el = $('hint'); if (el) el.textContent = t; };
 
 // ================= Conocimiento de estilo =================
 const FACES = {
@@ -410,178 +325,7 @@ function drawLive(f, W, H, allOk){
   OVAL.forEach((i, k) => { const px = f[i].x*W, py = f[i].y*H; k ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath(); x.stroke();
 }
 
-// ================= Estado del asistente =================
-const ST = {step:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:'igual', photo:'', flat:false};
-const STEPS = ['Rostro', 'Forma', 'Color', 'Estilo', 'Resultado'];
-const ACCENT = {primavera:'#d9622b', verano:'#6466b0', otono:'#9a4e1c', invierno:'#1d3a8a'};
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function stag(el){ if (!el) return; [...el.children].forEach((c, i) => c.style.setProperty('--i', i)); el.classList.remove('stagger'); void el.offsetWidth; el.classList.add('stagger'); }
-function retrigger(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-function theme(){ document.documentElement.style.setProperty('--acc', ST.step >= 3 && ST.season ? ACCENT[ST.season] : '#0a5cff'); }
-function go(n){
-  const prev = ST.step; ST.step = n; ST.done = Math.max(ST.done, n - 1);
-  for (let i = 0; i <= 5; i++) $('s' + i).hidden = i !== n;
-  $('stage').hidden = n === 0 || n > 3; $('prog').hidden = n === 0;
-  $('prog').innerHTML = STEPS.map((s, i) => `<button data-s="${i + 1}" class="${i + 1 === n ? 'cur' : i + 1 <= ST.done ? 'done' : ''}" ${i + 1 <= ST.done && i + 1 !== n ? '' : 'tabindex="-1"'}><i></i>${s}</button>`).join('');
-  if (n === 2) renderShape(true); if (n === 3) renderColor(true); if (n === 4) renderPrefs(true); if (n === 5) renderResult();
-  theme();
-  retrigger($('s' + n), n >= prev ? 'enter-r' : 'enter-l');
-  window.scrollTo({top:0, behavior:reduce ? 'auto' : 'smooth'});
-}
-$('begin').onclick = () => { go(1); if (!stream) startCam(); };
-$('prog').onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = +b.dataset.s; if (s <= ST.done && s !== ST.step && (s === 1 ? true : ST.face)) s === 1 ? retake() : go(s); };
-const optBtns = (id, opts, cur, extra = () => '') => { $(id).innerHTML = Object.entries(opts).map(([k, v]) => `<button class="opt" data-k="${k}" aria-pressed="${k === cur}">${extra(k, v)}${typeof v === 'string' ? v : v.n || v[0]}</button>`).join(''); };
 
-function countUp(el, to, dec, suf = ''){ const t0 = performance.now(), d = reduce ? 0 : 900; const f = t => { const k = d ? Math.min(1, (t - t0)/d) : 1, e = 1 - (1 - k)**3; el.textContent = (to*e).toFixed(dec).replace('.', ',') + suf; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-function renderShape(anim){
-  const fs = ST.face, sh = ST.shape;
-  $('shapeLead').textContent = sh === fs.shape ? 'Según las proporciones de tu rostro, eres:' : 'Elegiste:';
-  $('shapeName').textContent = FACES[sh].n;
-  $('shapeWhy').textContent = sh === fs.shape ? (fs.why.length ? 'Porque ' + fs.why.join(', ') + '.' : 'Tus proporciones son equilibradas.') : '';
-  const fm = v => v.toFixed(2).replace('.', ',');
-  if (anim){
-    $('meas').innerHTML = [['Largo / ancho', fs.m.rl, 2, ''], ['Frente / pómulos', fs.m.rf, 2, ''], ['Mandíbula / pómulos', fs.m.rj, 2, ''], ['Ángulo del mentón', fs.m.ang, 0, '°']].map(([l]) => `<div>${l}<b>0</b></div>`).join('');
-    [fs.m.rl, fs.m.rf, fs.m.rj, fs.m.ang].forEach((v, i) => countUp($('meas').children[i].querySelector('b'), v, i === 3 ? 0 : 2, i === 3 ? '°' : ''));
-    stag($('meas'));
-  }
-  const order = [fs.shape, fs.second, ...Object.keys(FACES).filter(k => k !== fs.shape && k !== fs.second)];
-  retrigger($('shapeName'), 'reveal');
-  $('shapeOpts').innerHTML = order.map((k, i) => `<button class="opt" data-k="${k}" aria-pressed="${k === sh}"><svg viewBox="0 0 60 80" aria-hidden="true" class="draw"><path pathLength="1" d="${FACES[k].d}" fill="none" stroke="currentColor" stroke-width="3"/></svg>${FACES[k].n}<small>${i === 0 ? 'Detectada' : i === 1 ? 'También posible' : '&nbsp;'}</small></button>`).join('');
-  if (anim) stag($('shapeOpts'));
-}
-$('shapeOpts').onclick = e => { const b = e.target.closest('button'); if (b){ ST.shape = b.dataset.k; renderShape(false); } };
-
-function renderColor(anim){
-  const co = ST.col;
-  $('swSkin').style.background = hex(co.skin); $('txSkin').textContent = co.depth;
-  $('swEye').style.background = hex(co.eye); $('txEye').textContent = co.eyeName;
-  $('swHair').style.background = co.hair ? hex(co.hair) : 'transparent'; $('txHair').textContent = co.hairName;
-  optBtns('jewelOpts', JEWEL, ST.jewel, (k, v) => `<span class="dot" style="background:${v[1]}"></span>`);
-  if (anim){ stag(document.querySelector('#s3 .traits')); stag($('jewelOpts')); }
-  const prevSeason = ST.season;
-  ST.under = ST.jewel && JEWEL[ST.jewel][2] ? JEWEL[ST.jewel][2] : co.under;
-  ST.season = seasonOf(ST.under, co);
-  const S = SEASONS[ST.season];
-  $('seasonName').textContent = S.n;
-  $('seasonWhy').textContent = `Subtono ${UNDER[ST.under].toLowerCase()}${ST.jewel && ST.jewel !== 'nose' ? ' (según tu respuesta)' : ' (estimado en la foto)'}. ${S.why}`;
-  $('seasonPal').innerHTML = S.pal.map(([n, h]) => `<span><i style="background:${h}"></i>${n}</span>`).join('');
-  if (anim || prevSeason !== ST.season){ stag($('seasonPal')); retrigger($('seasonName'), 'reveal'); }
-  theme();
-}
-$('jewelOpts').onclick = e => { const b = e.target.closest('button'); if (b){ ST.jewel = b.dataset.k; renderColor(false); } };
-
-function renderPrefs(anim){
-  optBtns('useOpts', USES, ST.use); optBtns('styleOpts', STYLES, ST.style); optBtns('matOpts', MATS, ST.mat);
-  if (anim) ['useOpts', 'styleOpts', 'matOpts'].forEach(id => stag($(id)));
-  $('next4').disabled = !(ST.use && ST.style);
-}
-for (const [id, key] of [['useOpts', 'use'], ['styleOpts', 'style'], ['matOpts', 'mat']]) $(id).onclick = e => { const b = e.target.closest('button'); if (b){ ST[key] = b.dataset.k; renderPrefs(false); } };
-
-function picks(){
-  const F = FACES[ST.shape], pal = SEASONS[ST.season].pal.map(p => p[0]);
-  return CATALOG.map(([n, s, c, m, st, t]) => {
-    let sc = 0; const why = [];
-    if (F.rec.includes(s)){ sc += 3; why.push('Forma ideal'); } if (F.avoid.includes(s)) sc -= 4;
-    if (pal.includes(c)){ sc += 2; why.push('Tu paleta'); }
-    if (st.includes(ST.style)){ sc += 1.5; why.push('Tu estilo'); }
-    if (ST.mat !== 'igual'){ if (m === ST.mat){ sc += 1; why.push(m === 'metal' ? 'Metal' : 'Acetato'); } else sc -= 1; }
-    if (ST.use === 'sol'){ if (t === 'sol'){ sc += 2; why.push('De sol'); } else sc -= 1; } else if (t === 'sol') sc -= 3;
-    if (ST.use === 'ocasion' && st.includes('atrevido')) sc += 0.5;
-    return {n, s, c, sc, why};
-  }).filter(x => x.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, 6);
-}
-function summary(){
-  return `Hola, hice el asesor de lentes y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat]}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Me pueden asesorar?`;
-}
-function renderResult(){
-  const F = FACES[ST.shape], S = SEASONS[ST.season];
-  $('sumImg').src = ST.photo; $('sumImg').hidden = !ST.photo; $('sumImg').classList.toggle('flat', ST.flat);
-  const pc = S.pal.map(p => p[1]);
-  $('banner').style.background = `linear-gradient(120deg, ${pc[0]}, ${pc[2]} 45%, ${pc[4]} 75%, ${pc[1]})`;
-  $('banSmall').textContent = `Rostro ${F.n.toLowerCase()} · ${S.n}`; $('banBig').textContent = 'Tu selección';
-  retrigger($('banBig'), 'reveal');
-  burst($('banner'), pc);
-  $('sumDl').innerHTML = `<dt>Rostro</dt><dd>${F.n}</dd><dt>Estación</dt><dd>${S.n}</dd><dt>Subtono</dt><dd>${UNDER[ST.under]}</dd><dt>Busco</dt><dd>${USES[ST.use]}, ${STYLES[ST.style].toLowerCase()}</dd>`;
-  const P = picks();
-  $('picks').innerHTML = P.length ? P.map((x, i) => `<div class="pick${i < 2 ? ' top' : ''}">${frameSvg(x.s, colorHex(x.c), 3.6)}<b>${x.n}</b><small>${FRAMES[x.s]} · ${x.c}</small><div class="tags">${x.why.map(w => `<span>${w}</span>`).join('')}</div></div>`).join('') : '<p class="note">No encontramos marcos del catálogo que cumplan todo. Prueba con "Me da igual" en material.</p>';
-  $('recShapes').innerHTML = F.rec.map(s => `<div class="shape">${frameSvg(s, 'currentColor')}${FRAMES[s]}</div>`).join('') + F.avoid.map(s => `<div class="shape avoid">${frameSvg(s, 'currentColor')}Evitar: ${FRAMES[s].toLowerCase()}</div>`).join('');
-  const tips = [...F.tips]; if (ST.use === 'pantalla') tips.push('Para pantallas, pide cristales con filtro de luz azul.'); if (ST.use === 'sol') tips.push('En lentes de sol, verifica que tengan protección UV400.');
-  $('recTips').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
-  $('recColors').innerHTML = S.pal.map(([n, h]) => `<span><i style="background:${h}"></i>${n}</span>`).join('');
-  $('recMetal').textContent = METAL[ST.under];
-  for (const id of ['picks', 'recShapes', 'recColors']) stag($(id));
-  $('picks').querySelectorAll('svg').forEach((sv, i) => { sv.classList.add('draw'); sv.style.animationDelay = (i*90 + 300) + 'ms'; });
-  $('wa').href = `https://wa.me/${OPTICA_WHATSAPP}?text=${encodeURIComponent(summary())}`;
-}
-function burst(host, colors){
-  if (reduce || !host.animate) return;
-  host.querySelectorAll('.burst').forEach(b => b.remove());
-  const r = host.getBoundingClientRect();
-  for (let i = 0; i < 28; i++){
-    const d = document.createElement('i'); d.className = 'burst'; d.style.background = colors[i % colors.length];
-    d.style.left = (r.width*0.5) + 'px'; d.style.top = (r.height*0.55) + 'px'; host.appendChild(d);
-    const a = Math.random()*Math.PI*2, dist = 60 + Math.random()*Math.max(120, r.width*0.45);
-    d.animate([{transform:'translate(-50%,-50%) scale(.4)', opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(a)*dist}px), calc(-50% + ${Math.sin(a)*dist*0.6}px)) scale(1)`, opacity:0}], {duration:900 + Math.random()*500, easing:'cubic-bezier(.2,.8,.2,1)', delay:200, fill:'forwards'});
-  }
-}
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(summary()); $('copy').textContent = 'Copiado ✓'; setTimeout(() => $('copy').textContent = 'Copiar resumen', 1800); } catch { $('copy').textContent = 'No se pudo copiar'; } };
-$('next2').onclick = () => go(3); $('back3').onclick = () => go(2); $('next3').onclick = () => go(4);
-$('back4').onclick = () => go(3); $('next4').onclick = () => go(5);
-$('retake2').onclick = () => retake();
-$('restart').onclick = () => { Object.assign(ST, {jewel:null, use:null, style:null, mat:'igual', season:null}); ST.done = 0; retake(); };
-
-// ================= Cámara y captura automática =================
-let landmarker = null, stream = null, lastFace = null, live = false, lastT = -1, okSince = 0, counting = false, countTimer = 0, noseHist = [];
-const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
-const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-(async () => {
-  try {
-    const fs = await FilesetResolver.forVisionTasks(MP);
-    const opts = d => ({baseOptions:{modelAssetPath:MODEL, delegate:d}, runningMode:'VIDEO', numFaces:1});
-    try { landmarker = await FaceLandmarker.createFromOptions(fs, opts('GPU')); } catch { landmarker = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
-    say('Listo. Activa la cámara o usa una foto de frente.');
-  } catch (e){ say('No se pudo cargar el detector facial: ' + e.message); }
-})();
-
-async function startCam(){
-  try {
-    if (!stream){
-      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:1280}, height:{ideal:960}}, audio:false});
-      video.srcObject = stream; await video.play();
-    }
-    $('stage').style.setProperty('--ar', (video.videoWidth/video.videoHeight).toFixed(4));
-    cap.width = video.videoWidth; cap.height = video.videoHeight;
-    $('mir').classList.remove('flat'); ST.flat = false; cap.hidden = true; video.hidden = false;
-    live = true; okSince = 0; noseHist = []; $('start').hidden = true; $('snap').hidden = false;
-    hint('Centra tu rostro en la pantalla');
-    say(landmarker ? 'Mantén el rostro dentro de la guía.' : 'Esperando el detector facial…');
-  } catch (e){ say('No se pudo abrir la cámara. Revisa los permisos y que la página esté en HTTPS. (' + e.name + ')'); }
-}
-$('start').onclick = startCam;
-function retake(){ stopCount(); $('scanmsg').hidden = true; go(1); if (stream) startCam(); else { $('start').hidden = false; $('snap').hidden = true; cap.hidden = true; video.hidden = false; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); hint('Activa la cámara para comenzar'); } }
-function stopCount(){ counting = false; clearTimeout(countTimer); $('count').hidden = true; }
-function startCount(){
-  counting = true; let n = 3; $('count').hidden = false; $('count').textContent = n; retrigger($('count'), 'pulse');
-  const tick = () => { n--; if (!counting) return; if (n <= 0){ $('count').hidden = true; counting = false; capture(); } else { $('count').textContent = n; retrigger($('count'), 'pulse'); countTimer = setTimeout(tick, 750); } };
-  countTimer = setTimeout(tick, 750);
-}
-function capture(){
-  if (!lastFace) return;
-  cap.getContext('2d').drawImage(video, 0, 0, cap.width, cap.height);
-  live = false; cap.hidden = false; video.hidden = true;
-  $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on');
-  analyze(lastFace);
-}
-$('snap').onclick = () => { if (lastFace){ stopCount(); capture(); } else say('Aún no veo tu rostro.'); };
-function analyze(f){
-  const W = cap.width, H = cap.height, ctx = cap.getContext('2d', {willReadFrequently:true});
-  ST.f = f; ST.face = faceShape(f, W, H); ST.col = colors(ctx, f, W, H); ST.shape = ST.face.shape;
-  // miniatura para el resumen
-  const {P, D} = geo(f, W, H), c = P(6), s = D(234, 454)*1.25, t = document.createElement('canvas'); t.width = t.height = 168;
-  t.getContext('2d').drawImage(cap, c[0] - s/2, c[1] - s/2, s, s, 0, 0, 168, 168); ST.photo = t.toDataURL('image/jpeg', 0.85);
-  $('stage').classList.remove('ready');
-  scanAnim(f, W, H, ST.col.pts, () => go(2));
-}
 function scanAnim(f, W, H, pts, done){
   if (reduce){ drawOverlay(f, W, H, pts); done(); return; }
   const x = ov.getContext('2d'); ov.width = W; ov.height = H;
@@ -616,7 +360,244 @@ function drawOverlayP(x, f, W, H, pts, p, acc){
   const pq = Math.max(0, (p - 0.55)/0.45);
   if (pq){ x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = lw*0.8; for (const [px, py, r] of pts){ x.beginPath(); x.arc(px, py, Math.max(r, lw*2)*(0.4 + 0.6*pq), 0, 7); x.stroke(); } }
 }
-$('file').onchange = async e => {
+
+function burst(host, colors){
+  if (reduce || !host.animate) return;
+  host.querySelectorAll('.burst').forEach(b => b.remove());
+  const r = host.getBoundingClientRect();
+  for (let i = 0; i < 28; i++){
+    const d = document.createElement('i'); d.className = 'burst'; d.style.background = colors[i % colors.length];
+    d.style.left = (r.width*0.5) + 'px'; d.style.top = (r.height*0.55) + 'px'; host.appendChild(d);
+    const a = Math.random()*Math.PI*2, dist = 60 + Math.random()*Math.max(120, r.width*0.45);
+    d.animate([{transform:'translate(-50%,-50%) scale(.4)', opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(a)*dist}px), calc(-50% + ${Math.sin(a)*dist*0.6}px)) scale(1)`, opacity:0}], {duration:900 + Math.random()*500, easing:'cubic-bezier(.2,.8,.2,1)', delay:200, fill:'forwards'});
+  }
+}
+
+function countUp(el, to, dec, suf = ''){ const t0 = performance.now(), d = reduce ? 0 : 900; const f = t => { const k = d ? Math.min(1, (t - t0)/d) : 1, e = 1 - (1 - k)**3; el.textContent = (to*e).toFixed(dec).replace('.', ',') + suf; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+// ================= Interfaz de una sola pantalla =================
+const pane = $('pane'), sheet = $('sheet'), app = $('app');
+const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false};
+const ACCENT = {primavera:'#d9622b', verano:'#6466b0', otono:'#9a4e1c', invierno:'#1d3a8a'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DESC = {
+  use:{diario:'Todo el día', pantalla:'Pide filtro de luz azul', sol:'Con protección UV', ocasion:'Para destacar'},
+  style:{clasico:'Atemporal', moderno:'Con tendencia', atrevido:'Que se note', discreto:'Que no se note'},
+  mat:{acetato:'Con color y presencia', metal:'Fino y liviano', igual:'Muéstrame todo'}
+};
+const ICON = {
+  diario:'<svg viewBox="0 0 64 30"><circle cx="32" cy="15" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 2v4M32 24v4M19 15h4M41 15h4M23 6l3 3M38 21l3 3M41 6l-3 3M26 21l-3 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  pantalla:'<svg viewBox="0 0 64 30"><rect x="18" y="3" width="28" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M26 28h12M32 22v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  sol:'<svg viewBox="0 0 64 30"><path d="M14 10h36M18 10q0 14 9 14t9-14M46 10q0 14-9 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 12q2 8 7 9M38 12q2 8 7 9" stroke="currentColor" stroke-width="5" opacity=".35"/></svg>',
+  ocasion:'<svg viewBox="0 0 64 30"><path d="M32 3l3.5 7.5 8 1-6 5.5 1.6 8L32 21l-7.1 4 1.6-8-6-5.5 8-1z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'
+};
+const STYLE_FRAME = {clasico:'wayfarer', moderno:'geometrico', atrevido:'gato', discreto:'ovalado'};
+const icon = (key, k) => key === 'use' ? ICON[k] : key === 'style' ? frameSvg(STYLE_FRAME[k], 'currentColor', 3.4) : k === 'acetato' ? frameSvg('rectangular', 'currentColor', 5.5) : k === 'metal' ? frameSvg('aviador', 'currentColor', 1.6) : frameSvg('redondo', 'currentColor', 3);
+
+function retrigger(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function theme(){ document.documentElement.style.setProperty('--acc', ST.step >= 3 && ST.season ? ACCENT[ST.season] : '#0a5cff'); }
+function renderProg(){ $('prog').innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= ST.step ? 'on' : ''}"></i>`).join(''); }
+const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--sheetH', sheet.classList.contains('show') ? sheet.offsetHeight + 'px' : '0px'));
+ro.observe(sheet);
+function showSheet(on){ sheet.classList.toggle('show', on); document.documentElement.style.setProperty('--sheetH', on ? sheet.offsetHeight + 'px' : '0px'); }
+
+function swap(html, after){
+  const put = () => { pane.innerHTML = html; [...pane.children].forEach((c, i) => c.style.setProperty('--i', i)); retrigger(pane, 'in'); sheet.scrollTop = 0; after && after(); document.documentElement.style.setProperty('--sheetH', sheet.classList.contains('show') ? sheet.offsetHeight + 'px' : '0px'); };
+  if (!pane.innerHTML || reduce || !sheet.classList.contains('show')){ put(); return; }
+  pane.classList.add('out');
+  setTimeout(() => { pane.classList.remove('out'); put(); }, 170);
+}
+function go(n, sub = 0){
+  ST.step = n; ST.sub = sub; ST.done = Math.max(ST.done, n - 1);
+  if (n === 3) computeSeason();
+  renderProg(); theme();
+  sheet.classList.toggle('full', n === 5);
+  const html = n === 1 ? paneCam() : n === 2 ? paneShape() : n === 3 ? paneColor() : n === 4 ? panePref(sub) : paneResult();
+  const wasHidden = !sheet.classList.contains('show');
+  swap(html, () => afterRender(n));
+  if (wasHidden) requestAnimationFrame(() => showSheet(true));
+  if (n > 1) hint('');
+}
+
+// ---------- Paso 1: cámara ----------
+function paneCam(){
+  const on = !!stream;
+  return `<div class="kick">Paso 1 de 5</div><h2>Verifiquemos tu rostro</h2>
+  <div class="checkrow" id="checks">${[['face','Rostro'],['front','De frente'],['near','Distancia'],['light','Luz'],['still','Quieto']].map(([k, l]) => `<span data-k="${k}"><i></i>${l}</span>`).join('')}</div>
+  <p class="sub">${on ? 'Sin lentes y mirando a la cámara: la foto se toma sola cuando todo esté en verde.' : 'Usaremos tu cámara para leer tu rostro. Nada se guarda ni se envía.'}</p>
+  <div class="row">${on ? '<button data-act="snap">Tomar ahora</button>' : '<button class="pri" data-act="start">Activar cámara</button>'}<label class="btn">Usar una foto<input type="file" id="file" accept="image/*" hidden></label></div>
+  <p class="note" id="status">${landmarker ? '' : 'Cargando detector facial…'}</p>`;
+}
+// ---------- Paso 2: forma ----------
+function whyText(){ const fs = ST.face; return ST.shape !== fs.shape ? 'Elegido por ti.' : fs.why.length ? 'Porque ' + fs.why.join(', ') + '.' : 'Tus proporciones son equilibradas.'; }
+function paneShape(){
+  const fs = ST.face, order = [fs.shape, fs.second, ...Object.keys(FACES).filter(k => k !== fs.shape && k !== fs.second)];
+  const m = [['Largo/ancho', fs.m.rl, 2], ['Frente', fs.m.rf, 2], ['Mandíbula', fs.m.rj, 2], ['Mentón', fs.m.ang, 0]];
+  return `<div class="kick">Paso 2 de 5 · Tu forma de rostro</div>
+  <div class="big reveal" id="bigShape">${FACES[ST.shape].n}</div>
+  <p class="sub" id="whyShape">${whyText()}</p>
+  <div class="meas" id="meas">${m.map(([l, v, d]) => `<span>${l} <b data-v="${v}" data-d="${d}">0</b></span>`).join('')}</div>
+  <h3>¿Te identificas? Toca la tuya</h3>
+  <div class="opts six" id="shapeOpts">${order.map((k, i) => `<button class="opt" data-act="shape" data-k="${k}" aria-pressed="${k === ST.shape}"><svg class="face draw" viewBox="0 0 60 80" aria-hidden="true"><path pathLength="1" d="${FACES[k].d}" fill="none" stroke="currentColor" stroke-width="4"/></svg>${FACES[k].n}${i < 2 ? `<small>${i === 0 ? 'Detectada' : 'Posible'}</small>` : ''}</button>`).join('')}</div>
+  <div class="row"><button data-act="retake">Repetir foto</button><button class="pri" data-act="next">Continuar</button></div>`;
+}
+function updateShape(){
+  $('bigShape').textContent = FACES[ST.shape].n; retrigger($('bigShape'), 'reveal');
+  $('whyShape').textContent = whyText();
+  $('shapeOpts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.shape));
+}
+// ---------- Paso 3: color ----------
+function computeSeason(){ ST.under = ST.jewel && JEWEL[ST.jewel][2] ? JEWEL[ST.jewel][2] : ST.col.under; ST.season = seasonOf(ST.under, ST.col); }
+const seasonWhy = () => `Subtono ${UNDER[ST.under].toLowerCase()}${ST.jewel && ST.jewel !== 'nose' ? ' según tu respuesta' : ' estimado en la foto'}. ${SEASONS[ST.season].why}`;
+const palHtml = () => SEASONS[ST.season].pal.map(([n, h], i) => `<i style="background:${h};--i:${i}" title="${n}"></i>`).join('');
+function paneColor(){
+  const co = ST.col;
+  return `<div class="kick">Paso 3 de 5 · Tus colores</div>
+  <div class="traits">
+    <div class="trait"><i style="background:${hex(co.skin)}"></i><div><b>Piel</b>${co.depth}</div></div>
+    <div class="trait"><i style="background:${hex(co.eye)}"></i><div><b>Ojos</b>${co.eyeName}</div></div>
+    <div class="trait"><i style="background:${co.hair ? hex(co.hair) : 'transparent'}"></i><div><b>Pelo</b>${co.hairName}</div></div>
+  </div>
+  <h3>¿Qué joyas te quedan mejor?</h3>
+  <div class="opts four" id="jewelOpts">${Object.entries(JEWEL).map(([k, v]) => `<button class="opt" data-act="jewel" data-k="${k}" aria-pressed="${k === ST.jewel}"><span class="dot" style="background:${v[1]}"></span>${v[0]}</button>`).join('')}</div>
+  <div class="season"><div><small>Tu estación de color</small><div class="big reveal" id="seasonName">${SEASONS[ST.season].n}</div></div><div class="palstrip in" id="seasonPal">${palHtml()}</div></div>
+  <p class="sub" id="seasonWhy">${seasonWhy()}</p>
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
+}
+function updateColor(){
+  const prev = ST.season; computeSeason(); theme();
+  $('jewelOpts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.jewel));
+  $('seasonWhy').textContent = seasonWhy();
+  if (prev !== ST.season){ $('seasonName').textContent = SEASONS[ST.season].n; retrigger($('seasonName'), 'reveal'); $('seasonPal').innerHTML = palHtml(); retrigger($('seasonPal'), 'in'); }
+}
+// ---------- Paso 4: preferencias, una pregunta por tarjeta ----------
+const QUESTIONS = [['use', '¿Para qué los usarás?', USES], ['style', '¿Qué estilo te representa?', STYLES], ['mat', '¿Qué material prefieres?', MATS]];
+function panePref(sub){
+  const [key, q, opts] = QUESTIONS[sub];
+  return `<div class="kick">Paso 4 de 5 · Pregunta ${sub + 1} de 3</div><h2>${q}</h2>
+  <div class="opts tiles ${key === 'mat' ? 'three' : ''}">${Object.entries(opts).map(([k, v]) => `<button class="opt tile" data-act="pref" data-key="${key}" data-k="${k}" aria-pressed="${ST[key] === k}">${icon(key, k)}<span>${v}</span><small>${DESC[key][k]}</small></button>`).join('')}</div>
+  <div class="row"><button data-act="back">Atrás</button></div>`;
+}
+// ---------- Paso 5: resultado ----------
+function paneResult(){
+  const F = FACES[ST.shape], S = SEASONS[ST.season], P = picks();
+  const lumH = h => { const n = parseInt(h.slice(1), 16); return 0.3*(n >> 16) + 0.59*((n >> 8) & 255) + 0.11*(n & 255); };
+  let pc = S.pal.map(p => p[1]).filter(h => lumH(h) < 185); while (pc.length < 5) pc = pc.concat(pc);
+  const tip = ST.use === 'pantalla' ? ' Pide cristales con filtro de luz azul.' : ST.use === 'sol' ? ' Verifica protección UV400.' : '';
+  return `<div class="banner" id="banner" style="background:linear-gradient(120deg,${pc[0]},${pc[2]} 45%,${pc[4]} 75%,${pc[1]})">${ST.photo ? `<img src="${ST.photo}" alt="Tu foto" class="${ST.flat ? 'flat' : ''}">` : ''}<div><small>Rostro ${F.n.toLowerCase()} · ${S.n} · ${STYLES[ST.style]}</small><strong class="reveal">Tus lentes ideales</strong></div></div>
+  <h3>Para ti <span class="mute">· desliza para ver más</span></h3>
+  <div class="carousel" id="picks">${P.length ? P.map((x, i) => `<div class="pick${i < 2 ? ' top' : ''}">${frameSvg(x.s, colorHex(x.c), 3.6)}<b>${x.n}</b><small>${FRAMES[x.s]} · ${x.c}</small><div class="tags">${x.why.map(w => `<span>${w}</span>`).join('')}</div></div>`).join('') : '<p class="sub">No hay marcos del catálogo que cumplan todo. Prueba otra respuesta de material.</p>'}</div>
+  <h3>Formas que te favorecen</h3>
+  <div class="chips">${F.rec.map(s => `<span class="chip">${frameSvg(s, 'currentColor', 4)}${FRAMES[s]}</span>`).join('')}</div>
+  <div class="season" style="margin-top:12px"><div><small>Tus colores de marco</small><div style="font-size:13px">${METAL[ST.under]}${tip}</div></div><div class="palstrip in">${palHtml()}</div></div>
+  <div class="row"><a class="btn pri" href="probador-lentes.html">Probármelos</a><a class="btn" id="wa" target="_blank" rel="noopener">Enviar a mi óptica</a></div>
+  <div class="row" style="margin-top:8px"><button data-act="copy" id="copyBtn">Copiar resumen</button><button data-act="restart">Empezar de nuevo</button></div>`;
+}
+function picks(){
+  const F = FACES[ST.shape], pal = SEASONS[ST.season].pal.map(p => p[0]), mat = ST.mat || 'igual';
+  return CATALOG.map(([n, s, c, m, st, t]) => {
+    let sc = 0; const why = [];
+    if (F.rec.includes(s)){ sc += 3; why.push('Forma ideal'); } if (F.avoid.includes(s)) sc -= 4;
+    if (pal.includes(c)){ sc += 2; why.push('Tu paleta'); }
+    if (st.includes(ST.style)){ sc += 1.5; why.push('Tu estilo'); }
+    if (mat !== 'igual'){ if (m === mat){ sc += 1; why.push(m === 'metal' ? 'Metal' : 'Acetato'); } else sc -= 1; }
+    if (ST.use === 'sol'){ if (t === 'sol'){ sc += 2; why.push('De sol'); } else sc -= 1; } else if (t === 'sol') sc -= 3;
+    if (ST.use === 'ocasion' && st.includes('atrevido')) sc += 0.5;
+    return {n, s, c, sc, why};
+  }).filter(x => x.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, 6);
+}
+function summary(){
+  return `Hola, hice el asesor de lentes y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat || 'igual']}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Me pueden asesorar?`;
+}
+function afterRender(n){
+  if (n === 2) $('meas').querySelectorAll('b').forEach(b => countUp(b, +b.dataset.v, +b.dataset.d, b.dataset.d === '0' ? '°' : ''));
+  if (n === 5){
+    burst($('banner'), SEASONS[ST.season].pal.map(p => p[1]));
+    $('picks').querySelectorAll('svg').forEach((sv, i) => { sv.classList.add('draw'); sv.style.animationDelay = (i*90 + 300) + 'ms'; });
+    $('wa').href = `https://wa.me/${OPTICA_WHATSAPP}?text=${encodeURIComponent(summary())}`;
+  }
+}
+
+// ---------- Acciones ----------
+pane.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, k = b.dataset.k;
+  if (act === 'start') startCam();
+  else if (act === 'snap'){ if (lastFace){ stopCount(); capture(); } else say('Aún no veo tu rostro.'); }
+  else if (act === 'shape'){ ST.shape = k; updateShape(); }
+  else if (act === 'jewel'){ ST.jewel = k; updateColor(); }
+  else if (act === 'pref'){
+    const key = b.dataset.key; ST[key] = k;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    setTimeout(() => ST.sub < 2 ? go(4, ST.sub + 1) : go(5), reduce ? 0 : 380);
+  }
+  else if (act === 'next') go(ST.step + 1, 0);
+  else if (act === 'back'){ if (ST.step === 4 && ST.sub > 0) go(4, ST.sub - 1); else go(ST.step - 1, ST.step - 1 === 4 ? 2 : 0); }
+  else if (act === 'retake') retake();
+  else if (act === 'copy'){ try { await navigator.clipboard.writeText(summary()); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => b.textContent = 'Copiar resumen', 1800); }
+  else if (act === 'restart'){ Object.assign(ST, {jewel:null, use:null, style:null, mat:null, season:null, done:0}); retake(); }
+});
+pane.addEventListener('change', e => { if (e.target.id === 'file') onFile(e); });
+
+// ---------- Cámara, captura y foto ----------
+let landmarker = null, stream = null, lastFace = null, live = false, lastT = -1, okSince = 0, counting = false, countTimer = 0, noseHist = [];
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+(async () => {
+  try {
+    const fs = await FilesetResolver.forVisionTasks(MP);
+    const opts = d => ({baseOptions:{modelAssetPath:MODEL, delegate:d}, runningMode:'VIDEO', numFaces:1});
+    try { landmarker = await FaceLandmarker.createFromOptions(fs, opts('GPU')); } catch { landmarker = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
+    say('');
+  } catch (e){ say('No se pudo cargar el detector facial: ' + e.message); }
+})();
+
+$('begin').onclick = () => {
+  $('intro').classList.add('hide'); $('top').hidden = false;
+  setTimeout(() => $('intro').hidden = true, 450);
+  go(1); startCam();
+};
+async function startCam(){
+  try {
+    const first = !stream;
+    if (!stream){
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:1280}, height:{ideal:960}}, audio:false});
+      video.srcObject = stream; await video.play();
+    }
+    cap.width = video.videoWidth; cap.height = video.videoHeight;
+    $('mir').classList.remove('flat'); ST.flat = false; cap.hidden = true; video.hidden = false;
+    ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+    live = true; okSince = 0; noseHist = [];
+    hint('Centra tu rostro');
+    if (first && ST.step === 1) go(1);
+  } catch (e){ say('No se pudo abrir la cámara. Revisa los permisos y que la página esté en HTTPS. (' + e.name + ')'); }
+}
+function retake(){
+  stopCount(); $('scanmsg').hidden = true;
+  go(1);
+  if (stream) startCam(); else { cap.hidden = true; video.hidden = false; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); hint(''); }
+}
+function stopCount(){ counting = false; clearTimeout(countTimer); $('count').hidden = true; }
+function startCount(){
+  counting = true; let n = 3; $('count').hidden = false; $('count').textContent = n; retrigger($('count'), 'pulse');
+  const tick = () => { n--; if (!counting) return; if (n <= 0){ $('count').hidden = true; counting = false; capture(); } else { $('count').textContent = n; retrigger($('count'), 'pulse'); countTimer = setTimeout(tick, 750); } };
+  countTimer = setTimeout(tick, 750);
+}
+function capture(){
+  if (!lastFace) return;
+  cap.getContext('2d').drawImage(video, 0, 0, cap.width, cap.height);
+  live = false; cap.hidden = false; video.hidden = true; app.classList.remove('ready');
+  retrigger($('flash'), 'on');
+  analyze(lastFace);
+}
+function analyze(f){
+  const W = cap.width, H = cap.height, ctx = cap.getContext('2d', {willReadFrequently:true});
+  ST.f = f; ST.face = faceShape(f, W, H); ST.col = colors(ctx, f, W, H); ST.shape = ST.face.shape;
+  const {P, D} = geo(f, W, H), c = P(6), s = D(234, 454)*1.25, t = document.createElement('canvas'); t.width = t.height = 168;
+  t.getContext('2d').drawImage(cap, c[0] - s/2, c[1] - s/2, s, s, 0, 0, 168, 168); ST.photo = t.toDataURL('image/jpeg', 0.85);
+  showSheet(false); hint('');
+  setTimeout(() => scanAnim(f, W, H, ST.col.pts, () => go(2)), reduce ? 0 : 350);
+}
+async function onFile(e){
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return; if (!landmarker){ say('Espera a que cargue el detector.'); return; }
   const img = new Image(); img.src = URL.createObjectURL(file);
@@ -625,7 +606,6 @@ $('file').onchange = async e => {
   cap.width = Math.round(img.naturalWidth*k); cap.height = Math.round(img.naturalHeight*k);
   cap.getContext('2d').drawImage(img, 0, 0, cap.width, cap.height);
   live = false; stopCount();
-  $('stage').style.setProperty('--ar', (cap.width/cap.height).toFixed(4));
   $('mir').classList.add('flat'); ST.flat = true; cap.hidden = false; video.hidden = true;
   await landmarker.setOptions({runningMode:'IMAGE'});
   const r = landmarker.detect(cap);
@@ -633,12 +613,11 @@ $('file').onchange = async e => {
   const f = r.faceLandmarks && r.faceLandmarks[0];
   if (!f){ say('No encontré un rostro en la foto. Usa una foto de frente y bien iluminada.'); ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); return; }
   analyze(f);
-};
-
-function setChecks(q){ for (const li of $('checks').children) li.classList.toggle('ok', !!q[li.dataset.k]); }
+}
+function setChecks(q){ const el = $('checks'); if (el) for (const sp of el.children) sp.classList.toggle('ok', !!q[sp.dataset.k]); }
 function loop(){
   requestAnimationFrame(loop);
-  if (!stream || !live || !landmarker || video.readyState < 2 || video.currentTime === lastT) return;
+  if (!stream || !live || ST.step !== 1 || !landmarker || video.readyState < 2 || video.currentTime === lastT) return;
   lastT = video.currentTime;
   const W = video.videoWidth, H = video.videoHeight;
   const r = landmarker.detectForVideo(video, performance.now());
@@ -654,15 +633,15 @@ function loop(){
     noseHist.push([n[0], n[1]]); if (noseHist.length > 12) noseHist.shift();
     const mv = noseHist.length > 6 ? Math.max(...noseHist.map(p => Math.hypot(p[0] - n[0], p[1] - n[1]))) : 1e9;
     q.still = mv < W*0.012;
-    hint(!q.near ? (size <= 0.3 ? 'Acércate un poco' : 'Aléjate un poco') : !q.front ? 'Mira directo a la cámara' : !q.light ? (lum <= 75 ? 'Busca más luz' : 'Hay demasiada luz') : !q.still ? 'Quédate quieto un momento' : 'Perfecto, no te muevas');
-  } else { noseHist = []; hint('Centra tu rostro en la pantalla'); }
+    hint(!q.near ? (size <= 0.3 ? 'Acércate un poco' : 'Aléjate un poco') : !q.front ? 'Mira directo a la cámara' : !q.light ? (lum <= 75 ? 'Busca más luz' : 'Hay demasiada luz') : !q.still ? 'Quédate quieto' : 'Perfecto, no te muevas');
+  } else { noseHist = []; hint('Centra tu rostro'); }
   const all = q.face && q.front && q.near && q.light && q.still;
-  setChecks(q); drawLive(f, W, H, all); $('stage').classList.toggle('ready', all);
+  setChecks(q); drawLive(f, W, H, all); app.classList.toggle('ready', all);
   if (all){ if (!okSince) okSince = performance.now(); if (!counting && performance.now() - okSince > 600) startCount(); }
-  else { okSince = 0; if (counting){ stopCount(); } }
+  else { okSince = 0; if (counting) stopCount(); }
 }
 requestAnimationFrame(loop);
-go(0);
+
 }
 </script>
 </body>
