@@ -142,6 +142,9 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
 .silchip .st{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--okc)}
 .silchip.avoid{opacity:.6}
 .colrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.viewtog{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin:2px 0 8px;background:var(--soft)}
+.viewtog button{min-height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;font-size:14px}
+.viewtog button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);color:var(--ink)}
 .colrow button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .colrow button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .favs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -612,7 +615,7 @@ function drawSil(x, p, color, cx, cy, ang, pxmm){
 
 // ================= Interfaz de una sola pantalla =================
 const pane = $('pane'), sheet = $('sheet'), app = $('app');
-const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false, sil:0, silColor:'#151515', favs:[]};
+const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false, view:'silueta', sil:0, silColor:'#151515', favs:[]};
 const ACCENT = {primavera:'#d9622b', verano:'#6466b0', otono:'#9a4e1c', invierno:'#1d3a8a'};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DESC = {
@@ -730,6 +733,7 @@ function paneTry(){
   return `<div class="kick">${kick(4)} · Prueba de ${ST.use === 'sol' ? 'gafas de sol' : 'siluetas'}</div>
   <div class="tryhead"><div><div class="big" id="silName">${p.n}</div><p class="sub" id="silWhy">${silWhy(p)}</p></div><button class="heart" data-act="fav" id="favBtn" aria-pressed="${isFav()}" aria-label="Me gusta">${HEART}</button></div>
   <div class="silrow" id="silRow">${silOrder().map(i => `<button class="silchip ${silTag(SIL[i]) === 'avoid' ? 'avoid' : ''}" data-act="sil" data-k="${i}" aria-pressed="${i === ST.sil}">${silTag(SIL[i]) === 'rec' ? '<i class="st"></i>' : ''}${silSvg(SIL[i], 'currentColor')}${SIL[i].n}</button>`).join('')}</div>
+  <div class="viewtog" id="viewTog" role="group" aria-label="Vista"><button data-act="view" data-k="silueta" aria-pressed="${ST.view !== 'marco'}">Silueta</button><button data-act="view" data-k="marco" aria-pressed="${ST.view === 'marco'}">Marco</button></div>
   <div class="colrow" id="colRow">${tryColors().map(([n, h]) => `<button data-act="silcol" data-k="${h}" style="background:${h}" aria-pressed="${h === ST.silColor}" aria-label="${n}" title="${n}"></button>`).join('')}</div>
   <p class="note" id="favCount">${favText()}</p>
   <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
@@ -744,7 +748,7 @@ function updateTry(){
   if (!stream || !live) drawTryStatic();
 }
 function startTry(){
-  if (!ST.favs.length && ST.step === 4){ ST.sil = silOrder()[0]; ST.silColor = tryColors()[1] ? tryColors()[1][1] : '#151515'; }
+  if (!ST.favs.length && ST.step === 4){ ST.sil = silOrder()[0]; ST.silColor = '#151515'; }
   TRY.eyeMm = null; TRY.s = 0; G3.eyeMm = null; G3.pos = null;
   if (stream){ $('mir').classList.remove('flat'); cap.hidden = true; video.hidden = false; live = true; lastT = -1; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); }
   else drawTryStatic();
@@ -802,31 +806,43 @@ function frameMat(p, color){
   return m;
 }
 function build3D(p, color){
-  const G = silGeo(p), metal = p.fin === 'metal', depth = metal ? 1.6 : 4.2, grp = new THREE.Group(), mat = frameMat(p, color);
-  const silver = new THREE.MeshStandardMaterial({color:'#c9ccd2', metalness:1, roughness:0.25});
-  const extrude = d => { const sh = shapesOf(d); if (!sh.length) return; const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelThickness:metal ? 0.25 : 0.6, bevelSize:metal ? 0.2 : 0.45, bevelSegments:2, curveSegments:2}); g.scale(1, -1, 1); g.translate(0, 0, -depth); grp.add(new THREE.Mesh(bend(g), mat)); };
+  // Vista "silueta": lámina plana y mate como las piezas del set. Vista "marco": marco realista con cristales y patillas.
+  const sil = ST.view !== 'marco';
+  const G = silGeo(p), metal = p.fin === 'metal', grp = new THREE.Group();
+  const depth = sil ? 2 : metal ? 1.6 : 4.2, W = sil ? 0 : WRAP;
+  const flex = g => { const a = g.attributes.position; for (let i = 0; i < a.count; i++){ const x = a.getX(i); a.setZ(i, a.getZ(i) - W*x*x); } a.needsUpdate = true; return g; };
+  let mat;
+  if (sil){
+    mat = new THREE.MeshStandardMaterial({color, roughness:0.9, metalness:0, side:THREE.DoubleSide});
+    if (CAREY[color]){ careyPattern(document.createElement('canvas').getContext('2d'), color); const t = new THREE.CanvasTexture(PATS[color]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/22, 1/22); t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.color.set('#ffffff'); }
+  } else mat = frameMat(p, color);
+  const silver = sil ? mat : new THREE.MeshStandardMaterial({color:'#c9ccd2', metalness:1, roughness:0.25});
+  const extrude = d => { const sh = shapesOf(d); if (!sh.length) return; const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelThickness:sil ? 0.12 : metal ? 0.25 : 0.6, bevelSize:sil ? 0.1 : metal ? 0.2 : 0.45, bevelSegments:sil ? 1 : 2, curveSegments:2}); g.scale(1, -1, 1); g.translate(0, 0, -depth); grp.add(new THREE.Mesh(flex(g), mat)); };
   if (G.frameD) extrude(G.frameD);
   if (G.bridge.fill) extrude(G.bridge.d);
   extrude(G.stubD);
-  const tube = (d, r, m) => { for (const pts of pointsOf(d)){ if (pts.length < 2) continue; const closed = pts[0].distanceTo(pts[pts.length - 1]) < 0.5; const v = (closed ? pts.slice(0, -1) : pts).map(q => new THREE.Vector3(q.x, -q.y, -depth*0.5 - WRAP*q.x*q.x)); if (v.length < 2) continue; grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v, closed), Math.min(300, v.length*2), Math.max(0.3, r), 8, closed), m)); } };
+  const tube = (d, r, m) => { for (const pts of pointsOf(d)){ if (pts.length < 2) continue; const closed = pts[0].distanceTo(pts[pts.length - 1]) < 0.5; const v = (closed ? pts.slice(0, -1) : pts).map(q => new THREE.Vector3(q.x, -q.y, -depth*0.5 - W*q.x*q.x)); if (v.length < 2) continue; grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v, closed), Math.min(300, v.length*2), Math.max(sil ? 0.45 : 0.3, r), 8, closed), m)); } };
   if (!G.bridge.fill) tube(G.bridge.d, G.bridge.w/2, mat);
   for (const e of G.extras){
-    const m = e.kind === 'metal' ? (p.type === 'browline' ? silver : mat) : new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:e.kind === 'nylon' ? 0.45 : 0.3, roughness:0.1, depthWrite:false});
-    tube(e.d, e.w/2, m);
+    const m = sil ? mat : e.kind === 'metal' ? (p.type === 'browline' ? silver : mat) : new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:e.kind === 'nylon' ? 0.45 : 0.3, roughness:0.1, depthWrite:false});
+    tube(e.d, sil && e.kind !== 'metal' ? 0.5 : e.w/2, m);
   }
-  // cristales
-  const lg = new THREE.ShapeGeometry(shapesOf(G.lensD)); lg.scale(1, -1, 1); lg.translate(0, 0, -depth*0.5); bend(lg);
-  const sun = p.sun || ST.use === 'sol', glass = new THREE.MeshPhysicalMaterial({color:sun ? '#2b2420' : '#ffffff', transparent:true, opacity:sun ? 0.84 : 0.08, roughness:0.04, clearcoat:1, depthWrite:false, side:THREE.DoubleSide});
-  const lens = new THREE.Mesh(lg, glass); lens.renderOrder = 2; grp.add(lens);
-  // remaches y plaquetas
-  for (const [px, py] of G.pins){ const pin = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 8), silver); pin.position.set(px, -py, 0.25 - WRAP*px*px); grp.add(pin); }
-  for (const [px, py] of G.pads){ const pad = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:0.4, roughness:0.15})); pad.scale.set(1.2, 2, 0.6); pad.position.set(px, -py, -6); grp.add(pad); }
-  // patillas
-  const hy = G.topY*0.5, L = 145;
-  for (const s of [1, -1]){
-    const x0 = s*(G.ex + 0.5), z0 = -depth - WRAP*G.ex*G.ex;
-    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, hy, z0), new THREE.Vector3(x0 + s*3, hy, z0 - 40), new THREE.Vector3(x0 + s*4, hy - 2, -(L - 35)), new THREE.Vector3(x0 + s*3.5, hy - 12, -(L - 10)), new THREE.Vector3(x0 + s*2.5, hy - 24, -L)]);
-    const t = new THREE.Mesh(new THREE.TubeGeometry(c, 48, metal ? 0.9 : 1.6, 10), mat); if (!metal) t.scale.x = 1; grp.add(t);
+  // cristales: en la silueta solo si son de sol
+  const sun = p.sun || ST.use === 'sol';
+  if (!sil || sun){
+    const lg = flex(new THREE.ShapeGeometry(shapesOf(G.lensD)).scale(1, -1, 1).translate(0, 0, -depth*0.5));
+    const glass = new THREE.MeshPhysicalMaterial({color:sun ? '#2b2420' : '#ffffff', transparent:true, opacity:sun ? 0.84 : 0.08, roughness:sil ? 0.6 : 0.04, clearcoat:sil ? 0 : 1, depthWrite:false, side:THREE.DoubleSide});
+    const lens = new THREE.Mesh(lg, glass); lens.renderOrder = 2; grp.add(lens);
+  }
+  if (!sil){
+    for (const [px, py] of G.pins){ const pin = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 8), silver); pin.position.set(px, -py, 0.25 - W*px*px); grp.add(pin); }
+    for (const [px, py] of G.pads){ const pad = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:0.4, roughness:0.15})); pad.scale.set(1.2, 2, 0.6); pad.position.set(px, -py, -6); grp.add(pad); }
+    const hy = G.topY*0.5, L = 145;
+    for (const s of [1, -1]){
+      const x0 = s*(G.ex + 0.5), z0 = -depth - W*G.ex*G.ex;
+      const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, hy, z0), new THREE.Vector3(x0 + s*3, hy, z0 - 40), new THREE.Vector3(x0 + s*4, hy - 2, -(L - 35)), new THREE.Vector3(x0 + s*3.5, hy - 12, -(L - 10)), new THREE.Vector3(x0 + s*2.5, hy - 24, -L)]);
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(c, 48, metal ? 0.9 : 1.6, 10), mat));
+    }
   }
   return {grp, hx:G.ex};
 }
@@ -842,7 +858,7 @@ function lumFrom(src){
 function render3D(f, W, H, smooth){
   init3D(); $('gl3').hidden = false;
   if (G3.W !== W || G3.H !== H){ G3.r.setSize(W, H, false); G3.cam.right = W; G3.cam.bottom = -H; G3.cam.updateProjectionMatrix(); G3.W = W; G3.H = H; }
-  const key = SIL[ST.sil].k + ST.silColor + (ST.use === 'sol' ? '·sol' : '');
+  const key = SIL[ST.sil].k + ST.silColor + (ST.use === 'sol' ? '·sol' : '') + ST.view;
   if (G3.key !== key){ if (G3.model){ G3.root.remove(G3.model.grp); dispose3D(G3.model.grp); } G3.model = build3D(SIL[ST.sil], ST.silColor); G3.root.add(G3.model.grp); G3.key = key; G3.occ.scale.set(G3.model.hx - 4, 115, 92); G3.occ.position.set(0, 8, -12 - 92); }
   // pose real de la cabeza
   const P = i => new THREE.Vector3(f[i].x*W, -f[i].y*H, -f[i].z*W);
@@ -953,6 +969,7 @@ pane.addEventListener('click', async e => {
   else if (act === 'back'){ if (ST.step === 5 && ST.sub > 0) go(5, ST.sub - 1); else go(ST.step - 1, 0); }
   else if (act === 'sil'){ ST.sil = +k; updateTry(); }
   else if (act === 'silcol'){ ST.silColor = k; updateTry(); }
+  else if (act === 'view'){ ST.view = k; $('viewTog').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k)); if (!stream || !live) drawTryStatic(); }
   else if (act === 'fav'){ const i = ST.favs.findIndex(f => f.k === SIL[ST.sil].k && f.c === ST.silColor); if (i >= 0) ST.favs.splice(i, 1); else ST.favs.push({k:SIL[ST.sil].k, c:ST.silColor}); updateTry(); }
   else if (act === 'retake') retake();
   else if (act === 'copy'){ try { await navigator.clipboard.writeText(summary()); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => b.textContent = 'Copiar resumen', 1800); }
