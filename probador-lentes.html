@@ -425,7 +425,7 @@ const SIL = [
   {k:'ovalado', n:'Ovalado', f:'ovalado', sh:{n:2.1}, w:52, h:36, b:18, rim:[3.6, 3.2, 2.8], br:'saddle', type:'full', fin:'solido'},
   {k:'ovalado-metal', n:'Ovalado metal', f:'ovalado', sh:{n:2.1}, w:51, h:34, b:19, rim:[1.2, 1.2, 1.2], br:'wire', type:'full', fin:'metal', pads:true},
   {k:'cuadrado', n:'Cuadrado', f:'cuadrado', sh:{n:5}, w:50, h:44, b:19, rim:[5.2, 4.6, 4], br:'saddle', type:'full', fin:'solido', pins:true},
-  {k:'cuadrado-xl', n:'Cuadrado XL', f:'oversize', sh:{n:4.6}, w:56, h:50, b:18, rim:[5.4, 4.8, 4.2], br:'saddle', type:'full', fin:'solido'},
+  {k:'cuadrado-xl', n:'Cuadrado XL', f:'oversize', bold:true, sh:{n:4.6}, w:56, h:50, b:18, rim:[5.4, 4.8, 4.2], br:'saddle', type:'full', fin:'solido'},
   {k:'rectangular', n:'Rectangular', f:'rectangular', sh:{n:7}, w:54, h:33, b:17, rim:[4, 3.4, 3], br:'saddle', type:'full', fin:'solido', pins:true},
   {k:'rect-semi', n:'Semi al aire', f:'rectangular', sh:{n:6}, w:54, h:32, b:18, rim:[3.4, 2.4, 0.6], br:'wire', type:'semi', fin:'metal', pads:true},
   {k:'rect-aire', n:'Al aire', f:'rectangular', sh:{n:5}, w:52, h:31, b:18, rim:[0, 0, 0], br:'wire', type:'rimless', fin:'metal', pads:true},
@@ -434,14 +434,14 @@ const SIL = [
   {k:'browline', n:'Browline', f:'browline', sh:{n:3}, w:51, h:40, b:20, rim:[6.2, 3.2, 1], br:'wire', type:'browline', fin:'solido', pads:true, pins:true},
   {k:'gato', n:'Ojo de gato', f:'gato', sh:{n:3.4, cat:0.3}, w:53, h:40, b:17, rim:[5.4, 4.2, 3.4], br:'keyhole', type:'full', fin:'solido', pins:true},
   {k:'gato-metal', n:'Ojo de gato metal', f:'gato', sh:{n:3, cat:0.24}, w:52, h:38, b:18, rim:[1.4, 1.3, 1.2], br:'wire', type:'full', fin:'metal', pads:true},
-  {k:'mariposa', n:'Mariposa', f:'oversize', sh:{n:3.2, cat:0.22, wing:0.07}, w:58, h:50, b:16, rim:[5.6, 4.6, 3.8], br:'keyhole', type:'full', fin:'solido'},
+  {k:'mariposa', n:'Mariposa', f:'oversize', bold:true, sh:{n:3.2, cat:0.22, wing:0.07}, w:58, h:50, b:16, rim:[5.6, 4.6, 3.8], br:'keyhole', type:'full', fin:'solido'},
   {k:'aviador', n:'Aviador', f:'aviador', sh:{n:2.5, drop:0.24, flatTop:0.92}, w:58, h:50, b:14, rim:[1.6, 1.5, 1.4], br:'double', type:'full', fin:'metal', pads:true},
   {k:'navigator', n:'Navigator', f:'aviador', sh:{n:3.6, drop:0.1, flatTop:0.95}, w:57, h:47, b:15, rim:[1.8, 1.6, 1.5], br:'double', type:'full', fin:'metal', pads:true},
   {k:'hexagonal', n:'Hexagonal', f:'geometrico', sh:{poly:6}, w:51, h:45, b:20, rim:[1.5, 1.5, 1.5], br:'wire', type:'full', fin:'metal', pads:true},
   {k:'octogonal', n:'Octogonal', f:'geometrico', sh:{poly:8}, w:50, h:44, b:20, rim:[4.2, 3.8, 3.4], br:'keyhole', type:'full', fin:'solido'},
   {k:'pentagonal', n:'Geométrico', f:'geometrico', sh:{poly:5}, w:51, h:44, b:19, rim:[4.4, 3.8, 3.2], br:'saddle', type:'full', fin:'cristal'},
   {k:'dframe', n:'D-frame', f:'wayfarer', sh:{dframe:true}, w:50, h:42, b:20, rim:[5.4, 4.4, 3.6], br:'keyhole', type:'full', fin:'solido', pins:true},
-  {k:'flattop', n:'Flat-top sol', f:'oversize', sh:{n:6, flatTop:0.9, wayfarer:0.06}, w:60, h:48, b:16, rim:[6.4, 5, 4], br:'saddle', type:'full', fin:'solido', sun:true}
+  {k:'flattop', n:'Flat-top sol', f:'oversize', bold:true, sh:{n:6, flatTop:0.9, wayfarer:0.06}, w:60, h:48, b:16, rim:[6.4, 5, 4], br:'saddle', type:'full', fin:'solido', sun:true}
 ];
 const CAREY = {'#6b3f1f':1, '#b07a45':1};
 const FIN = {solido:'Acetato', cristal:'Acetato cristal', degradado:'Acetato degradado', metal:'Metal'};
@@ -713,11 +713,12 @@ const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5
 const TRY = {eyeMm:null, x:0, y:0, a:0, s:0};
 function silOrder(){
   const F = FACES[ST.shape], idx = SIL.map((p, i) => i);
-  const rank = p => F.rec.includes(p.f) ? F.rec.indexOf(p.f) : F.avoid.includes(p.f) ? 100 : 50;
-  return idx.sort((a, b) => rank(SIL[a]) - rank(SIL[b]));
+  // grupo: recomendadas, para comparar, menos favorecedoras; dentro de cada grupo los atrevidos al final y el resto en orden inverso del set
+  const group = p => F.rec.includes(p.f) ? 0 : F.avoid.includes(p.f) ? 2 : 1;
+  return idx.sort((a, b) => group(SIL[a]) - group(SIL[b]) || (SIL[a].bold ? 1 : 0) - (SIL[b].bold ? 1 : 0) || b - a);
 }
 const silTag = p => FACES[ST.shape].rec.includes(p.f) ? 'rec' : FACES[ST.shape].avoid.includes(p.f) ? 'avoid' : '';
-const silWhy = p => { const t = silTag(p); return t === 'rec' ? `Recomendada para rostro ${FACES[ST.shape].n.toLowerCase()}` : t === 'avoid' ? 'Menos favorecedora para tu rostro, pruébala para comparar' : 'Para comparar'; };
+const silWhy = p => { const t = silTag(p); return t === 'rec' ? `Recomendada para rostro ${FACES[ST.shape].n.toLowerCase()}${p.bold ? ' · modelo atrevido' : ''}` : t === 'avoid' ? 'Menos favorecedora para tu rostro, pruébala para comparar' : 'Para comparar'; };
 const tryColors = () => [['Negro', '#151515'], ...SEASONS[ST.season].pal.filter(c => !['Negro', 'Blanco', 'Transparente'].includes(c[0]))];
 const colorName = h => { if (h === '#151515') return 'Negro'; for (const s of Object.values(SEASONS)) for (const [n, c] of s.pal) if (c === h) return n; return 'Color'; };
 const isFav = () => ST.favs.some(f => f.k === SIL[ST.sil].k && f.c === ST.silColor);
