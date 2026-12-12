@@ -142,6 +142,7 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
 .silchip .st{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--okc)}
 .silchip.avoid{opacity:.6}
 .colrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tile.mode svg{width:100px;height:48px;color:inherit}
 .viewtog{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin:2px 0 8px;background:var(--soft)}
 .viewtog button{min-height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;font-size:14px}
 .viewtog button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);color:var(--ink)}
@@ -519,7 +520,7 @@ function silGeo(p){
   // bisagras y patillas cortas
   const hy = topY*0.5, near = outer.filter(q => Math.abs(q[1] - hy) < 4), ex = cx + (near.length ? Math.max(...near.map(q => q[0])) : p.w/2) - (p.type === 'rimless' ? 0 : 0.6);
   const th = p.fin === 'metal' ? 2 : rt*1.15;
-  const stub = s => `M${F(s*(ex - 1.5))} ${F(-(hy + th/2))}L${F(s*(ex + 9))} ${F(-(hy + th*0.32))}L${F(s*(ex + 9))} ${F(-(hy - th*0.32))}L${F(s*(ex - 1.5))} ${F(-(hy - th/2))}Z`;
+  const stub = (s, len = 9) => `M${F(s*(ex - 1.5))} ${F(-(hy + th/2))}L${F(s*(ex + len))} ${F(-(hy + th*0.32))}L${F(s*(ex + len))} ${F(-(hy - th*0.32))}L${F(s*(ex - 1.5))} ${F(-(hy - th/2))}Z`;
   const pins = [];
   if (p.pins) for (const s of [1, -1]) pins.push([s*(ex - rs*0.7), -(hy + 1.3)], [s*(ex - rs*0.7), -(hy - 1.2)]);
   if (p.type === 'rimless') for (const s of [1, -1]) pins.push([s*(p.b/2 + 2.2), -by], [s*(ex - 2), -hy]);
@@ -527,7 +528,7 @@ function silGeo(p){
   // brillo: tramo del borde exterior arriba a la izquierda de la imagen
   const arc = (s, a0, a1) => { if (p.type === 'rimless') return ''; const src = p.type === 'full' ? outer : null; if (!src) return ''; const seg = []; for (let i = Math.floor(N*a0); i <= Math.floor(N*a1); i++){ const q = src[i], r = inner[i]; seg.push(`${F(s*(cx + (q[0]*0.6 + r[0]*0.4)))},${F(-(q[1]*0.6 + r[1]*0.4))}`); } return 'M' + seg.join('L'); };
   const glintD = arc(1, 0.27, 0.38) + arc(-1, 0.12, 0.23);
-  return (SILG[p.k] = {frameD, innerD, outerD, lensD:both(inner), bridge, stubD:stub(1) + stub(-1), extras, pins, pads, glintD, topY, botY, cx, ex});
+  return (SILG[p.k] = {frameD, innerD, outerD, lensD:both(inner), bridge, stubD:stub(1) + stub(-1), stubShortD:stub(1, 2.5) + stub(-1, 2.5), hy, th, extras, pins, pads, glintD, topY, botY, cx, ex});
 }
 // SVG simple (para las fichas de selección)
 function silSvg(p, color){
@@ -729,11 +730,18 @@ const colorName = h => { if (h === '#151515') return 'Negro'; for (const s of Ob
 const isFav = () => ST.favs.some(f => f.k === SIL[ST.sil].k && f.c === ST.silColor);
 const favText = () => ST.favs.length ? `${ST.favs.length} favorita${ST.favs.length > 1 ? 's' : ''}: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : 'Toca el corazón en las que te gusten. Puedes guardar varias.';
 function paneTry(){
+  if (!ST.viewChosen) return `<div class="kick">${kick(4)} · Prueba en vivo</div><h2>¿Cómo quieres probártelos?</h2>
+  <div class="opts tiles">
+    <button class="opt tile mode" data-act="pickview" data-k="silueta">${silSvg(SIL.find(q => q.k === 'wayfarer'), '#151515')}<span>Set de monturas</span><small>Analiza formas y colores como en la óptica</small></button>
+    <button class="opt tile mode" data-act="pickview" data-k="marco">${silSvg(SIL.find(q => q.k === 'gato-metal'), '#b4673a')}<span>Lentes reales</span><small>Mira cómo se verían de verdad</small></button>
+  </div>
+  <p class="note">Puedes cambiar de modo cuando quieras.</p>
+  <div class="row"><button data-act="back">Atrás</button></div>`;
   const p = SIL[ST.sil];
   return `<div class="kick">${kick(4)} · Prueba de ${ST.use === 'sol' ? 'gafas de sol' : 'siluetas'}</div>
   <div class="tryhead"><div><div class="big" id="silName">${p.n}</div><p class="sub" id="silWhy">${silWhy(p)}</p></div><button class="heart" data-act="fav" id="favBtn" aria-pressed="${isFav()}" aria-label="Me gusta">${HEART}</button></div>
   <div class="silrow" id="silRow">${silOrder().map(i => `<button class="silchip ${silTag(SIL[i]) === 'avoid' ? 'avoid' : ''}" data-act="sil" data-k="${i}" aria-pressed="${i === ST.sil}">${silTag(SIL[i]) === 'rec' ? '<i class="st"></i>' : ''}${silSvg(SIL[i], 'currentColor')}${SIL[i].n}</button>`).join('')}</div>
-  <div class="viewtog" id="viewTog" role="group" aria-label="Vista"><button data-act="view" data-k="silueta" aria-pressed="${ST.view !== 'marco'}">Silueta</button><button data-act="view" data-k="marco" aria-pressed="${ST.view === 'marco'}">Marco</button></div>
+  <div class="viewtog" id="viewTog" role="group" aria-label="Vista"><button data-act="view" data-k="silueta" aria-pressed="${ST.view !== 'marco'}">Set de monturas</button><button data-act="view" data-k="marco" aria-pressed="${ST.view === 'marco'}">Lentes reales</button></div>
   <div class="colrow" id="colRow">${tryColors().map(([n, h]) => `<button data-act="silcol" data-k="${h}" style="background:${h}" aria-pressed="${h === ST.silColor}" aria-label="${n}" title="${n}"></button>`).join('')}</div>
   <p class="note" id="favCount">${favText()}</p>
   <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
@@ -820,7 +828,7 @@ function build3D(p, color){
   const extrude = d => { const sh = shapesOf(d); if (!sh.length) return; const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelThickness:sil ? 0.12 : metal ? 0.25 : 0.6, bevelSize:sil ? 0.1 : metal ? 0.2 : 0.45, bevelSegments:sil ? 1 : 2, curveSegments:2}); g.scale(1, -1, 1); g.translate(0, 0, -depth); grp.add(new THREE.Mesh(flex(g), mat)); };
   if (G.frameD) extrude(G.frameD);
   if (G.bridge.fill) extrude(G.bridge.d);
-  extrude(G.stubD);
+  extrude(G.stubShortD);
   const tube = (d, r, m) => { for (const pts of pointsOf(d)){ if (pts.length < 2) continue; const closed = pts[0].distanceTo(pts[pts.length - 1]) < 0.5; const v = (closed ? pts.slice(0, -1) : pts).map(q => new THREE.Vector3(q.x, -q.y, -depth*0.5 - W*q.x*q.x)); if (v.length < 2) continue; grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v, closed), Math.min(300, v.length*2), Math.max(sil ? 0.45 : 0.3, r), 8, closed), m)); } };
   if (!G.bridge.fill) tube(G.bridge.d, G.bridge.w/2, mat);
   for (const e of G.extras){
@@ -834,12 +842,25 @@ function build3D(p, color){
     const glass = new THREE.MeshPhysicalMaterial({color:sun ? '#2b2420' : '#ffffff', transparent:true, opacity:sun ? 0.84 : 0.08, roughness:sil ? 0.6 : 0.04, clearcoat:sil ? 0 : 1, depthWrite:false, side:THREE.DoubleSide});
     const lens = new THREE.Mesh(lg, glass); lens.renderOrder = 2; grp.add(lens);
   }
+  if (sil){
+    // patillas planas, recortadas de la misma lámina
+    const L = 140, hy = G.hy, th = Math.max(2.6, Math.min(4, G.th*0.85));
+    const cy = d => d < L - 38 ? hy : hy - 22*((d - (L - 38))/38)**2;
+    const top = [], bot = [];
+    for (let i = 0; i <= 40; i++){ const d = i/40*L, w = th*(1 - 0.25*d/L); top.push([d, cy(d) + w/2]); bot.push([d, cy(d) - w/2]); }
+    const sh = new THREE.Shape(top.concat(bot.reverse()).map(([d, y]) => new THREE.Vector2(d, y)));
+    for (const s of [1, -1]){
+      const g = new THREE.ExtrudeGeometry(sh, {depth:1.4, bevelEnabled:false, curveSegments:2});
+      g.rotateY(Math.PI/2); g.translate(s > 0 ? G.ex + 0.6 : -(G.ex + 2), 0, -depth*0.5);
+      grp.add(new THREE.Mesh(g, mat));
+    }
+  }
   if (!sil){
     for (const [px, py] of G.pins){ const pin = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 8), silver); pin.position.set(px, -py, 0.25 - W*px*px); grp.add(pin); }
     for (const [px, py] of G.pads){ const pad = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:0.4, roughness:0.15})); pad.scale.set(1.2, 2, 0.6); pad.position.set(px, -py, -6); grp.add(pad); }
     const hy = G.topY*0.5, L = 145;
     for (const s of [1, -1]){
-      const x0 = s*(G.ex + 0.5), z0 = -depth - W*G.ex*G.ex;
+      const x0 = s*(G.ex + 1.2), z0 = -depth - W*G.ex*G.ex;
       const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, hy, z0), new THREE.Vector3(x0 + s*3, hy, z0 - 40), new THREE.Vector3(x0 + s*4, hy - 2, -(L - 35)), new THREE.Vector3(x0 + s*3.5, hy - 12, -(L - 10)), new THREE.Vector3(x0 + s*2.5, hy - 24, -L)]);
       grp.add(new THREE.Mesh(new THREE.TubeGeometry(c, 48, metal ? 0.9 : 1.6, 10), mat));
     }
@@ -856,6 +877,7 @@ function lumFrom(src){
   G3.expo = G3.expo == null ? e : G3.expo + (e - G3.expo)*0.1;
 }
 function render3D(f, W, H, smooth){
+  if (!ST.viewChosen){ $('gl3').hidden = true; return; }
   init3D(); $('gl3').hidden = false;
   if (G3.W !== W || G3.H !== H){ G3.r.setSize(W, H, false); G3.cam.right = W; G3.cam.bottom = -H; G3.cam.updateProjectionMatrix(); G3.W = W; G3.H = H; }
   const key = SIL[ST.sil].k + ST.silColor + (ST.use === 'sol' ? '·sol' : '') + ST.view;
@@ -913,6 +935,7 @@ function paneResult(){
   <h3>Para ti <span class="mute">· desliza para ver más</span></h3>
   <div class="carousel" id="picks">${P.length ? P.map((x, i) => `<div class="pick${i < 2 ? ' top' : ''}">${frameSvg(x.s, colorHex(x.c), 3.6)}<b>${x.n}</b><small>${FRAMES[x.s]} · ${x.c}</small><div class="tags">${x.why.map(w => `<span>${w}</span>`).join('')}</div></div>`).join('') : '<p class="sub">No hay marcos del catálogo que cumplan todo. Prueba otra respuesta de material.</p>'}</div>
   ${ST.favs.length ? `<h3>Tus siluetas favoritas</h3><div class="favs">${ST.favs.map(f => { const p = SIL.find(q => q.k === f.k); return `<div class="fav">${silSvg(p, f.c)}${p.n}<small>${colorName(f.c)}</small></div>`; }).join('')}</div>` : ''}
+  ${ST.view !== 'marco' ? `<div class="row" style="margin-top:8px"><button data-act="real">Verlos como lentes reales</button></div>` : ''}
   <h3>Formas que te favorecen</h3>
   <div class="chips">${F.rec.map(s => `<span class="chip">${frameSvg(s, 'currentColor', 4)}${FRAMES[s]}</span>`).join('')}</div>
   <div class="season" style="margin-top:12px"><div><small>Tus colores de marco</small><div style="font-size:13px">${METAL[ST.under]}${tip}</div></div><div class="palstrip in">${palHtml()}</div></div>
@@ -969,11 +992,13 @@ pane.addEventListener('click', async e => {
   else if (act === 'back'){ if (ST.step === 5 && ST.sub > 0) go(5, ST.sub - 1); else go(ST.step - 1, 0); }
   else if (act === 'sil'){ ST.sil = +k; updateTry(); }
   else if (act === 'silcol'){ ST.silColor = k; updateTry(); }
+  else if (act === 'pickview'){ ST.view = k; ST.viewChosen = true; go(4); }
+  else if (act === 'real'){ ST.view = 'marco'; ST.viewChosen = true; go(4); }
   else if (act === 'view'){ ST.view = k; $('viewTog').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k)); if (!stream || !live) drawTryStatic(); }
   else if (act === 'fav'){ const i = ST.favs.findIndex(f => f.k === SIL[ST.sil].k && f.c === ST.silColor); if (i >= 0) ST.favs.splice(i, 1); else ST.favs.push({k:SIL[ST.sil].k, c:ST.silColor}); updateTry(); }
   else if (act === 'retake') retake();
   else if (act === 'copy'){ try { await navigator.clipboard.writeText(summary()); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => b.textContent = 'Copiar resumen', 1800); }
-  else if (act === 'restart'){ Object.assign(ST, {jewel:null, use:null, style:null, mat:null, season:null, done:0, favs:[], alt:false}); retake(); go(0.5); }
+  else if (act === 'restart'){ Object.assign(ST, {jewel:null, use:null, style:null, mat:null, season:null, done:0, favs:[], alt:false, view:'silueta', viewChosen:false}); retake(); go(0.5); }
 });
 pane.addEventListener('change', e => { if (e.target.id === 'file') onFile(e); });
 
