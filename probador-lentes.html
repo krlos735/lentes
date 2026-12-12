@@ -127,6 +127,7 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
 .feats span{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;animation:up .6s both;animation-delay:calc(.6s + var(--i)*120ms)}
 .intro .pri{min-height:56px;padding:0 40px;font-size:18px;background:#fff;color:#111;border-color:#fff}
 .brand{display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px;letter-spacing:.42em;font-weight:600;margin-bottom:18px;text-indent:.42em}.brand i{width:1px;height:34px;background:currentColor;opacity:.7}
+.lastas{font-size:14px;opacity:.9;margin:14px 0 0}
 .intro small{display:block;opacity:.65;font-size:12px;margin-top:18px;max-width:28em}
 /* Prueba de siluetas */
 .tryhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -148,6 +149,21 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
 .viewtog button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);color:var(--ink)}
 .colrow button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .colrow button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.pickrow{display:flex;gap:6px;flex-wrap:wrap}
+.opt.mini{flex-direction:row;min-height:38px;padding:4px 12px 4px 6px;border-radius:999px;font-size:13px;gap:6px}
+.opt.mini .dot{width:22px;height:22px}
+.opt.mini small{font-size:10px;color:var(--acc);font-weight:700}
+.dims{display:grid;gap:9px;margin-top:12px}
+.dim{display:grid;grid-template-columns:6.5em minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;font-size:13px;align-items:center}
+.dim>span{grid-row:1/3;font-weight:600}
+.dim .track{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--soft),color-mix(in srgb,var(--acc) 55%,var(--soft)))}
+.dim .track i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--card);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.dim small{grid-column:2;display:flex;color:var(--mute);font-size:11px}
+.dim small:nth-of-type(1){justify-content:flex-start;grid-row:2}.dim small:nth-of-type(2){justify-content:flex-end;grid-row:2;grid-column:2}
+.pal{display:flex;flex-wrap:wrap;gap:8px}.pal span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);width:62px;text-align:center;line-height:1.2}.pal span i{width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.12);margin-bottom:3px}
+.ficha{border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.ficha h4{margin:12px 0 6px;font-size:13px;color:var(--mute)}
+.avoid{display:flex;gap:6px;flex-wrap:wrap}.avoid span{display:flex;align-items:center;gap:5px;font-size:12px;border:1px dashed var(--line);border-radius:999px;padding:3px 9px 3px 4px}.avoid i{width:16px;height:16px;border-radius:50%}
 .favs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .fav{flex:none;width:104px;border:1px solid var(--line);border-radius:14px;padding:6px;text-align:center;font-size:12px;line-height:1.2}
 .fav svg{width:88px;height:40px}.fav small{display:block;color:var(--mute);font-size:11px}
@@ -182,6 +198,7 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
       <p>Tu asesoría de imagen en un minuto: leemos la forma de tu rostro, tu colorimetría y tu estilo, y te mostramos los marcos pensados para ti.</p>
       <div class="feats"><span style="--i:0">Tu rostro</span><span style="--i:1">Tus colores</span><span style="--i:2">Tu estilo</span></div>
       <button class="pri" id="begin">Comenzar</button>
+      <p id="lastAs" class="lastas" hidden></p>
       <small>Cuida tu visión, cuida tu imagen. Orientación estimada con la cámara; tu asesora la confirma en la óptica.</small>
     </div>
   </div>
@@ -219,12 +236,28 @@ const FACES = {
     tips:['Resalta los pómulos con marcos que destaquen arriba, como ojo de gato o browline.','Las formas ovaladas suavizan frente y mentón estrechos.']}
 };
 const FRAMES = {wayfarer:'Wayfarer', rectangular:'Rectangular', cuadrado:'Cuadrado', redondo:'Redondo', ovalado:'Ovalado', gato:'Ojo de gato', aviador:'Aviador', oversize:'Oversize', browline:'Browline', geometrico:'Geométrico'};
+// Colorimetría de 12 estaciones: cada estación combina temperatura (cálida/fría), profundidad (clara/profunda) e intensidad (suave/brillante).
+// pal: colores de marco recomendados · metal · tints: cristales de sol · avoid: colores que conviene evitar cerca del rostro
+const FCOL = {Dorado:'#c9a24a', 'Dorado claro':'#dcc07a', 'Dorado mate':'#a88a4a', 'Oro rosa':'#d4a08a', Miel:'#c98a3c', Coral:'#e8735a', Durazno:'#f0a982', 'Carey claro':'#b07a45', Carey:'#6b3f1f', 'Verde manzana':'#8bbf5a', Turquesa:'#2fa7a0', Beige:'#d8c3a0', 'Champaña cristal':'#e9d8b4', Plateado:'#b8bcc4', 'Plateado brillante':'#d0d4da', 'Rosa empolvado':'#d9a5b3', 'Gris perla':'#a9adb5', 'Azul suave':'#7a9cc6', Lavanda:'#a99ad1', Transparente:'#e6e9ee', Café:'#5a3a22', Oliva:'#6b6b2e', Mostaza:'#c49a2c', Cobre:'#b4673a', Negro:'#151515', 'Azul marino':'#1d2d5a', 'Rojo intenso':'#b0102a', Blanco:'#f4f4f4', Gunmetal:'#4a4f57', 'Azul eléctrico':'#2050c8', 'Vino':'#6d1f2f', 'Verde botella':'#1f4a3a', 'Ciruela':'#5b2a4e'};
+const palOf = (...names) => names.map(n => [n, FCOL[n]]);
 const SEASONS = {
-  primavera:{n:'Primavera', why:'Te favorecen colores claros, cálidos y luminosos.', pal:[['Dorado','#c9a24a'],['Miel','#c98a3c'],['Coral','#e8735a'],['Carey claro','#b07a45'],['Verde manzana','#8bbf5a'],['Beige','#d8c3a0']]},
-  verano:{n:'Verano', why:'Te favorecen colores suaves y fríos, de poco contraste.', pal:[['Plateado','#b8bcc4'],['Rosa empolvado','#d9a5b3'],['Gris perla','#a9adb5'],['Azul suave','#7a9cc6'],['Lavanda','#a99ad1'],['Transparente','#e6e9ee']]},
-  otono:{n:'Otoño', why:'Te favorecen colores cálidos, profundos e intensos.', pal:[['Carey','#6b3f1f'],['Café','#5a3a22'],['Oliva','#6b6b2e'],['Mostaza','#c49a2c'],['Cobre','#b4673a'],['Dorado mate','#a88a4a']]},
-  invierno:{n:'Invierno', why:'Te favorecen colores fríos e intensos, de alto contraste.', pal:[['Negro','#151515'],['Plateado brillante','#d0d4da'],['Azul marino','#1d2d5a'],['Rojo intenso','#b0102a'],['Blanco','#f4f4f4'],['Gunmetal','#4a4f57']]}
+  'primavera-clara':{n:'Primavera Clara', fam:'primavera', t:0.45, d:0.2, i:0.45, why:'Tu colorido es claro y cálido, con poco contraste: los colores luminosos y suaves te iluminan.', pal:palOf('Champaña cristal', 'Miel', 'Durazno', 'Carey claro', 'Dorado claro', 'Coral'), metal:'Dorado claro y oro rosa.', tints:'Café claro, ámbar o rosado.', avoid:palOf('Negro', 'Azul marino', 'Vino')},
+  'primavera-calida':{n:'Primavera Cálida', fam:'primavera', t:0.9, d:0.4, i:0.65, why:'Tu rasgo dominante es la calidez: los dorados y tonos miel hacen brillar tu piel.', pal:palOf('Dorado', 'Miel', 'Coral', 'Carey claro', 'Verde manzana', 'Turquesa'), metal:'Dorado y cobre.', tints:'Café, ámbar o cobre.', avoid:palOf('Negro', 'Plateado brillante', 'Gris perla')},
+  'primavera-brillante':{n:'Primavera Brillante', fam:'primavera', t:0.35, d:0.45, i:0.9, why:'Tienes colorido nítido y con contraste: los colores vivos y limpios te dan luz.', pal:palOf('Coral', 'Rojo intenso', 'Turquesa', 'Dorado', 'Carey', 'Azul eléctrico'), metal:'Dorado brillante.', tints:'Verde G-15 o café contrastado.', avoid:palOf('Beige', 'Gris perla', 'Oliva')},
+  'verano-claro':{n:'Verano Claro', fam:'verano', t:-0.45, d:0.2, i:0.35, why:'Tu colorido es claro y fresco: los tonos suaves y aireados te favorecen más que los oscuros.', pal:palOf('Transparente', 'Rosa empolvado', 'Lavanda', 'Azul suave', 'Plateado', 'Gris perla'), metal:'Plateado y oro rosa suave.', tints:'Gris claro, rosado o azul grisáceo.', avoid:palOf('Negro', 'Carey', 'Mostaza')},
+  'verano-frio':{n:'Verano Frío', fam:'verano', t:-0.9, d:0.45, i:0.4, why:'Tu rasgo dominante es la frescura: los fríos suaves armonizan con tu piel.', pal:palOf('Plateado', 'Azul suave', 'Lavanda', 'Rosa empolvado', 'Gris perla', 'Azul marino'), metal:'Plateado.', tints:'Gris o azul grisáceo.', avoid:palOf('Mostaza', 'Cobre', 'Dorado')},
+  'verano-suave':{n:'Verano Suave', fam:'verano', t:-0.35, d:0.55, i:0.15, why:'Tu colorido es suave y difuminado: los tonos apagados y elegantes te favorecen más que los intensos.', pal:palOf('Gris perla', 'Gunmetal', 'Rosa empolvado', 'Azul suave', 'Lavanda', 'Ciruela'), metal:'Gunmetal o plateado mate.', tints:'Gris o gris verdoso.', avoid:palOf('Negro', 'Rojo intenso', 'Turquesa')},
+  'otono-suave':{n:'Otoño Suave', fam:'otono', t:0.35, d:0.55, i:0.15, why:'Tu colorido es cálido y suave: los tonos tierra apagados te favorecen más que los brillantes.', pal:palOf('Carey claro', 'Oliva', 'Café', 'Dorado mate', 'Beige', 'Champaña cristal'), metal:'Dorado mate o bronce.', tints:'Café o verde oliva.', avoid:palOf('Negro', 'Rojo intenso', 'Azul eléctrico')},
+  'otono-calido':{n:'Otoño Cálido', fam:'otono', t:0.9, d:0.6, i:0.55, why:'Tu rasgo dominante es la calidez profunda: el carey y los tonos tierra son tus aliados.', pal:palOf('Carey', 'Café', 'Cobre', 'Mostaza', 'Oliva', 'Dorado mate'), metal:'Dorado, cobre o bronce.', tints:'Café, ámbar o cobre.', avoid:palOf('Plateado brillante', 'Rosa empolvado', 'Lavanda')},
+  'otono-profundo':{n:'Otoño Profundo', fam:'otono', t:0.4, d:0.85, i:0.6, why:'Tu colorido es profundo y cálido: los tonos oscuros y ricos te dan presencia.', pal:palOf('Carey', 'Café', 'Verde botella', 'Vino', 'Cobre', 'Negro'), metal:'Dorado antiguo o bronce.', tints:'Café oscuro o verde G-15.', avoid:palOf('Rosa empolvado', 'Lavanda', 'Plateado brillante')},
+  'invierno-profundo':{n:'Invierno Profundo', fam:'invierno', t:-0.4, d:0.9, i:0.7, why:'Tu colorido es profundo y frío: los oscuros intensos te dan elegancia.', pal:palOf('Negro', 'Azul marino', 'Vino', 'Verde botella', 'Gunmetal', 'Plateado brillante'), metal:'Plateado o gunmetal.', tints:'Gris oscuro o verde G-15.', avoid:palOf('Beige', 'Durazno', 'Mostaza')},
+  'invierno-frio':{n:'Invierno Frío', fam:'invierno', t:-0.9, d:0.7, i:0.75, why:'Tu rasgo dominante es la frialdad con contraste: el negro, el plateado y los tonos joya te sientan.', pal:palOf('Negro', 'Plateado brillante', 'Azul marino', 'Rojo intenso', 'Ciruela', 'Transparente'), metal:'Plateado brillante.', tints:'Gris o azul grisáceo.', avoid:palOf('Mostaza', 'Cobre', 'Carey claro')},
+  'invierno-brillante':{n:'Invierno Brillante', fam:'invierno', t:-0.35, d:0.6, i:0.95, why:'Tienes alto contraste y colorido nítido: los colores puros y vivos te favorecen.', pal:palOf('Negro', 'Rojo intenso', 'Azul eléctrico', 'Plateado brillante', 'Transparente', 'Turquesa'), metal:'Plateado brillante.', tints:'Gris, azul o espejados.', avoid:palOf('Beige', 'Oliva', 'Dorado mate')}
 };
+const HAIR = {rubio:{n:'Rubio', L:0.85, w:0.3, c:0.5}, 'castano-claro':{n:'Castaño claro', L:0.6, w:0.2, c:0.4}, 'castano-oscuro':{n:'Castaño oscuro', L:0.3, w:0, c:0.4}, negro:{n:'Negro', L:0.05, w:-0.2, c:0.6}, cobrizo:{n:'Cobrizo', L:0.5, w:0.9, c:0.8}, canoso:{n:'Canoso', L:0.8, w:-0.6, c:0.1}};
+const EYES = {azul:{n:'Azul o gris', L:0.7, w:-0.5, c:0.7, hex:'#6f8fb0'}, verde:{n:'Verde o avellana', L:0.55, w:0.3, c:0.6, hex:'#7a8a4f'}, 'cafe-claro':{n:'Café claro', L:0.45, w:0.4, c:0.45, hex:'#8a5a32'}, 'cafe-oscuro':{n:'Café oscuro', L:0.15, w:0, c:0.55, hex:'#3a2416'}};
+const SUNR = {broncea:['Se broncea fácil', 0.6], quema:['Se quema o enrojece', -0.6], ambas:['Un poco de ambas', 0]};
+const HAIR_HEX = {rubio:'#c9a25e', 'castano-claro':'#7a5233', 'castano-oscuro':'#3d2a1f', negro:'#141210', cobrizo:'#9a4a22', canoso:'#b9b6b0'};
 const UNDER = {calido:'Cálido', neutro:'Neutro', frio:'Frío'};
 const METAL = {calido:'En metal, prefiere dorado, oro rosa o cobre.', frio:'En metal, prefiere plateado o gunmetal.', neutro:'En metal, te quedan tanto dorados como plateados.'};
 const JEWEL = {dorado:['Dorado','#d4af37','calido'], plateado:['Plateado','#c0c4cc','frio'], ambos:['Ambos','linear-gradient(135deg,#d4af37 50%,#c0c4cc 50%)','neutro'], nose:['No sé','transparent',null]};
@@ -243,7 +276,7 @@ const CATALOG = [
   ['Cuadrado gunmetal','cuadrado','Gunmetal','metal',['discreto','moderno'],'optico'], ['Ovalado café','ovalado','Café','acetato',['discreto'],'optico'],
   ['Wayfarer carey sol','wayfarer','Carey','acetato',['clasico'],'sol'], ['Oversize negro sol','oversize','Negro','acetato',['atrevido'],'sol']
 ];
-const colorHex = name => { for (const s of Object.values(SEASONS)) for (const [n, h] of s.pal) if (n === name) return h; return '#333'; };
+const colorHex = name => FCOL[name] || '#333';
 
 function lensPath(shape, cx, cy, w, h){
   if (shape === 'geometrico'){ const p = []; for (let i = 0; i < 6; i++){ const a = Math.PI/6 + i*Math.PI/3; p.push(`${(cx + w/2*Math.cos(a)*1.08).toFixed(1)},${(cy + h/2*Math.sin(a)*1.1).toFixed(1)}`); } return 'M' + p.join('L') + 'Z'; }
@@ -635,7 +668,7 @@ const STYLE_FRAME = {clasico:'wayfarer', moderno:'geometrico', atrevido:'gato', 
 const icon = (key, k) => key === 'use' ? ICON[k] : key === 'style' ? frameSvg(STYLE_FRAME[k], 'currentColor', 3.4) : k === 'acetato' ? frameSvg('rectangular', 'currentColor', 5.5) : k === 'metal' ? frameSvg('aviador', 'currentColor', 1.6) : frameSvg('redondo', 'currentColor', 3);
 
 function retrigger(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-function theme(){ document.documentElement.style.setProperty('--acc', ST.step >= 3 && ST.season ? ACCENT[ST.season] : BRAND); }
+function theme(){ document.documentElement.style.setProperty('--acc', ST.step >= 3 && ST.season && (ST.step > 3 || ST.sub === 2) ? ACCENT[SEASONS[ST.season].fam] : BRAND); }
 const STEP_N = [0.5, 1, 2, 3, 4, 5, 6];
 const kick = n => `Paso ${STEP_N.indexOf(n) + 1} de 7`;
 function renderProg(){ $('prog').innerHTML = STEP_N.map(i => `<i class="${i <= ST.step ? 'on' : ''}"></i>`).join(''); }
@@ -657,7 +690,7 @@ function go(n, sub = 0){
   sheet.classList.toggle('full', n === 6);
   if (n === 4) startTry(); else if (prevStep === 4) stopTry();
   if (n < 4) $('gl3').hidden = true;
-  const html = n === 0.5 ? paneUse() : n === 1 ? paneCam() : n === 2 ? paneShape() : n === 3 ? paneColor() : n === 4 ? paneTry() : n === 5 ? panePref(sub) : paneResult();
+  const html = n === 0.5 ? paneUse() : n === 1 ? paneCam() : n === 2 ? paneShape() : n === 3 ? paneColor(sub) : n === 4 ? paneTry() : n === 5 ? panePref(sub) : paneResult();
   const wasHidden = !sheet.classList.contains('show');
   swap(html, () => afterRender(n));
   if (wasHidden) requestAnimationFrame(() => showSheet(true));
@@ -692,28 +725,63 @@ function updateShape(){
   $('shapeOpts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.shape));
 }
 // ---------- Paso 3: color ----------
-function computeSeason(){ ST.under = ST.jewel && JEWEL[ST.jewel][2] ? JEWEL[ST.jewel][2] : ST.col.under; ST.season = seasonOf(ST.under, ST.col); }
-const seasonWhy = () => `Subtono ${UNDER[ST.under].toLowerCase()}${ST.jewel && ST.jewel !== 'nose' ? ' según tu respuesta' : ' estimado en la foto'}. ${SEASONS[ST.season].why}`;
-const palHtml = () => SEASONS[ST.season].pal.map(([n, h], i) => `<i style="background:${h};--i:${i}" title="${n}"></i>`).join('');
-function paneColor(){
+// Colorimetría: combina lo que mide la cámara con respuestas simples (la cámara sola no es confiable con cualquier luz)
+const EYE_FROM = {'Azul o gris':'azul', 'Gris':'azul', 'Verde o avellana':'verde', 'Café':'cafe-claro', 'Café oscuro':'cafe-oscuro'};
+const HAIR_FROM = {'Rubio':'rubio', 'Castaño claro':'castano-claro', 'Castaño oscuro':'castano-oscuro', 'Negro':'negro', 'Cobrizo':'cobrizo', 'Canoso o platinado':'canoso'};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function computeSeason(){
   const co = ST.col;
-  return `<div class="kick">${kick(3)} · Tus colores</div>
-  <div class="traits">
-    <div class="trait"><i style="background:${hex(co.skin)}"></i><div><b>Piel</b>${co.depth}</div></div>
-    <div class="trait"><i style="background:${hex(co.eye)}"></i><div><b>Ojos</b>${co.eyeName}</div></div>
-    <div class="trait"><i style="background:${co.hair ? hex(co.hair) : 'transparent'}"></i><div><b>Pelo</b>${co.hairName}</div></div>
-  </div>
+  if (ST.eye == null) ST.eye = EYE_FROM[co.eyeName] || 'cafe-claro';
+  if (ST.hair == null) ST.hair = HAIR_FROM[co.hairName] || 'castano-oscuro';
+  const hair = HAIR[ST.hair], eye = EYES[ST.eye];
+  const skinL = clamp((co.Ls[0] - 35)/45, 0, 1), skinW = clamp((co.hue - 54)/8, -1, 1);
+  // Temperatura: piel, joyas y reacción al sol pesan más que pelo y ojos
+  let w = 0, ws = 0; const addW = (v, k) => { if (v != null){ w += v*k; ws += k; } };
+  addW(skinW, 0.3); addW(ST.jewel && JEWEL[ST.jewel][2] ? {calido:1, frio:-1, neutro:0}[JEWEL[ST.jewel][2]] : null, 0.35);
+  addW(ST.sunr ? SUNR[ST.sunr][1] : null, 0.2); addW(hair.w, 0.1); addW(eye.w, 0.05);
+  const warm = ws ? w/ws : 0;
+  const value = 0.5*hair.L + 0.3*skinL + 0.2*eye.L;                       // claridad general
+  const contrast = clamp(Math.abs(hair.L - skinL)*0.75 + Math.abs(eye.L - skinL)*0.35, 0, 1);
+  const chroma = clamp(0.45*eye.c + 0.35*contrast + 0.2*hair.c, 0, 1);    // nitidez del colorido
+  // Rasgo dominante → estación de 12
+  const lean = warm >= 0 ? 'w' : 'c';
+  const dom = [['light', value - 0.55], ['deep', 0.42 - value], ['bright', chroma - 0.6], ['soft', 0.42 - chroma], ['true', Math.abs(warm)*0.45]].sort((a, b) => b[1] - a[1])[0][0];
+  const MAP = {light:{w:'primavera-clara', c:'verano-claro'}, deep:{w:'otono-profundo', c:'invierno-profundo'}, bright:{w:'primavera-brillante', c:'invierno-brillante'}, soft:{w:'otono-suave', c:'verano-suave'}};
+  ST.season = dom === 'true' ? (lean === 'w' ? (value > 0.5 ? 'primavera-calida' : 'otono-calido') : (value > 0.5 ? 'verano-frio' : 'invierno-frio')) : MAP[dom][lean];
+  ST.under = warm > 0.15 ? 'calido' : warm < -0.15 ? 'frio' : 'neutro';
+  ST.dims = {warm, value, contrast, chroma};
+}
+const contrastTxt = c => c > 0.55 ? 'alto' : c > 0.3 ? 'medio' : 'bajo';
+const WEIGHT = {alto:'Tu contraste alto soporta marcos con presencia: acetato grueso, negro o colores intensos de tu paleta.', medio:'Con contraste medio te favorecen marcos de grosor medio, en los tonos de tu paleta, mejor que el negro total.', bajo:'Con contraste bajo, prefiere marcos finos, translúcidos o en tonos suaves: un marco negro grueso te endurecería la cara.'};
+const palHtml = () => SEASONS[ST.season].pal.map(([n, h], i) => `<i style="background:${h};--i:${i}" title="${n}"></i>`).join('');
+const bar = (label, a, b, v) => `<div class="dim"><span>${label}</span><div class="track"><i style="left:${(clamp(v, 0, 1)*100).toFixed(0)}%"></i></div><small>${a}</small><small>${b}</small></div>`;
+const dimsHtml = () => { const d = ST.dims; return bar('Temperatura', 'Fría', 'Cálida', (d.warm + 1)/2) + bar('Profundidad', 'Clara', 'Profunda', 1 - d.value) + bar('Intensidad', 'Suave', 'Brillante', d.chroma) + bar('Contraste', 'Bajo', 'Alto', d.contrast); };
+const chipRow = (act, opts, cur, det, swatch) => `<div class="pickrow">${Object.entries(opts).map(([k, v]) => `<button class="opt mini" data-act="${act}" data-k="${k}" aria-pressed="${k === cur}">${swatch ? `<span class="dot" style="background:${swatch(k, v)}"></span>` : ''}${Array.isArray(v) ? v[0] : v.n}${k === det ? '<small>detectado</small>' : ''}</button>`).join('')}</div>`;
+function paneColor(sub = 0){
+  const co = ST.col;
+  if (sub === 0) return `<div class="kick">${kick(3)} · Tus colores (1 de 3)</div><h2>Confirma lo que vemos</h2>
+  <div class="traits"><div class="trait"><i style="background:${hex(co.skin)}"></i><div><b>Piel</b>${co.depth}</div></div><div class="trait"><i style="background:${EYES[ST.eye].hex}"></i><div><b>Ojos</b>${EYES[ST.eye].n}</div></div><div class="trait"><i style="background:${HAIR_HEX[ST.hair]}"></i><div><b>Pelo</b>${HAIR[ST.hair].n}</div></div></div>
+  <h3>Tus ojos</h3>${chipRow('eye', EYES, ST.eye, EYE_FROM[co.eyeName], (k, v) => v.hex)}
+  <h3>Tu pelo natural</h3>${chipRow('hair', HAIR, ST.hair, HAIR_FROM[co.hairName], k => HAIR_HEX[k])}
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
+  if (sub === 1) return `<div class="kick">${kick(3)} · Tus colores (2 de 3)</div><h2>Dos preguntas que usan las asesoras</h2>
   <h3>¿Qué joyas te quedan mejor?</h3>
   <div class="opts four" id="jewelOpts">${Object.entries(JEWEL).map(([k, v]) => `<button class="opt" data-act="jewel" data-k="${k}" aria-pressed="${k === ST.jewel}"><span class="dot" style="background:${v[1]}"></span>${v[0]}</button>`).join('')}</div>
-  <div class="season"><div><small>Tu estación de color</small><div class="big reveal" id="seasonName">${SEASONS[ST.season].n}</div></div><div class="palstrip in" id="seasonPal">${palHtml()}</div></div>
-  <p class="sub" id="seasonWhy">${seasonWhy()}</p>
-  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
+  <h3>Al sol, tu piel…</h3>
+  <div class="opts tiles three" id="sunOpts">${Object.entries(SUNR).map(([k, v]) => `<button class="opt" data-act="sunr" data-k="${k}" aria-pressed="${k === ST.sunr}">${v[0]}</button>`).join('')}</div>
+  <p class="note">Si no sabes, sigue igual: usamos lo que mide la cámara.</p>
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Ver mi estación</button></div>`;
+  const S = SEASONS[ST.season];
+  return `<div class="kick">${kick(3)} · Tus colores (3 de 3)</div>
+  <div class="season"><div><small>Tu estación de color</small><div class="big reveal" id="seasonName">${S.n}</div></div><div class="palstrip in" id="seasonPal">${palHtml()}</div></div>
+  <p class="sub">${S.why}</p>
+  <div class="dims">${dimsHtml()}</div>
+  <p class="note">Estimado con tu cámara y tus respuestas. La luz cambia los colores en pantalla: tu asesora lo confirma en la óptica con luz natural.</p>
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Probarme marcos</button></div>`;
 }
 function updateColor(){
-  const prev = ST.season; computeSeason(); theme();
-  $('jewelOpts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.jewel));
-  $('seasonWhy').textContent = seasonWhy();
-  if (prev !== ST.season){ $('seasonName').textContent = SEASONS[ST.season].n; retrigger($('seasonName'), 'reveal'); $('seasonPal').innerHTML = palHtml(); retrigger($('seasonPal'), 'in'); }
+  computeSeason(); theme();
+  for (const [id, key] of [['jewelOpts', 'jewel'], ['sunOpts', 'sunr']]) { const el = $(id); if (el) el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST[key])); }
 }
 // ---------- Paso 4: prueba de siluetas ----------
 const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
@@ -727,7 +795,7 @@ function silOrder(){
 const silTag = p => FACES[ST.shape].rec.includes(p.f) ? 'rec' : FACES[ST.shape].avoid.includes(p.f) ? 'avoid' : '';
 const silWhy = p => { const t = silTag(p); return t === 'rec' ? `Recomendada para rostro ${FACES[ST.shape].n.toLowerCase()}${p.bold ? ' · modelo atrevido' : ''}` : t === 'avoid' ? 'Menos favorecedora para tu rostro, pruébala para comparar' : 'Para comparar'; };
 const tryColors = () => [['Negro', '#151515'], ...SEASONS[ST.season].pal.filter(c => !['Negro', 'Blanco', 'Transparente'].includes(c[0]))];
-const colorName = h => { if (h === '#151515') return 'Negro'; for (const s of Object.values(SEASONS)) for (const [n, c] of s.pal) if (c === h) return n; return 'Color'; };
+const colorName = h => { if (h === '#151515') return 'Negro'; for (const [n, c] of Object.entries(FCOL)) if (c === h) return n; return 'Color'; };
 const isFav = () => ST.favs.some(f => f.k === SIL[ST.sil].k && f.c === ST.silColor);
 const favText = () => ST.favs.length ? `${ST.favs.length} favorita${ST.favs.length > 1 ? 's' : ''}: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : 'Toca el corazón en las que te gusten. Puedes guardar varias.';
 function paneTry(){
@@ -1060,7 +1128,19 @@ function paneResult(){
   ${ST.view !== 'marco' ? `<div class="row" style="margin-top:8px"><button data-act="real">Verlos como lentes reales</button></div>` : ''}
   <h3>Formas que te favorecen</h3>
   <div class="chips">${F.rec.map(s => `<span class="chip">${frameSvg(s, 'currentColor', 4)}${FRAMES[s]}</span>`).join('')}</div>
-  <div class="season" style="margin-top:12px"><div><small>Tus colores de marco</small><div style="font-size:13px">${METAL[ST.under]}${tip}</div></div><div class="palstrip in">${palHtml()}</div></div>
+  <h3>Tu ficha de color · ${S.n}</h3>
+  <div class="ficha">
+    <p class="sub" style="margin:0">${S.why}</p>
+    <div class="dims">${dimsHtml()}</div>
+    <h4>Tus colores de marco</h4><div class="pal">${S.pal.map(([n, h]) => `<span><i style="background:${h}"></i>${n}</span>`).join('')}</div>
+    <h4>Grosor y presencia del marco</h4><p class="sub">${WEIGHT[contrastTxt(ST.dims.contrast)]}</p>
+    <h4>Metal</h4><p class="sub">${S.metal}</p>
+    <h4>${ST.use === 'sol' ? 'Tus cristales de sol' : 'Si compras lentes de sol'}</h4><p class="sub">Cristales ${S.tints.charAt(0).toLowerCase() + S.tints.slice(1)}${ST.use === 'sol' ? ' Verifica protección UV400.' : ''}</p>
+    ${ST.use === 'pantalla' ? '<h4>Para pantallas</h4><p class="sub">Pide cristales con filtro de luz azul.</p>' : ''}
+    <h4>Mejor evitar cerca del rostro</h4><div class="avoid">${S.avoid.map(([n, h]) => `<span><i style="background:${h}"></i>${n}</span>`).join('')}</div>
+    <p class="note">Un consejo de ópticos: no busques el mismo color de tu piel en el marco, porque te apaga. Busca colores de tu paleta que contrasten suavemente.</p>
+    <div class="row"><button data-act="ficha">Guardar mi ficha</button></div>
+  </div>
   <div class="season" style="margin-top:12px"><div><small>${ST.use === 'sol' ? '¿También necesitas lentes ópticos?' : '¿Te interesan también lentes de sol?'}</small><div style="font-size:13px">Pruébatelos con tu misma forma y colores.</div></div><button data-act="flip" style="white-space:nowrap;flex:none">${ST.use === 'sol' ? 'Ver ópticos' : 'Ver de sol'}</button></div>
   <div class="row"><a class="btn pri" href="probador-lentes.html">Probármelos</a><a class="btn" id="wa" target="_blank" rel="noopener">Agendar mi asesoría</a></div>
   <div class="row" style="margin-top:8px"><button data-act="copy" id="copyBtn">Copiar resumen</button><button data-act="restart">Empezar de nuevo</button></div>
@@ -1083,7 +1163,26 @@ function picks(){
 function summary(){
   return `Hola ${OPTICA.nombre}, hice la asesoría de imagen en línea y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat || 'igual']}${ST.favs.length ? `\n• Siluetas favoritas: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : ''}${ST.alt ? `\n• También quiero ver: ${ST.use === 'sol' ? 'lentes ópticos' : 'lentes de sol'}` : ''}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Puedo agendar una hora para probármelos?`;
 }
+function fichaImage(){
+  const S = SEASONS[ST.season], F = FACES[ST.shape], W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H); S.pal.forEach(([, h], i) => g.addColorStop(i/(S.pal.length - 1), h)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.94)'; x.beginPath(); x.roundRect(60, 60, W - 120, H - 120, 40); x.fill();
+  x.fillStyle = '#141414'; x.textAlign = 'center';
+  x.font = '600 30px Figtree, sans-serif'; x.fillText('MI FICHA DE COLOR', W/2, 150);
+  x.font = '800 86px Figtree, sans-serif'; x.fillText(S.n, W/2, 250);
+  x.font = '400 30px Figtree, sans-serif'; x.fillStyle = '#555'; x.fillText(`Rostro ${F.n.toLowerCase()} · contraste ${contrastTxt(ST.dims.contrast)}`, W/2, 305);
+  S.pal.forEach(([n, h], i) => { const cx = 190 + i*140, cy = 420; x.fillStyle = h; x.beginPath(); x.arc(cx, cy, 52, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#333'; x.font = '500 21px Figtree, sans-serif'; const wd = n.split(' '); if (wd.length > 1 && x.measureText(n).width > 128){ x.fillText(wd[0], cx, cy + 88); x.fillText(wd.slice(1).join(' '), cx, cy + 114); } else x.fillText(n, cx, cy + 88); });
+  const d = ST.dims, rows = [['Temperatura', 'Fría', 'Cálida', (d.warm + 1)/2], ['Profundidad', 'Clara', 'Profunda', 1 - d.value], ['Intensidad', 'Suave', 'Brillante', d.chroma], ['Contraste', 'Bajo', 'Alto', d.contrast]];
+  rows.forEach(([l, a, b, v], i) => { const y = 620 + i*80; x.textAlign = 'left'; x.fillStyle = '#141414'; x.font = '600 28px Figtree, sans-serif'; x.fillText(l, 130, y + 10); x.fillStyle = '#e6e6ea'; x.beginPath(); x.roundRect(400, y - 6, 540, 14, 7); x.fill(); x.fillStyle = ACCENT[S.fam]; x.beginPath(); x.arc(400 + 540*clamp(v, 0, 1), y + 1, 18, 0, 7); x.fill(); x.fillStyle = '#777'; x.font = '400 20px Figtree, sans-serif'; x.fillText(a, 400, y + 42); x.textAlign = 'right'; x.fillText(b, 940, y + 42); });
+  x.textAlign = 'left'; x.fillStyle = '#141414'; x.font = '600 28px Figtree, sans-serif'; x.fillText('Metal: ' + S.metal, 130, 980);
+  x.fillText('Formas: ' + F.rec.slice(0, 4).map(k => FRAMES[k]).join(', '), 130, 1030);
+  x.fillText('Evitar: ' + S.avoid.map(a => a[0]).join(', '), 130, 1080);
+  x.textAlign = 'center'; x.fillStyle = '#555'; x.font = '400 26px Figtree, sans-serif'; x.fillText(`${OPTICA.nombre} · ${OPTICA.direccion}`, W/2, 1210);
+  x.fillText('Confírmalo con tu asesora con luz natural', W/2, 1250);
+  const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `mi-ficha-${ST.season}.png`; a.click();
+}
 function afterRender(n){
+  if (n === 6){ try { localStorage.setItem('asesor.ultima', JSON.stringify({season:SEASONS[ST.season].n, shape:FACES[ST.shape].n, date:new Date().toISOString().slice(0, 10)})); } catch {} }
   if (n === 2) $('meas').querySelectorAll('b').forEach(b => countUp(b, +b.dataset.v, +b.dataset.d, b.dataset.d === '0' ? '°' : ''));
   if (n === 6){
     burst($('banner'), SEASONS[ST.season].pal.map(p => p[1]));
@@ -1100,6 +1199,8 @@ pane.addEventListener('click', async e => {
   else if (act === 'snap'){ if (lastFace){ stopCount(); capture(); } else say('Aún no veo tu rostro.'); }
   else if (act === 'shape'){ ST.shape = k; updateShape(); }
   else if (act === 'jewel'){ ST.jewel = k; updateColor(); }
+  else if (act === 'sunr'){ ST.sunr = k; updateColor(); }
+  else if (act === 'eye' || act === 'hair'){ ST[act] = k; computeSeason(); go(3, 0); }
   else if (act === 'pref'){
     const key = b.dataset.key; ST[key] = k;
     b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -1110,8 +1211,8 @@ pane.addEventListener('click', async e => {
     setTimeout(() => { go(1); startCam(); }, reduce ? 0 : 380);
   }
   else if (act === 'flip'){ ST.use = ST.use === 'sol' ? 'diario' : 'sol'; ST.alt = true; go(4); }
-  else if (act === 'next') ST.step === 4 && ST.style && ST.mat ? go(6) : go(ST.step + 1, 0);
-  else if (act === 'back'){ if (ST.step === 5 && ST.sub > 0) go(5, ST.sub - 1); else go(ST.step - 1, 0); }
+  else if (act === 'next') ST.step === 3 && ST.sub < 2 ? go(3, ST.sub + 1) : ST.step === 4 && ST.style && ST.mat ? go(6) : go(ST.step + 1, 0);
+  else if (act === 'back'){ if ((ST.step === 5 || ST.step === 3) && ST.sub > 0) go(ST.step, ST.sub - 1); else go(ST.step - 1, ST.step === 4 ? 2 : 0); }
   else if (act === 'sil'){ ST.sil = +k; updateTry(); }
   else if (act === 'silcol'){ ST.silColor = k; updateTry(); }
   else if (act === 'pickview'){ ST.view = k; ST.viewChosen = true; go(4); }
@@ -1119,8 +1220,9 @@ pane.addEventListener('click', async e => {
   else if (act === 'view'){ ST.view = k; $('viewTog').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k)); if (!stream || !live) drawTryStatic(); }
   else if (act === 'fav'){ const i = ST.favs.findIndex(f => f.k === SIL[ST.sil].k && f.c === ST.silColor); if (i >= 0) ST.favs.splice(i, 1); else ST.favs.push({k:SIL[ST.sil].k, c:ST.silColor}); updateTry(); }
   else if (act === 'retake') retake();
+  else if (act === 'ficha') fichaImage();
   else if (act === 'copy'){ try { await navigator.clipboard.writeText(summary()); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => b.textContent = 'Copiar resumen', 1800); }
-  else if (act === 'restart'){ Object.assign(ST, {jewel:null, use:null, style:null, mat:null, season:null, done:0, favs:[], alt:false, view:'silueta', viewChosen:false}); retake(); go(0.5); }
+  else if (act === 'restart'){ Object.assign(ST, {sunr:null, eye:null, hair:null, jewel:null, use:null, style:null, mat:null, season:null, done:0, favs:[], alt:false, view:'silueta', viewChosen:false}); retake(); go(0.5); }
 });
 pane.addEventListener('change', e => { if (e.target.id === 'file') onFile(e); });
 
@@ -1137,6 +1239,7 @@ const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/f
   } catch (e){ say('No se pudo cargar el detector facial: ' + e.message); }
 })();
 
+try { const u = JSON.parse(localStorage.getItem('asesor.ultima') || 'null'); if (u){ $('lastAs').textContent = `Tu última asesoría: ${u.season} · rostro ${u.shape.toLowerCase()}`; $('lastAs').hidden = false; } } catch {}
 $('begin').onclick = () => {
   $('intro').classList.add('hide'); $('top').hidden = false;
   setTimeout(() => $('intro').hidden = true, 450);
@@ -1177,7 +1280,7 @@ function capture(){
 }
 function analyze(f){
   const W = cap.width, H = cap.height, ctx = cap.getContext('2d', {willReadFrequently:true});
-  ST.f = f; ST.face = faceShape(f, W, H); ST.col = colors(ctx, f, W, H); ST.shape = ST.face.shape;
+  ST.f = f; ST.face = faceShape(f, W, H); ST.col = colors(ctx, f, W, H); ST.shape = ST.face.shape; ST.eye = null; ST.hair = null;
   const {P, D} = geo(f, W, H), c = P(6), s = D(234, 454)*1.25, t = document.createElement('canvas'); t.width = t.height = 168;
   t.getContext('2d').drawImage(cap, c[0] - s/2, c[1] - s/2, s, s, 0, 0, 168, 168); ST.photo = t.toDataURL('image/jpeg', 0.85);
   showSheet(false); hint('');
