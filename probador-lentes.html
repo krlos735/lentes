@@ -440,15 +440,63 @@ function silParts(p){
 }
 const silSvg = (p, color) => `<svg viewBox="-80 -37 160 74" aria-hidden="true"><g fill="none" stroke="${color}" stroke-linejoin="round" stroke-linecap="round">${silParts(p).map(([d, w]) => `<path d="${d}" stroke-width="${w}"/>`).join('')}</g></svg>`;
 const SILP = {};
+// Color helpers: aclarar (k>0) u oscurecer (k<0)
+function shade(hex, k){ const n = parseInt(hex.slice(1), 16), t = k > 0 ? 255 : 0, a = Math.abs(k); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (t - v)*a)); return `rgb(${c[0]},${c[1]},${c[2]})`; }
+const CAREY = {'#6b3f1f':1, '#b07a45':1};
+const PATS = {};
+function careyPattern(x, base){
+  if (!PATS[base]){
+    const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 96, 96);
+    let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647;
+    for (let i = 0; i < 55; i++){
+      const px = rnd()*96, py = rnd()*96, r = 4 + rnd()*16, dark = rnd() < 0.55;
+      const rg = g.createRadialGradient(px, py, 0, px, py, r);
+      rg.addColorStop(0, dark ? 'rgba(25,10,2,.85)' : 'rgba(235,170,90,.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.beginPath(); g.ellipse(px, py, r*1.6, r, rnd()*3, 0, 7); g.fill();
+    }
+    PATS[base] = c;
+  }
+  const pat = x.createPattern(PATS[base], 'repeat'); pat.setTransform(new DOMMatrix().scale(0.22)); return pat;
+}
+function silGeom(p){
+  if (SILP[p.k]) return SILP[p.k];
+  const parts = silParts(p).map(([d, w]) => [new Path2D(d), w]);
+  const pts = silLens(p), cx = p.b/2 + p.w/2;
+  const L = s => 'M' + pts.map(([x, y]) => `${(s*(cx + x)).toFixed(2)},${(-y).toFixed(2)}`).join('L') + 'Z';
+  // tramo del aro donde cae el brillo (arriba a la izquierda de la imagen)
+  const arc = s => { if (p.st.poly) return null; const n = pts.length, a0 = s > 0 ? 0.28 : 0.11, a1 = s > 0 ? 0.39 : 0.22; const seg = []; for (let i = Math.floor(n*a0); i <= Math.floor(n*a1); i++){ const [x, y] = pts[i]; seg.push(`${(s*(cx + x)).toFixed(2)},${(-y).toFixed(2)}`); } return new Path2D('M' + seg.join('L')); };
+  return (SILP[p.k] = {parts, lens:new Path2D(L(1) + L(-1)), glint:[arc(1), arc(-1)].filter(Boolean), cx});
+}
+// Dibuja la silueta como un marco real: cristal, sombra sobre la piel, volumen y brillos
 function drawSil(x, p, color, cx, cy, ang, pxmm){
-  const parts = SILP[p.k] || (SILP[p.k] = silParts(p).map(([d, w]) => [new Path2D(d), w]));
+  const G = silGeom(p), carey = !!CAREY[color], thin = p.r <= 2;
   x.save(); x.translate(cx, cy); x.rotate(ang); x.scale(pxmm, pxmm);
-  x.lineJoin = 'round'; x.lineCap = 'round'; x.strokeStyle = color;
-  x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
-  for (const [path, w] of parts){ x.lineWidth = w; x.stroke(path); }
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  // 1. cristal con un leve reflejo
+  const gl = x.createLinearGradient(0, -26, 0, 26);
+  gl.addColorStop(0, 'rgba(255,255,255,.14)'); gl.addColorStop(0.55, 'rgba(255,255,255,.02)'); gl.addColorStop(1, 'rgba(200,220,255,.07)');
+  x.fillStyle = gl; x.fill(G.lens);
+  x.save(); x.clip(G.lens); x.fillStyle = 'rgba(255,255,255,.13)';
+  for (const sgn of [1, -1]){ const lc = sgn*G.cx; x.beginPath(); x.moveTo(lc - p.w*0.38, -p.h*0.6); x.lineTo(lc - p.w*0.2, -p.h*0.6); x.lineTo(lc - p.w*0.42, p.h*0.6); x.lineTo(lc - p.w*0.6, p.h*0.6); x.closePath(); x.fill(); }
+  x.restore();
+  // 2. cuerpo del marco con sombra de contacto sobre la piel
+  x.save();
+  x.shadowColor = 'rgba(20,10,5,.38)'; x.shadowBlur = Math.max(4, pxmm*2.2); x.shadowOffsetX = pxmm*0.6; x.shadowOffsetY = pxmm*1.6;
+  x.strokeStyle = carey ? careyPattern(x, color) : color;
+  for (const [path, w] of G.parts){ x.lineWidth = w; x.stroke(path); }
+  x.restore();
+  // 3. volumen: sombra en el borde inferior y luz en el superior
+  const dark = carey ? 'rgba(20,8,2,.45)' : shade(color, -0.45), light = carey ? 'rgba(255,220,170,.35)' : shade(color, thin ? 0.75 : 0.5);
+  for (const [path, w] of G.parts){
+    x.save(); x.globalAlpha = thin ? 0.55 : 0.32; x.translate(0, w*0.2); x.strokeStyle = dark; x.lineWidth = w*0.5; x.stroke(path); x.restore();
+    x.save(); x.globalAlpha = thin ? 0.8 : 0.3; x.translate(0, -w*0.24); x.strokeStyle = light; x.lineWidth = w*0.22; x.stroke(path); x.restore();
+  }
+  // 4. brillo especular
+  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = Math.max(0.5, p.r*0.18);
+  for (const gp of G.glint){ x.save(); x.translate(0, -p.r*0.22); x.stroke(gp); x.restore(); }
   x.restore();
 }
-
 // ================= Interfaz de una sola pantalla =================
 const pane = $('pane'), sheet = $('sheet'), app = $('app');
 const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false, sil:0, silColor:'#151515', favs:[]};
@@ -594,7 +642,11 @@ function silPose(f, W, H, smooth){
   TRY.eyeMm = smooth && TRY.eyeMm ? TRY.eyeMm + (est - TRY.eyeMm)*0.05 : est;
   const pxmm = eyePx/TRY.eyeMm, a = P(468), b = P(473), e1 = P(33), e2 = P(263);
   const x = (a[0] + b[0])/2, y = (a[1] + b[1])/2, ang = Math.atan2(e2[1] - e1[1], e2[0] - e1[0]);
-  if (smooth && TRY.s){ const k = 0.55; TRY.x += (x - TRY.x)*k; TRY.y += (y - TRY.y)*k; TRY.a += (ang - TRY.a)*k; TRY.s += (pxmm - TRY.s)*k; }
+  if (smooth && TRY.s){
+    const d = Math.hypot(x - TRY.x, y - TRY.y), k = Math.min(0.75, Math.max(0.12, d/(TRY.s*3)));
+    if (d > 0.4){ TRY.x += (x - TRY.x)*k; TRY.y += (y - TRY.y)*k; }
+    TRY.a += (ang - TRY.a)*Math.max(0.15, k*0.7); TRY.s += (pxmm - TRY.s)*0.12;
+  }
   else Object.assign(TRY, {x, y, a:ang, s:pxmm});
 }
 function drawTryStatic(){
