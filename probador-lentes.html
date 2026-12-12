@@ -34,7 +34,7 @@ body{color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;background:#0d
 .scanmsg{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.62);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
 /* Barra superior */
 .top{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(12px + env(safe-area-inset-top)) 14px 0;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
-.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:min(420px,92%)}
+.prog{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:min(420px,92%)}
 .prog i{height:4px;border-radius:2px;background:rgba(255,255,255,.28);position:relative;overflow:hidden}
 .prog i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .prog i.on::after{transform:scaleX(1)}
@@ -126,6 +126,25 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
 .feats span{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;animation:up .6s both;animation-delay:calc(.6s + var(--i)*120ms)}
 .intro .pri{min-height:56px;padding:0 40px;font-size:18px;background:#fff;color:#111;border-color:#fff}
 .intro small{display:block;opacity:.65;font-size:12px;margin-top:18px;max-width:28em}
+/* Prueba de siluetas */
+.tryhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tryhead .big{font-size:28px}
+.heart{flex:none;width:52px;height:52px;padding:0;border-radius:50%;color:var(--mute)}
+.heart svg{width:26px;height:26px}
+.heart[aria-pressed=true]{color:#e11d48;border-color:#e11d48;background:color-mix(in srgb,#e11d48 10%,var(--card));animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.silrow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 8px;margin:8px -2px 0;scrollbar-width:none}
+.silrow::-webkit-scrollbar{display:none}
+.silchip{flex:none;width:96px;height:auto;min-height:72px;flex-direction:column;gap:2px;padding:8px 6px;border-radius:14px;scroll-snap-align:center;font-size:12px;position:relative}
+.silchip svg{width:78px;height:36px}
+.silchip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);background:var(--soft)}
+.silchip .st{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--okc)}
+.silchip.avoid{opacity:.6}
+.colrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.colrow button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.colrow button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.favs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.fav{flex:none;width:104px;border:1px solid var(--line);border-radius:14px;padding:6px;text-align:center;font-size:12px;line-height:1.2}
+.fav svg{width:88px;height:40px}.fav small{display:block;color:var(--mute);font-size:11px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw path{stroke-dashoffset:0}}
 </style>
 </head>
@@ -374,9 +393,65 @@ function burst(host, colors){
 }
 
 function countUp(el, to, dec, suf = ''){ const t0 = performance.now(), d = reduce ? 0 : 900; const f = t => { const k = d ? Math.min(1, (t - t0)/d) : 1, e = 1 - (1 - k)**3; el.textContent = (to*e).toFixed(dec).replace('.', ',') + suf; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+// ================= Set de siluetas (diseño propio, medidas en mm) =================
+const SIL = [
+  {k:'redondo', n:'Redondo', f:'redondo', st:{n:2}, w:46, h:43, b:21, r:3.2},
+  {k:'panto', n:'Panto', f:'redondo', st:{n:2.6, flatTop:0.88}, w:48, h:42, b:20, r:3.4},
+  {k:'ovalado', n:'Ovalado', f:'ovalado', st:{n:2.1}, w:52, h:35, b:18, r:3},
+  {k:'cuadrado', n:'Cuadrado', f:'cuadrado', st:{n:5}, w:50, h:44, b:19, r:4},
+  {k:'rectangular', n:'Rectangular', f:'rectangular', st:{n:7}, w:54, h:33, b:17, r:3.6},
+  {k:'wayfarer', n:'Wayfarer', f:'wayfarer', st:{n:4, wayfarer:0.12}, w:52, h:40, b:18, r:4.6},
+  {k:'gato', n:'Ojo de gato', f:'gato', st:{n:3.4, cat:0.3}, w:53, h:40, b:17, r:4.2},
+  {k:'mariposa', n:'Mariposa', f:'oversize', st:{n:3.2, cat:0.22, wing:0.07}, w:58, h:50, b:16, r:4.4},
+  {k:'aviador', n:'Aviador', f:'aviador', st:{n:2.5, drop:0.24, flatTop:0.92}, w:58, h:50, b:14, r:2, double:true},
+  {k:'browline', n:'Browline', f:'browline', st:{n:3}, w:51, h:40, b:20, r:1.6, brow:5.2},
+  {k:'hexagonal', n:'Hexagonal', f:'geometrico', st:{poly:6}, w:50, h:44, b:20, r:3},
+  {k:'octogonal', n:'Octogonal', f:'geometrico', st:{poly:8}, w:50, h:44, b:20, r:3}
+];
+function silLens(p){
+  const st = p.st, w = p.w, h = p.h, pts = [];
+  if (st.poly){ const k = st.poly, rot = Math.PI/k; for (let i = 0; i < k; i++){ const a = rot + i*2*Math.PI/k; pts.push([w/2*Math.cos(a)/Math.cos(rot), h/2*Math.sin(a)/Math.cos(rot)*0.96]); } return pts; }
+  for (let i = 0; i < 120; i++){
+    const t = i/120*Math.PI*2, c = Math.cos(t), s = Math.sin(t), n = st.n;
+    let x = w/2*Math.sign(c)*Math.abs(c)**(2/n), y = h/2*Math.sign(s)*Math.abs(s)**(2/n);
+    const u = x/(w/2), v = y/(h/2);
+    if (st.flatTop && v > 0) y *= st.flatTop;
+    if (st.wayfarer) x *= 1 + st.wayfarer*v;
+    if (st.cat && v > 0 && u > 0){ y += h*st.cat*1.6*u**3*v**0.6; x += w*0.09*u**2*v; }
+    if (st.cat && v < 0 && u > 0) y *= 1 - 0.18*u**2;
+    if (st.cat && v > 0 && u < 0) y *= 1 - 0.08*(-u);
+    if (st.wing && u > 0) x += w*st.wing*u*Math.max(0, v);
+    if (st.cat && v < 0) x *= 1 - 0.1*(-v);
+    if (st.drop && v < 0) y -= h*st.drop*(-v)*((1 - u)/2);
+    pts.push([x, y]);
+  }
+  return pts;
+}
+// Partes de la silueta: [trazo SVG, grosor en mm]
+function silParts(p){
+  const pts = silLens(p), cx = p.b/2 + p.w/2, maxX = Math.max(...pts.map(q => q[0])), topY = Math.max(...pts.map(q => q[1]));
+  const hy = topY*0.55, outer = cx + maxX;
+  const L = s => 'M' + pts.map(([x, y]) => `${(s*(cx + x)).toFixed(2)},${(-y).toFixed(2)}`).join('L') + 'Z';
+  const by = p.k === 'aviador' ? topY*0.3 : topY*0.42, bx = p.b/2 + 1;
+  const parts = [[L(1) + L(-1), p.r], [`M${-bx} ${-by}Q0 ${-by - 3.2} ${bx} ${-by}`, Math.max(2.4, p.r*0.9)], [`M${outer - 1} ${-hy}H${outer + 7}M${-(outer - 1)} ${-hy}H${-(outer + 7)}`, Math.max(3, p.r)]];
+  if (p.double) parts.push([`M${-(cx - p.w*0.18)} ${-(topY - 1.5)}Q0 ${-(topY + 0.5)} ${cx - p.w*0.18} ${-(topY - 1.5)}`, p.r]);
+  if (p.brow){ const top = pts.filter(q => q[1] > topY*0.35).sort((a, b) => a[0] - b[0]); const br = s => 'M' + top.map(([x, y]) => `${(s*(cx + x)).toFixed(2)},${(-y).toFixed(2)}`).join('L'); parts.push([br(1) + br(-1), p.brow]); }
+  return parts;
+}
+const silSvg = (p, color) => `<svg viewBox="-80 -37 160 74" aria-hidden="true"><g fill="none" stroke="${color}" stroke-linejoin="round" stroke-linecap="round">${silParts(p).map(([d, w]) => `<path d="${d}" stroke-width="${w}"/>`).join('')}</g></svg>`;
+const SILP = {};
+function drawSil(x, p, color, cx, cy, ang, pxmm){
+  const parts = SILP[p.k] || (SILP[p.k] = silParts(p).map(([d, w]) => [new Path2D(d), w]));
+  x.save(); x.translate(cx, cy); x.rotate(ang); x.scale(pxmm, pxmm);
+  x.lineJoin = 'round'; x.lineCap = 'round'; x.strokeStyle = color;
+  x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
+  for (const [path, w] of parts){ x.lineWidth = w; x.stroke(path); }
+  x.restore();
+}
+
 // ================= Interfaz de una sola pantalla =================
 const pane = $('pane'), sheet = $('sheet'), app = $('app');
-const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false};
+const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false, sil:0, silColor:'#151515', favs:[]};
 const ACCENT = {primavera:'#d9622b', verano:'#6466b0', otono:'#9a4e1c', invierno:'#1d3a8a'};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DESC = {
@@ -395,7 +470,7 @@ const icon = (key, k) => key === 'use' ? ICON[k] : key === 'style' ? frameSvg(ST
 
 function retrigger(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 function theme(){ document.documentElement.style.setProperty('--acc', ST.step >= 3 && ST.season ? ACCENT[ST.season] : '#0a5cff'); }
-function renderProg(){ $('prog').innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= ST.step ? 'on' : ''}"></i>`).join(''); }
+function renderProg(){ $('prog').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= ST.step ? 'on' : ''}"></i>`).join(''); }
 const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--sheetH', sheet.classList.contains('show') ? sheet.offsetHeight + 'px' : '0px'));
 ro.observe(sheet);
 function showSheet(on){ sheet.classList.toggle('show', on); document.documentElement.style.setProperty('--sheetH', on ? sheet.offsetHeight + 'px' : '0px'); }
@@ -407,21 +482,23 @@ function swap(html, after){
   setTimeout(() => { pane.classList.remove('out'); put(); }, 170);
 }
 function go(n, sub = 0){
+  const prevStep = ST.step;
   ST.step = n; ST.sub = sub; ST.done = Math.max(ST.done, n - 1);
   if (n === 3) computeSeason();
   renderProg(); theme();
-  sheet.classList.toggle('full', n === 5);
-  const html = n === 1 ? paneCam() : n === 2 ? paneShape() : n === 3 ? paneColor() : n === 4 ? panePref(sub) : paneResult();
+  sheet.classList.toggle('full', n === 6);
+  if (n === 4) startTry(); else if (prevStep === 4) stopTry();
+  const html = n === 1 ? paneCam() : n === 2 ? paneShape() : n === 3 ? paneColor() : n === 4 ? paneTry() : n === 5 ? panePref(sub) : paneResult();
   const wasHidden = !sheet.classList.contains('show');
   swap(html, () => afterRender(n));
   if (wasHidden) requestAnimationFrame(() => showSheet(true));
-  if (n > 1) hint('');
+  if (n > 1) hint(n === 4 ? (stream ? 'Desliza sobre tu cara para cambiar' : '') : '');
 }
 
 // ---------- Paso 1: cámara ----------
 function paneCam(){
   const on = !!stream;
-  return `<div class="kick">Paso 1 de 5</div><h2>Verifiquemos tu rostro</h2>
+  return `<div class="kick">Paso 1 de 6</div><h2>Verifiquemos tu rostro</h2>
   <div class="checkrow" id="checks">${[['face','Rostro'],['front','De frente'],['near','Distancia'],['light','Luz'],['still','Quieto']].map(([k, l]) => `<span data-k="${k}"><i></i>${l}</span>`).join('')}</div>
   <p class="sub">${on ? 'Sin lentes y mirando a la cámara: la foto se toma sola cuando todo esté en verde.' : 'Usaremos tu cámara para leer tu rostro. Nada se guarda ni se envía.'}</p>
   <div class="row">${on ? '<button data-act="snap">Tomar ahora</button>' : '<button class="pri" data-act="start">Activar cámara</button>'}<label class="btn">Usar una foto<input type="file" id="file" accept="image/*" hidden></label></div>
@@ -432,7 +509,7 @@ function whyText(){ const fs = ST.face; return ST.shape !== fs.shape ? 'Elegido 
 function paneShape(){
   const fs = ST.face, order = [fs.shape, fs.second, ...Object.keys(FACES).filter(k => k !== fs.shape && k !== fs.second)];
   const m = [['Largo/ancho', fs.m.rl, 2], ['Frente', fs.m.rf, 2], ['Mandíbula', fs.m.rj, 2], ['Mentón', fs.m.ang, 0]];
-  return `<div class="kick">Paso 2 de 5 · Tu forma de rostro</div>
+  return `<div class="kick">Paso 2 de 6 · Tu forma de rostro</div>
   <div class="big reveal" id="bigShape">${FACES[ST.shape].n}</div>
   <p class="sub" id="whyShape">${whyText()}</p>
   <div class="meas" id="meas">${m.map(([l, v, d]) => `<span>${l} <b data-v="${v}" data-d="${d}">0</b></span>`).join('')}</div>
@@ -451,7 +528,7 @@ const seasonWhy = () => `Subtono ${UNDER[ST.under].toLowerCase()}${ST.jewel && S
 const palHtml = () => SEASONS[ST.season].pal.map(([n, h], i) => `<i style="background:${h};--i:${i}" title="${n}"></i>`).join('');
 function paneColor(){
   const co = ST.col;
-  return `<div class="kick">Paso 3 de 5 · Tus colores</div>
+  return `<div class="kick">Paso 3 de 6 · Tus colores</div>
   <div class="traits">
     <div class="trait"><i style="background:${hex(co.skin)}"></i><div><b>Piel</b>${co.depth}</div></div>
     <div class="trait"><i style="background:${hex(co.eye)}"></i><div><b>Ojos</b>${co.eyeName}</div></div>
@@ -469,11 +546,81 @@ function updateColor(){
   $('seasonWhy').textContent = seasonWhy();
   if (prev !== ST.season){ $('seasonName').textContent = SEASONS[ST.season].n; retrigger($('seasonName'), 'reveal'); $('seasonPal').innerHTML = palHtml(); retrigger($('seasonPal'), 'in'); }
 }
-// ---------- Paso 4: preferencias, una pregunta por tarjeta ----------
+// ---------- Paso 4: prueba de siluetas ----------
+const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+const TRY = {eyeMm:null, x:0, y:0, a:0, s:0};
+function silOrder(){
+  const F = FACES[ST.shape], idx = SIL.map((p, i) => i);
+  const rank = p => F.rec.includes(p.f) ? F.rec.indexOf(p.f) : F.avoid.includes(p.f) ? 100 : 50;
+  return idx.sort((a, b) => rank(SIL[a]) - rank(SIL[b]));
+}
+const silTag = p => FACES[ST.shape].rec.includes(p.f) ? 'rec' : FACES[ST.shape].avoid.includes(p.f) ? 'avoid' : '';
+const silWhy = p => { const t = silTag(p); return t === 'rec' ? `Recomendada para rostro ${FACES[ST.shape].n.toLowerCase()}` : t === 'avoid' ? 'Menos favorecedora para tu rostro, pruébala para comparar' : 'Para comparar'; };
+const tryColors = () => [['Negro', '#151515'], ...SEASONS[ST.season].pal.filter(c => !['Negro', 'Blanco', 'Transparente'].includes(c[0]))];
+const colorName = h => { if (h === '#151515') return 'Negro'; for (const s of Object.values(SEASONS)) for (const [n, c] of s.pal) if (c === h) return n; return 'Color'; };
+const isFav = () => ST.favs.some(f => f.k === SIL[ST.sil].k && f.c === ST.silColor);
+const favText = () => ST.favs.length ? `${ST.favs.length} favorita${ST.favs.length > 1 ? 's' : ''}: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : 'Toca el corazón en las que te gusten. Puedes guardar varias.';
+function paneTry(){
+  const p = SIL[ST.sil];
+  return `<div class="kick">Paso 4 de 6 · Prueba de siluetas</div>
+  <div class="tryhead"><div><div class="big" id="silName">${p.n}</div><p class="sub" id="silWhy">${silWhy(p)}</p></div><button class="heart" data-act="fav" id="favBtn" aria-pressed="${isFav()}" aria-label="Me gusta">${HEART}</button></div>
+  <div class="silrow" id="silRow">${silOrder().map(i => `<button class="silchip ${silTag(SIL[i]) === 'avoid' ? 'avoid' : ''}" data-act="sil" data-k="${i}" aria-pressed="${i === ST.sil}">${silTag(SIL[i]) === 'rec' ? '<i class="st"></i>' : ''}${silSvg(SIL[i], 'currentColor')}${SIL[i].n}</button>`).join('')}</div>
+  <div class="colrow" id="colRow">${tryColors().map(([n, h]) => `<button data-act="silcol" data-k="${h}" style="background:${h}" aria-pressed="${h === ST.silColor}" aria-label="${n}" title="${n}"></button>`).join('')}</div>
+  <p class="note" id="favCount">${favText()}</p>
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
+}
+function updateTry(){
+  const p = SIL[ST.sil];
+  $('silName').textContent = p.n; $('silWhy').textContent = silWhy(p);
+  $('silRow').querySelectorAll('button').forEach(b => { const on = +b.dataset.k === ST.sil; b.setAttribute('aria-pressed', on); if (on) b.scrollIntoView({behavior:reduce ? 'auto' : 'smooth', inline:'center', block:'nearest'}); });
+  $('colRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.silColor));
+  const fb = $('favBtn'); fb.setAttribute('aria-pressed', isFav()); retrigger(fb, 'x');
+  $('favCount').textContent = favText();
+  if (!stream || !live) drawTryStatic();
+}
+function startTry(){
+  if (!ST.favs.length && ST.step === 4){ ST.sil = silOrder()[0]; ST.silColor = tryColors()[1] ? tryColors()[1][1] : '#151515'; }
+  TRY.eyeMm = null; TRY.s = 0;
+  if (stream){ $('mir').classList.remove('flat'); cap.hidden = true; video.hidden = false; live = true; lastT = -1; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); }
+  else drawTryStatic();
+}
+function stopTry(){
+  live = false; video.hidden = true; cap.hidden = false; $('mir').classList.toggle('flat', ST.flat);
+  if (ST.step === 3 || ST.step === 2) drawOverlay(ST.f, cap.width, cap.height, ST.col.pts); else drawTryStatic();
+}
+function silPose(f, W, H, smooth){
+  const {P, D} = geo(f, W, H);
+  const iris = (D(469, 471) + D(474, 476))/2, eyePx = D(33, 263), est = eyePx/(iris/11.7);
+  TRY.eyeMm = smooth && TRY.eyeMm ? TRY.eyeMm + (est - TRY.eyeMm)*0.05 : est;
+  const pxmm = eyePx/TRY.eyeMm, a = P(468), b = P(473), e1 = P(33), e2 = P(263);
+  const x = (a[0] + b[0])/2, y = (a[1] + b[1])/2, ang = Math.atan2(e2[1] - e1[1], e2[0] - e1[0]);
+  if (smooth && TRY.s){ const k = 0.55; TRY.x += (x - TRY.x)*k; TRY.y += (y - TRY.y)*k; TRY.a += (ang - TRY.a)*k; TRY.s += (pxmm - TRY.s)*k; }
+  else Object.assign(TRY, {x, y, a:ang, s:pxmm});
+}
+function drawTryStatic(){
+  if (!ST.f) return;
+  ov.width = cap.width; ov.height = cap.height;
+  silPose(ST.f, cap.width, cap.height, false);
+  drawSil(ov.getContext('2d'), SIL[ST.sil], ST.silColor, TRY.x, TRY.y, TRY.a, TRY.s);
+}
+// Deslizar sobre la cara para cambiar de silueta
+{
+  let sx = null;
+  $('bg').addEventListener('touchstart', e => { if (ST.step === 4) sx = e.touches[0].clientX; }, {passive:true});
+  $('bg').addEventListener('touchend', e => {
+    if (ST.step !== 4 || sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) < 40) return;
+    const order = silOrder(), i = order.indexOf(ST.sil);
+    ST.sil = order[(i + (dx < 0 ? 1 : -1) + order.length) % order.length]; updateTry();
+  }, {passive:true});
+  addEventListener('keydown', e => { if (ST.step !== 4 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; const order = silOrder(), i = order.indexOf(ST.sil); ST.sil = order[(i + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length]; updateTry(); });
+}
+
+// ---------- Paso 5: preferencias, una pregunta por tarjeta ----------
 const QUESTIONS = [['use', '¿Para qué los usarás?', USES], ['style', '¿Qué estilo te representa?', STYLES], ['mat', '¿Qué material prefieres?', MATS]];
 function panePref(sub){
   const [key, q, opts] = QUESTIONS[sub];
-  return `<div class="kick">Paso 4 de 5 · Pregunta ${sub + 1} de 3</div><h2>${q}</h2>
+  return `<div class="kick">Paso 5 de 6 · Pregunta ${sub + 1} de 3</div><h2>${q}</h2>
   <div class="opts tiles ${key === 'mat' ? 'three' : ''}">${Object.entries(opts).map(([k, v]) => `<button class="opt tile" data-act="pref" data-key="${key}" data-k="${k}" aria-pressed="${ST[key] === k}">${icon(key, k)}<span>${v}</span><small>${DESC[key][k]}</small></button>`).join('')}</div>
   <div class="row"><button data-act="back">Atrás</button></div>`;
 }
@@ -486,6 +633,7 @@ function paneResult(){
   return `<div class="banner" id="banner" style="background:linear-gradient(120deg,${pc[0]},${pc[2]} 45%,${pc[4]} 75%,${pc[1]})">${ST.photo ? `<img src="${ST.photo}" alt="Tu foto" class="${ST.flat ? 'flat' : ''}">` : ''}<div><small>Rostro ${F.n.toLowerCase()} · ${S.n} · ${STYLES[ST.style]}</small><strong class="reveal">Tus lentes ideales</strong></div></div>
   <h3>Para ti <span class="mute">· desliza para ver más</span></h3>
   <div class="carousel" id="picks">${P.length ? P.map((x, i) => `<div class="pick${i < 2 ? ' top' : ''}">${frameSvg(x.s, colorHex(x.c), 3.6)}<b>${x.n}</b><small>${FRAMES[x.s]} · ${x.c}</small><div class="tags">${x.why.map(w => `<span>${w}</span>`).join('')}</div></div>`).join('') : '<p class="sub">No hay marcos del catálogo que cumplan todo. Prueba otra respuesta de material.</p>'}</div>
+  ${ST.favs.length ? `<h3>Tus siluetas favoritas</h3><div class="favs">${ST.favs.map(f => { const p = SIL.find(q => q.k === f.k); return `<div class="fav">${silSvg(p, f.c)}${p.n}<small>${colorName(f.c)}</small></div>`; }).join('')}</div>` : ''}
   <h3>Formas que te favorecen</h3>
   <div class="chips">${F.rec.map(s => `<span class="chip">${frameSvg(s, 'currentColor', 4)}${FRAMES[s]}</span>`).join('')}</div>
   <div class="season" style="margin-top:12px"><div><small>Tus colores de marco</small><div style="font-size:13px">${METAL[ST.under]}${tip}</div></div><div class="palstrip in">${palHtml()}</div></div>
@@ -497,6 +645,7 @@ function picks(){
   return CATALOG.map(([n, s, c, m, st, t]) => {
     let sc = 0; const why = [];
     if (F.rec.includes(s)){ sc += 3; why.push('Forma ideal'); } if (F.avoid.includes(s)) sc -= 4;
+    if (ST.favs.some(f => SIL.find(p => p.k === f.k).f === s)){ sc += 2.5; why.unshift('Te gustó'); }
     if (pal.includes(c)){ sc += 2; why.push('Tu paleta'); }
     if (st.includes(ST.style)){ sc += 1.5; why.push('Tu estilo'); }
     if (mat !== 'igual'){ if (m === mat){ sc += 1; why.push(m === 'metal' ? 'Metal' : 'Acetato'); } else sc -= 1; }
@@ -506,11 +655,11 @@ function picks(){
   }).filter(x => x.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, 6);
 }
 function summary(){
-  return `Hola, hice el asesor de lentes y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat || 'igual']}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Me pueden asesorar?`;
+  return `Hola, hice el asesor de lentes y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat || 'igual']}${ST.favs.length ? `\n• Siluetas favoritas: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : ''}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Me pueden asesorar?`;
 }
 function afterRender(n){
   if (n === 2) $('meas').querySelectorAll('b').forEach(b => countUp(b, +b.dataset.v, +b.dataset.d, b.dataset.d === '0' ? '°' : ''));
-  if (n === 5){
+  if (n === 6){
     burst($('banner'), SEASONS[ST.season].pal.map(p => p[1]));
     $('picks').querySelectorAll('svg').forEach((sv, i) => { sv.classList.add('draw'); sv.style.animationDelay = (i*90 + 300) + 'ms'; });
     $('wa').href = `https://wa.me/${OPTICA_WHATSAPP}?text=${encodeURIComponent(summary())}`;
@@ -528,13 +677,16 @@ pane.addEventListener('click', async e => {
   else if (act === 'pref'){
     const key = b.dataset.key; ST[key] = k;
     b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    setTimeout(() => ST.sub < 2 ? go(4, ST.sub + 1) : go(5), reduce ? 0 : 380);
+    setTimeout(() => ST.sub < 2 ? go(5, ST.sub + 1) : go(6), reduce ? 0 : 380);
   }
   else if (act === 'next') go(ST.step + 1, 0);
-  else if (act === 'back'){ if (ST.step === 4 && ST.sub > 0) go(4, ST.sub - 1); else go(ST.step - 1, ST.step - 1 === 4 ? 2 : 0); }
+  else if (act === 'back'){ if (ST.step === 5 && ST.sub > 0) go(5, ST.sub - 1); else go(ST.step - 1, 0); }
+  else if (act === 'sil'){ ST.sil = +k; updateTry(); }
+  else if (act === 'silcol'){ ST.silColor = k; updateTry(); }
+  else if (act === 'fav'){ const i = ST.favs.findIndex(f => f.k === SIL[ST.sil].k && f.c === ST.silColor); if (i >= 0) ST.favs.splice(i, 1); else ST.favs.push({k:SIL[ST.sil].k, c:ST.silColor}); updateTry(); }
   else if (act === 'retake') retake();
   else if (act === 'copy'){ try { await navigator.clipboard.writeText(summary()); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => b.textContent = 'Copiar resumen', 1800); }
-  else if (act === 'restart'){ Object.assign(ST, {jewel:null, use:null, style:null, mat:null, season:null, done:0}); retake(); }
+  else if (act === 'restart'){ Object.assign(ST, {jewel:null, use:null, style:null, mat:null, season:null, done:0, favs:[]}); retake(); }
 });
 pane.addEventListener('change', e => { if (e.target.id === 'file') onFile(e); });
 
@@ -617,9 +769,16 @@ async function onFile(e){
 function setChecks(q){ const el = $('checks'); if (el) for (const sp of el.children) sp.classList.toggle('ok', !!q[sp.dataset.k]); }
 function loop(){
   requestAnimationFrame(loop);
-  if (!stream || !live || ST.step !== 1 || !landmarker || video.readyState < 2 || video.currentTime === lastT) return;
+  if (!stream || !live || !landmarker || video.readyState < 2 || video.currentTime === lastT) return;
+  if (ST.step !== 1 && ST.step !== 4) return;
   lastT = video.currentTime;
   const W = video.videoWidth, H = video.videoHeight;
+  if (ST.step === 4){
+    const r4 = landmarker.detectForVideo(video, performance.now()), f4 = r4.faceLandmarks && r4.faceLandmarks[0];
+    ov.width = W; ov.height = H; const x4 = ov.getContext('2d'); x4.clearRect(0, 0, W, H);
+    if (f4){ silPose(f4, W, H, true); drawSil(x4, SIL[ST.sil], ST.silColor, TRY.x, TRY.y, TRY.a, TRY.s); }
+    return;
+  }
   const r = landmarker.detectForVideo(video, performance.now());
   const f = r.faceLandmarks && r.faceLandmarks[0]; lastFace = f || null;
   const q = {face:!!f};
