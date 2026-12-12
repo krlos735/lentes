@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Asesor de lentes</title>
+<title>Asesoría de imagen · Óptica Duhalde</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Montserrat:wght@300&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: asesor amable y rápido, como una app de cámara.
@@ -14,17 +14,18 @@ PICTURE: tu propio rostro, con las medidas dibujadas encima.
 COLOUR and TYPE: negro de cámara, tarjetas claras y un acento que toma el color de tu estación; Figtree.
 LAYOUT: una sola pantalla sin desplazamiento vertical; tarjeta inferior que cambia de contenido.
 */
-:root{color-scheme:light dark;--card:light-dark(#ffffff,#1c1d22);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#6b6b6b,#9a9aa2);--line:light-dark(#e4e2dd,#2f3036);--soft:light-dark(#f1f4fb,#232937);--acc:#0a5cff;--okc:#13a05a;--sheetH:0px}
+:root{color-scheme:light dark;--card:light-dark(#ffffff,#1c1d22);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#6b6b6b,#9a9aa2);--line:light-dark(#e4e2dd,#2f3036);--soft:light-dark(#f1f4fb,#232937);--acc:#5a6088;--okc:#13a05a;--sheetH:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;background:#0d0d0f}
 [hidden]{display:none!important}
-#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(900px 600px at 20% 10%,color-mix(in srgb,var(--acc) 45%,#0d0d0f),#0d0d0f 70%);transition:background .8s}
+#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(900px 600px at 20% 10%,color-mix(in srgb,var(--acc) 38%,#0b0b0c),#0b0b0c 70%);transition:background .8s}
 /* Fondo: cámara o foto */
 .bg{position:absolute;left:0;right:0;top:0;bottom:max(0px,calc(var(--sheetH) - 22px));transition:bottom .5s cubic-bezier(.2,.8,.2,1)}
 .mirror{position:absolute;inset:0;transform:scaleX(-1)}.mirror.flat{transform:none}
 .mirror video,.mirror canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gl3{filter:blur(.35px) contrast(.96) saturate(.95)}
 #app.ready .bg{box-shadow:inset 0 0 0 5px #3ddc84}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
 .count.pulse{animation:cnt .75s ease-out}
@@ -119,12 +120,13 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
 /* Portada */
 .intro{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;color:#fff;text-align:center;transition:opacity .45s,transform .45s}
 .intro.hide{opacity:0;transform:scale(1.04);pointer-events:none}
-.intro svg.g{width:min(300px,76vw);height:auto;color:#fff}
+.intro svg.logo{width:min(320px,78vw);height:auto;display:block;margin:0 auto;animation:up .9s cubic-bezier(.2,.8,.2,1) both}
 .intro h1{font-size:clamp(30px,8vw,46px);line-height:1.04;margin:16px 0 10px;text-wrap:balance}
 .intro p{opacity:.85;margin:0 auto 22px;max-width:30em}
 .feats{display:flex;justify-content:center;gap:10px;margin-bottom:26px;flex-wrap:wrap}
 .feats span{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;animation:up .6s both;animation-delay:calc(.6s + var(--i)*120ms)}
 .intro .pri{min-height:56px;padding:0 40px;font-size:18px;background:#fff;color:#111;border-color:#fff}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px;letter-spacing:.42em;font-weight:600;margin-bottom:18px;text-indent:.42em}.brand i{width:1px;height:34px;background:currentColor;opacity:.7}
 .intro small{display:block;opacity:.65;font-size:12px;margin-top:18px;max-width:28em}
 /* Prueba de siluetas */
 .tryhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -151,26 +153,45 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
 <body>
 <div id="app">
   <div class="bg" id="bg">
-    <div class="mirror" id="mir"><video id="video" playsinline muted></video><canvas id="cap" hidden></canvas><canvas id="ov"></canvas></div>
+    <div class="mirror" id="mir"><video id="video" playsinline muted></video><canvas id="cap" hidden></canvas><canvas id="ov"></canvas><canvas id="gl3" hidden></canvas></div>
     <div class="count" id="count" hidden></div><div class="flash" id="flash"></div><div class="scanmsg" id="scanmsg" hidden></div>
   </div>
   <div class="top" id="top" hidden><div class="prog" id="prog"></div><div id="hint"></div></div>
   <div class="sheet" id="sheet" role="dialog" aria-live="polite"><div class="grab"></div><div class="pane" id="pane"></div></div>
   <div class="intro" id="intro">
     <div>
-      <svg class="g draw" viewBox="0 0 160 60" aria-hidden="true"><path pathLength="1" d="M8 22h22M130 22h22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path pathLength="1" d="M30 14h36q6 0 6 6v12q0 16-22 16q-20 0-20-18zM130 14H94q-6 0-6 6v12q0 16 22 16q20 0 20-18zM72 22q8-6 16 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="40 20 800 450" role="img" aria-label="Óptica Duhalde">
+  <defs>
+    <style>.t{font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:300;fill:#fff}</style>
+    <path id="D" fill-rule="evenodd" d="M468 47H604C700 47 752 126 752 220S700 393 604 393H468V386H490V54H468ZM538 56V384H598C676 384 712 316 712 220S676 56 598 56Z"/>
+  </defs>
+    <!-- O didona: trazo grueso a los lados, fino arriba y abajo -->
+  <path fill="#fff" fill-rule="evenodd" d="M230 45A156 175 0 1 0 230.1 45ZM234 48A127 172 0 1 0 234.1 48Z"/>
+  <text class="t" x="150" y="253" font-size="33" textLength="166" lengthAdjust="spacing">PTICA</text>
+  <line x1="410" y1="25" x2="410" y2="465" stroke="#fff" stroke-width="1.6"/>
+  <use href="#D" fill="#fff"/>
+  <rect x="410" y="208" width="405" height="63" fill="#9ea2ba" opacity=".88"/>
+    <text class="t" x="512" y="253" font-size="32" textLength="272" lengthAdjust="spacing">DUHALDE</text>
+</svg>
+      
       <h1>Descubre los lentes que mejor te quedan</h1>
-      <p>En menos de un minuto leemos la forma de tu rostro y tus colores, y te mostramos marcos pensados para ti.</p>
+      <p>Tu asesoría de imagen en un minuto: leemos la forma de tu rostro, tu colorimetría y tu estilo, y te mostramos los marcos pensados para ti.</p>
       <div class="feats"><span style="--i:0">Tu rostro</span><span style="--i:1">Tus colores</span><span style="--i:2">Tu estilo</span></div>
       <button class="pri" id="begin">Comenzar</button>
-      <small>Orientación de estilo estimada con la cámara. No reemplaza la asesoría de tu óptica.</small>
+      <small>Cuida tu visión, cuida tu imagen. Orientación estimada con la cámara; tu asesora la confirma en la óptica.</small>
     </div>
   </div>
 </div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 {
-const OPTICA_WHATSAPP = '';
+const OPTICA_WHATSAPP = '56999420534'; // WhatsApp de Óptica Duhalde
+const BRAND = '#5a6088'; // lavanda del logo (#9ea2ba), oscurecida para que el texto blanco se lea en los botones
+const OPTICA = {nombre:'Óptica Duhalde', direccion:'Colo Colo 222, Oficina 1111', instagram:'opduhalde'};
 
 const $ = id => document.getElementById(id);
 const video = $('video'), cap = $('cap'), ov = $('ov');
@@ -351,7 +372,7 @@ function scanAnim(f, W, H, pts, done){
   const {P} = geo(f, W, H), y0 = P(10)[1] - H*0.08, y1 = P(152)[1] + H*0.05, T = 2600, t0 = performance.now();
   const msgs = [[0, 'Escaneando tu rostro…'], [0.38, 'Midiendo proporciones…'], [0.7, 'Leyendo tus colores…']];
   $('scanmsg').hidden = false; hint('');
-  const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#0a5cff';
+  const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || BRAND;
   const frame = t => {
     const k = Math.min(1, (t - t0)/T);
     for (const [at, m] of msgs) if (k >= at) $('scanmsg').textContent = m;
@@ -609,7 +630,7 @@ const STYLE_FRAME = {clasico:'wayfarer', moderno:'geometrico', atrevido:'gato', 
 const icon = (key, k) => key === 'use' ? ICON[k] : key === 'style' ? frameSvg(STYLE_FRAME[k], 'currentColor', 3.4) : k === 'acetato' ? frameSvg('rectangular', 'currentColor', 5.5) : k === 'metal' ? frameSvg('aviador', 'currentColor', 1.6) : frameSvg('redondo', 'currentColor', 3);
 
 function retrigger(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-function theme(){ document.documentElement.style.setProperty('--acc', ST.step >= 3 && ST.season ? ACCENT[ST.season] : '#0a5cff'); }
+function theme(){ document.documentElement.style.setProperty('--acc', ST.step >= 3 && ST.season ? ACCENT[ST.season] : BRAND); }
 function renderProg(){ $('prog').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= ST.step ? 'on' : ''}"></i>`).join(''); }
 const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--sheetH', sheet.classList.contains('show') ? sheet.offsetHeight + 'px' : '0px'));
 ro.observe(sheet);
@@ -628,6 +649,7 @@ function go(n, sub = 0){
   renderProg(); theme();
   sheet.classList.toggle('full', n === 6);
   if (n === 4) startTry(); else if (prevStep === 4) stopTry();
+  if (n < 4) $('gl3').hidden = true;
   const html = n === 1 ? paneCam() : n === 2 ? paneShape() : n === 3 ? paneColor() : n === 4 ? paneTry() : n === 5 ? panePref(sub) : paneResult();
   const wasHidden = !sheet.classList.contains('show');
   swap(html, () => afterRender(n));
@@ -720,7 +742,7 @@ function updateTry(){
 }
 function startTry(){
   if (!ST.favs.length && ST.step === 4){ ST.sil = silOrder()[0]; ST.silColor = tryColors()[1] ? tryColors()[1][1] : '#151515'; }
-  TRY.eyeMm = null; TRY.s = 0;
+  TRY.eyeMm = null; TRY.s = 0; G3.eyeMm = null; G3.pos = null;
   if (stream){ $('mir').classList.remove('flat'); cap.hidden = true; video.hidden = false; live = true; lastT = -1; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); }
   else drawTryStatic();
 }
@@ -743,9 +765,97 @@ function silPose(f, W, H, smooth){
 }
 function drawTryStatic(){
   if (!ST.f) return;
-  ov.width = cap.width; ov.height = cap.height;
-  silPose(ST.f, cap.width, cap.height, false);
-  drawSil(ov.getContext('2d'), SIL[ST.sil], ST.silColor, TRY.x, TRY.y, TRY.a, TRY.s);
+  ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+  G3.expo = null; lumFrom(cap);
+  render3D(ST.f, cap.width, cap.height, false);
+}
+// ================= Marcos en 3D (a partir de las siluetas) =================
+const G3 = {r:null, scene:null, cam:null, root:null, occ:null, model:null, key:'', W:0, H:0, eyeMm:null, pos:null, quat:null, expo:null};
+const svgL = new SVGLoader();
+const parseD = d => svgL.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill-rule="evenodd"/></svg>`).paths;
+const shapesOf = d => parseD(d).flatMap(p => SVGLoader.createShapes(p));
+const pointsOf = d => parseD(d).flatMap(p => p.subPaths.map(sp => sp.getPoints()));
+const WRAP = 0.0011; // curvatura del frente (mm)
+function bend(g){ const a = g.attributes.position; for (let i = 0; i < a.count; i++){ const x = a.getX(i); a.setZ(i, a.getZ(i) - WRAP*x*x); } a.needsUpdate = true; return g; }
+function init3D(){
+  if (G3.r) return;
+  const r = new THREE.WebGLRenderer({canvas:$('gl3'), alpha:true, antialias:true, preserveDrawingBuffer:true});
+  r.setPixelRatio(1); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1;
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.add(new THREE.HemisphereLight(0xfff4ea, 0x5a4636, 0.55));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(-400, 900, 1200); scene.add(dl);
+  const cam = new THREE.OrthographicCamera(0, 1, 0, -1, -10000, 10000);
+  const root = new THREE.Group(); root.matrixAutoUpdate = false; scene.add(root);
+  const occ = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.MeshBasicMaterial({colorWrite:false})); occ.renderOrder = -1; root.add(occ);
+  Object.assign(G3, {r, scene, cam, root, occ});
+}
+function frameMat(p, color){
+  if (p.fin === 'metal') return new THREE.MeshStandardMaterial({color, metalness:1, roughness:0.3, side:THREE.DoubleSide});
+  const m = new THREE.MeshPhysicalMaterial({color, roughness:0.42, clearcoat:0.5, clearcoatRoughness:0.3, side:THREE.DoubleSide});
+  if (CAREY[color]){ careyPattern(document.createElement('canvas').getContext('2d'), color); const t = new THREE.CanvasTexture(PATS[color]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/22, 1/22); t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.color.set('#ffffff'); }
+  if (p.fin === 'cristal'){ m.transparent = true; m.opacity = 0.62; m.roughness = 0.18; }
+  if (p.fin === 'degradado'){ m.transparent = true; m.opacity = 0.86; }
+  return m;
+}
+function build3D(p, color){
+  const G = silGeo(p), metal = p.fin === 'metal', depth = metal ? 1.6 : 4.2, grp = new THREE.Group(), mat = frameMat(p, color);
+  const silver = new THREE.MeshStandardMaterial({color:'#c9ccd2', metalness:1, roughness:0.25});
+  const extrude = d => { const sh = shapesOf(d); if (!sh.length) return; const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelThickness:metal ? 0.25 : 0.6, bevelSize:metal ? 0.2 : 0.45, bevelSegments:2, curveSegments:2}); g.scale(1, -1, 1); g.translate(0, 0, -depth); grp.add(new THREE.Mesh(bend(g), mat)); };
+  if (G.frameD) extrude(G.frameD);
+  if (G.bridge.fill) extrude(G.bridge.d);
+  extrude(G.stubD);
+  const tube = (d, r, m) => { for (const pts of pointsOf(d)){ if (pts.length < 2) continue; const closed = pts[0].distanceTo(pts[pts.length - 1]) < 0.5; const v = (closed ? pts.slice(0, -1) : pts).map(q => new THREE.Vector3(q.x, -q.y, -depth*0.5 - WRAP*q.x*q.x)); if (v.length < 2) continue; grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v, closed), Math.min(300, v.length*2), Math.max(0.3, r), 8, closed), m)); } };
+  if (!G.bridge.fill) tube(G.bridge.d, G.bridge.w/2, mat);
+  for (const e of G.extras){
+    const m = e.kind === 'metal' ? (p.type === 'browline' ? silver : mat) : new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:e.kind === 'nylon' ? 0.45 : 0.3, roughness:0.1, depthWrite:false});
+    tube(e.d, e.w/2, m);
+  }
+  // cristales
+  const lg = new THREE.ShapeGeometry(shapesOf(G.lensD)); lg.scale(1, -1, 1); lg.translate(0, 0, -depth*0.5); bend(lg);
+  const glass = new THREE.MeshPhysicalMaterial({color:p.sun ? '#2b2420' : '#ffffff', transparent:true, opacity:p.sun ? 0.84 : 0.08, roughness:0.04, clearcoat:1, depthWrite:false, side:THREE.DoubleSide});
+  const lens = new THREE.Mesh(lg, glass); lens.renderOrder = 2; grp.add(lens);
+  // remaches y plaquetas
+  for (const [px, py] of G.pins){ const pin = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 8), silver); pin.position.set(px, -py, 0.25 - WRAP*px*px); grp.add(pin); }
+  for (const [px, py] of G.pads){ const pad = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:0.4, roughness:0.15})); pad.scale.set(1.2, 2, 0.6); pad.position.set(px, -py, -6); grp.add(pad); }
+  // patillas
+  const hy = G.topY*0.5, L = 145;
+  for (const s of [1, -1]){
+    const x0 = s*(G.ex + 0.5), z0 = -depth - WRAP*G.ex*G.ex;
+    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, hy, z0), new THREE.Vector3(x0 + s*3, hy, z0 - 40), new THREE.Vector3(x0 + s*4, hy - 2, -(L - 35)), new THREE.Vector3(x0 + s*3.5, hy - 12, -(L - 10)), new THREE.Vector3(x0 + s*2.5, hy - 24, -L)]);
+    const t = new THREE.Mesh(new THREE.TubeGeometry(c, 48, metal ? 0.9 : 1.6, 10), mat); if (!metal) t.scale.x = 1; grp.add(t);
+  }
+  return {grp, hx:G.ex};
+}
+function dispose3D(o){ o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material){ if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
+// Ajusta el brillo del marco a la luz real de la cámara
+const lumC = document.createElement('canvas'); lumC.width = 48; lumC.height = 36;
+function lumFrom(src){
+  const c = lumC.getContext('2d', {willReadFrequently:true}); c.drawImage(src, 0, 0, 48, 36);
+  const d = c.getImageData(12, 6, 24, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i]*0.3 + d[i + 1]*0.59 + d[i + 2]*0.11;
+  const lum = s/(d.length/4), e = Math.max(0.55, Math.min(1.25, lum/135));
+  G3.expo = G3.expo == null ? e : G3.expo + (e - G3.expo)*0.1;
+}
+function render3D(f, W, H, smooth){
+  init3D(); $('gl3').hidden = false;
+  if (G3.W !== W || G3.H !== H){ G3.r.setSize(W, H, false); G3.cam.right = W; G3.cam.bottom = -H; G3.cam.updateProjectionMatrix(); G3.W = W; G3.H = H; }
+  const key = SIL[ST.sil].k + ST.silColor;
+  if (G3.key !== key){ if (G3.model){ G3.root.remove(G3.model.grp); dispose3D(G3.model.grp); } G3.model = build3D(SIL[ST.sil], ST.silColor); G3.root.add(G3.model.grp); G3.key = key; G3.occ.scale.set(G3.model.hx - 4, 115, 92); G3.occ.position.set(0, 8, -12 - 92); }
+  // pose real de la cabeza
+  const P = i => new THREE.Vector3(f[i].x*W, -f[i].y*H, -f[i].z*W);
+  const xA = P(263).sub(P(33)).normalize(); let yA = P(10).sub(P(152));
+  const zA = new THREE.Vector3().crossVectors(xA, yA).normalize(); yA = new THREE.Vector3().crossVectors(zA, xA).normalize();
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, yA, zA));
+  const iris = (P(469).distanceTo(P(471)) + P(474).distanceTo(P(476)))/2, eyePx = P(33).distanceTo(P(263));
+  const est = eyePx/(iris/11.7); G3.eyeMm = smooth && G3.eyeMm ? G3.eyeMm + (est - G3.eyeMm)*0.04 : est;
+  const pxmm = eyePx/G3.eyeMm, p168 = P(168), mid = P(468).add(P(473)).multiplyScalar(0.5);
+  const dy = mid.clone().sub(p168).dot(yA);
+  const pos = p168.clone().addScaledVector(yA, dy).addScaledVector(zA, 6*pxmm);
+  if (smooth && G3.pos){ const d = pos.distanceTo(G3.pos), k = Math.min(0.75, Math.max(0.15, d/(pxmm*3))); if (d > 0.4) G3.pos.lerp(pos, k); G3.quat.slerp(q, Math.max(0.2, k*0.8)); }
+  else { G3.pos = pos.clone(); G3.quat = q.clone(); }
+  G3.root.matrix.compose(G3.pos, G3.quat, new THREE.Vector3(pxmm, pxmm, pxmm));
+  G3.r.toneMappingExposure = G3.expo || 1;
+  G3.r.render(G3.scene, G3.cam);
 }
 // Deslizar sobre la cara para cambiar de silueta
 {
@@ -781,8 +891,9 @@ function paneResult(){
   <h3>Formas que te favorecen</h3>
   <div class="chips">${F.rec.map(s => `<span class="chip">${frameSvg(s, 'currentColor', 4)}${FRAMES[s]}</span>`).join('')}</div>
   <div class="season" style="margin-top:12px"><div><small>Tus colores de marco</small><div style="font-size:13px">${METAL[ST.under]}${tip}</div></div><div class="palstrip in">${palHtml()}</div></div>
-  <div class="row"><a class="btn pri" href="probador-lentes.html">Probármelos</a><a class="btn" id="wa" target="_blank" rel="noopener">Enviar a mi óptica</a></div>
-  <div class="row" style="margin-top:8px"><button data-act="copy" id="copyBtn">Copiar resumen</button><button data-act="restart">Empezar de nuevo</button></div>`;
+  <div class="row"><a class="btn pri" href="probador-lentes.html">Probármelos</a><a class="btn" id="wa" target="_blank" rel="noopener">Agendar mi asesoría</a></div>
+  <div class="row" style="margin-top:8px"><button data-act="copy" id="copyBtn">Copiar resumen</button><button data-act="restart">Empezar de nuevo</button></div>
+  <p class="note">${OPTICA.nombre} · ${OPTICA.direccion} · Instagram @${OPTICA.instagram}</p>`;
 }
 function picks(){
   const F = FACES[ST.shape], pal = SEASONS[ST.season].pal.map(p => p[0]), mat = ST.mat || 'igual';
@@ -799,7 +910,7 @@ function picks(){
   }).filter(x => x.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, 6);
 }
 function summary(){
-  return `Hola, hice el asesor de lentes y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat || 'igual']}${ST.favs.length ? `\n• Siluetas favoritas: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : ''}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Me pueden asesorar?`;
+  return `Hola ${OPTICA.nombre}, hice la asesoría de imagen en línea y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat || 'igual']}${ST.favs.length ? `\n• Siluetas favoritas: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : ''}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Puedo agendar una hora para probármelos?`;
 }
 function afterRender(n){
   if (n === 2) $('meas').querySelectorAll('b').forEach(b => countUp(b, +b.dataset.v, +b.dataset.d, b.dataset.d === '0' ? '°' : ''));
@@ -919,8 +1030,9 @@ function loop(){
   const W = video.videoWidth, H = video.videoHeight;
   if (ST.step === 4){
     const r4 = landmarker.detectForVideo(video, performance.now()), f4 = r4.faceLandmarks && r4.faceLandmarks[0];
-    ov.width = W; ov.height = H; const x4 = ov.getContext('2d'); x4.clearRect(0, 0, W, H);
-    if (f4){ silPose(f4, W, H, true); drawSil(x4, SIL[ST.sil], ST.silColor, TRY.x, TRY.y, TRY.a, TRY.s); }
+    ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+    if ((G3.n = (G3.n || 0) + 1) % 8 === 1) lumFrom(video);
+    if (f4) render3D(f4, W, H, true); else if (G3.r){ G3.r.clear(); }
     return;
   }
   const r = landmarker.detectForVideo(video, performance.now());
