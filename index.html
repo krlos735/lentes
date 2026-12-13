@@ -62,6 +62,17 @@ header nav{margin-left:auto;display:flex;align-items:center;gap:8px}
 .card:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.08)}
 .pic{position:relative;aspect-ratio:4/3;background:linear-gradient(180deg,#f7f6f3,#eeece8);display:grid;place-items:center}
 .pic svg{width:86%;height:auto}
+.g3{position:relative;width:100%;height:100%;overflow:hidden;--s:1}
+.g3 .stage{position:absolute;left:50%;top:50%;width:172px;height:84px;margin:-46px 0 0 -86px;transform:translateX(calc(var(--s) * -10px)) scale(var(--s));perspective:520px}
+.g3 .rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(8deg) rotateY(-26deg);transition:transform .25s ease-out}
+.g3 .ly{position:absolute;inset:0;width:172px;height:84px}
+.g3 .ly svg,.g3 svg.ly{width:172px!important;height:84px}
+.g3 .tmp{position:absolute;width:138px;height:30px}
+.g3 .tmp svg{display:block}
+.g3 .tmp.r{transform-origin:0 5px;transform:rotateY(90deg)}
+.g3 .tmp.l{transform-origin:138px 5px;transform:rotateY(-90deg)}
+.g3 .floor{position:absolute;left:12%;right:12%;top:96%;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.22),transparent);filter:blur(2px)}
+.pic .g3,.big .g3{touch-action:pan-y;cursor:grab}
 .pic img{width:100%;height:100%;object-fit:cover}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
 .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid var(--line)}
@@ -91,6 +102,8 @@ dialog[open]{animation:up .3s cubic-bezier(.2,.8,.2,1)}
 .x{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;z-index:2}
 .big{aspect-ratio:16/9;border-radius:18px;background:linear-gradient(180deg,#f7f6f3,#eeece8);display:grid;place-items:center;margin:6px 0 14px;clear:both}
 .big svg{width:88%}
+.big .g3 svg{width:auto}
+.hint3d{font-size:12px;color:var(--mute);text-align:center;margin:-8px 0 10px}
 .big img{width:100%;height:100%;object-fit:cover;border-radius:18px}
 .dlg h2{margin:0;font-size:24px;line-height:1.15}
 .dlg .pr{font-size:22px;font-weight:800;margin:4px 0 10px}
@@ -198,7 +211,7 @@ footer a{color:#fff}
 <div class="toast" id="toast"></div>
 
 <script type="module">
-import {SIL, FCOL, silSvg} from './siluetas.js';
+import {SIL, FCOL, silSvg, silGeo} from './siluetas.js';
 const WA = '56999420534';
 const FORMAS = {wayfarer:'Wayfarer', rectangular:'Rectangular', cuadrado:'Cuadrado', redondo:'Redondo', ovalado:'Ovalado', gato:'Ojo de gato', aviador:'Aviador', oversize:'Oversize', browline:'Browline', geometrico:'Geométrico'};
 const $ = id => document.getElementById(id);
@@ -206,7 +219,34 @@ const clp = n => '$' + Math.round(n).toLocaleString('es-CL');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const silOf = p => SIL.find(s => s.k === p.silueta) || SIL[0];
 const hexOf = p => FCOL[p.color] || (p.color === 'Negro' ? '#151515' : '#333');
-const picHtml = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.nombre)}" loading="lazy">` : silSvg(silOf(p), hexOf(p));
+// Vista 3D de la montura: frente con espesor (capas), cristales con reflejo y patillas que se van hacia atrás.
+const shadeHex = (h, k) => { const n = parseInt(h.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v*k)); return `rgb(${c})`; };
+function g3Html(p){
+  const s = silOf(p), G = silGeo(s), col = hexOf(p), sun = p.tipo === 'sol', metal = s.fin === 'metal';
+  const front = silSvg(s, col), depth = metal ? 1.4 : 3.6, n = metal ? 3 : 6;
+  const layers = Array.from({length:n}, (_, i) => `<div class="ly" style="transform:translateZ(${(-depth*i/(n - 1)).toFixed(2)}px)">${i ? silSvg(s, shadeHex(col.startsWith('#') ? col : '#333333', 0.55 - 0.03*i)) : front}</div>`).reverse().join('');
+  const lens = `<svg class="ly lens" viewBox="-86 -42 172 84" style="transform:translateZ(${(-depth/2).toFixed(2)}px)"><defs><linearGradient id="lg${p.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${sun ? '#3a3330' : '#ffffff'}" stop-opacity="${sun ? .9 : .55}"/><stop offset=".45" stop-color="${sun ? '#1d1a18' : '#dfe6ee'}" stop-opacity="${sun ? .88 : .12}"/><stop offset="1" stop-color="${sun ? '#2c2622' : '#ffffff'}" stop-opacity="${sun ? .92 : .3}"/></linearGradient></defs><path d="${G.lensD}" fill="url(#lg${p.id})" fill-rule="evenodd"/></svg>`;
+  const th = Math.max(2, Math.min(4.5, G.th)), L = 138;
+  const temple = flip => `<svg viewBox="0 0 ${L} 30" width="${L}" height="30"${flip ? ' style="transform:scaleX(-1)"' : ''}><path d="M0 ${5 - th/2}L${L - 36} ${5 - th*0.4}Q${L - 22} ${5 - th*0.4} ${L - 6} 20L${L - 3} 22.5L${L - 8} 22Q${L - 24} ${5 + th*0.45} ${L - 36} ${5 + th*0.45}L0 ${5 + th/2}Z" fill="${shadeHex(col.startsWith('#') ? col : '#333333', 0.8)}"/></svg>`;
+  const top = 42 - G.hy - 5, ex = G.ex + 0.5;
+  return `<div class="g3"><div class="stage"><div class="rig">${layers}${lens}<div class="tmp r" style="left:${(86 + ex).toFixed(1)}px;top:${top.toFixed(1)}px">${temple(false)}</div><div class="tmp l" style="left:${(86 - ex - L).toFixed(1)}px;top:${top.toFixed(1)}px">${temple(true)}</div></div><i class="floor"></i></div></div>`;
+}
+const picHtml = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.nombre)}" loading="lazy">` : g3Html(p);
+function fit3d(root = document){ for (const g of root.querySelectorAll('.g3')){ const w = g.clientWidth; if (w) g.style.setProperty('--s', (w/205).toFixed(3)); } }
+addEventListener('resize', () => fit3d());
+// girar con el dedo o el mouse
+function spin(el, base, range){
+  const rig = el.querySelector('.rig'); if (!rig) return;
+  let drag = null, ry = base, auto = el.dataset.auto === '1', t0 = performance.now();
+  const set = v => { ry = v; rig.style.transform = `rotateX(8deg) rotateY(${v}deg)`; };
+  el.addEventListener('pointerdown', e => { drag = {x:e.clientX, ry, moved:false}; auto = false; });
+  el.addEventListener('pointermove', e => { if (drag && Math.abs(e.clientX - drag.x) > 6){ drag.moved = true; const c = el.closest('.card'); if (c) c.dataset.dragged = '1'; } });
+  el.addEventListener('pointermove', e => { if (drag) set(Math.max(-range, Math.min(range, drag.ry + (e.clientX - drag.x)*0.6))); else if (e.pointerType === 'mouse' && !auto){ const r = el.getBoundingClientRect(); set(base + ((e.clientX - r.left)/r.width - 0.5)*50); } });
+  const up = () => { drag = null; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('pointerleave', e => { if (!drag && e.pointerType === 'mouse' && !auto) set(base); });
+  if (auto){ const loop = t => { if (!auto || !el.isConnected) return; set(base + Math.sin((t - t0)/1300)*34); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+}
 const store = {get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
 
 let PROD = [], DEMO = false;
@@ -250,6 +290,7 @@ function render(){
   $('count').textContent = `${L.length} modelo${L.length === 1 ? '' : 's'}`;
   $('grid').innerHTML = L.length ? L.map(p => `<button class="card" data-id="${esc(p.id)}"><div class="pic">${picHtml(p)}</div><div class="info">${tags(p) ? `<div class="tags">${tags(p)}</div>` : ''}<b>${esc(p.nombre)}</b><span class="sw"><i style="background:${hexOf(p)}"></i>${esc(p.color)} · ${esc(p.material)}</span><span class="price">${clp(p.precio)}</span>${p.stock > 0 ? '' : '<span class="out">Agotado, consúltanos</span>'}</div></button>`).join('')
     : `<p class="empty">No hay modelos con ese filtro. <button class="chip" data-f="all">Ver todas</button></p>`;
+  fit3d($('grid')); $('grid').querySelectorAll('.g3').forEach(g => spin(g, -26, 60));
 }
 $('filters').addEventListener('click', e => {
   const b = e.target.closest('[data-f]'); if (!b) return;
@@ -259,7 +300,7 @@ $('filters').addEventListener('click', e => {
   else ST[f] = ST[f] === k ? null : k;
   render();
 });
-$('grid').addEventListener('click', e => { const b = e.target.closest('[data-f=all]'); if (b){ Object.assign(ST, {forma:null, material:null, me:false}); render(); return; } const c = e.target.closest('.card'); if (c) openP(c.dataset.id); });
+$('grid').addEventListener('click', e => { const b = e.target.closest('[data-f=all]'); if (b){ Object.assign(ST, {forma:null, material:null, me:false}); render(); return; } const c = e.target.closest('.card'); if (c && !c.dataset.dragged) openP(c.dataset.id); if (c) delete c.dataset.dragged; });
 document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (!b) return; ST.tipo = b.dataset.tipo; ST.forma = null; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 $('sort').onchange = e => { ST.sort = e.target.value; render(); };
 
@@ -269,7 +310,7 @@ function openP(id){
   const s = silOf(p), [cal, rest] = (p.medidas || '').split('□'), [pte, pat] = (rest || '').split('-');
   const fit = hasMe ? (isRec(p) ? `Esta forma es de las recomendadas para tu rostro ${ME.shape.toLowerCase()}.` : isAvoid(p) ? `Esta forma no es de las más favorecedoras para tu rostro ${ME.shape.toLowerCase()}; pruébala igual si te gusta.` : `Forma neutra para tu rostro ${ME.shape.toLowerCase()}.`) + (inPal(p) ? ` Y el color ${p.color.toLowerCase()} está en tu paleta ${ME.season}.` : '') : '';
   $('pdBody').innerHTML = `<button class="x" data-close aria-label="Cerrar">×</button>
-    <div class="big">${picHtml(p)}</div>
+    <div class="big">${picHtml(p)}</div>${p.img ? '' : '<p class="hint3d">Desliza para girarla</p>'}
     <h2>${esc(p.nombre)}</h2><div class="pr">${clp(p.precio)}</div>
     <div class="tags">${tags(p)}</div>
     <dl class="specs"><dt>Código</dt><dd>${esc(p.id)}</dd><dt>Forma</dt><dd>${FORMAS[s.f] || s.n}</dd><dt>Color</dt><dd>${esc(p.color)}</dd><dt>Material</dt><dd>${esc(p.material)}</dd>${p.medidas ? `<dt>Medidas</dt><dd>${esc(p.medidas)} mm<br><small style="font-weight:400;color:var(--mute)">Cristal ${esc(cal)} · puente ${esc(pte)} · patilla ${esc(pat)}</small></dd>` : ''}<dt>Disponibilidad</dt><dd>${p.stock > 0 ? (p.stock <= 2 ? `Últimas ${p.stock} unidades` : 'Disponible') : 'Agotado'}</dd></dl>
@@ -277,6 +318,7 @@ function openP(id){
     <p class="note">${p.tipo === 'sol' ? 'Montura con cristales de sol. Pregúntanos por el tipo de cristal y su protección.' : 'Montura sin cristales ópticos. Si necesitas lentes con receta, tráela a la óptica y los fabricamos para esta montura.'}</p>
     <div class="row"><button class="btn pri" data-add="${esc(p.id)}" ${p.stock > 0 ? '' : 'disabled'}>Agregar al carro</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola Óptica Duhalde, tengo una consulta por la montura ${p.nombre} (${p.id}).`)}">Consultar</a></div>`;
   $('pd').showModal(); $('pdBody').scrollTop = 0;
+  const g = $('pdBody').querySelector('.g3'); if (g){ g.dataset.auto = '1'; fit3d($('pdBody')); spin(g, 0, 180); }
 }
 
 // --- carro ---
