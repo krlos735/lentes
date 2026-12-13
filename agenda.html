@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agenda tu hora · Óptica Duhalde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16161a;--mute:#6c6c74;--line:#e7e5e1;--bg:#faf9f7;--card:#fff;--soft:#f2f1ee;--brand:#5a6088;--lav:#9ea2ba;--dark:#121216}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--dark) 92%,transparent);backdrop-filter:blur(14px);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;height:62px}
+.logo{height:46px;display:block}
+header nav{margin-left:auto;display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;text-decoration:none;font-size:14px;font-weight:600;color:#fff}
+.head{background:radial-gradient(700px 400px at 15% 0%,#2a2d45,var(--dark) 70%);color:#fff;padding:26px 0 30px}
+.head h1{margin:0 0 6px;font-size:clamp(28px,7vw,40px);line-height:1.1;letter-spacing:-.02em}
+.head p{margin:0;opacity:.8}
+.demo{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;opacity:.9;border-radius:12px;padding:8px 12px;font-size:13px;margin:16px 0 0}
+.steps{display:flex;gap:6px;margin:20px 0 8px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps i.on{background:var(--brand)}
+h2{font-size:21px;margin:14px 0 10px}
+.svc{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.opt[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.opt .ic{flex:none;width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:22px}
+.opt b{display:block}.opt small{color:var(--mute)}
+.opt .du{margin-left:auto;flex:none;font-size:13px;color:var(--mute);font-weight:600}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:64px;padding:8px 0;border-radius:16px;border:1px solid var(--line);background:var(--card);text-align:center;scroll-snap-align:start}
+.day small{display:block;font-size:12px;color:var(--mute);text-transform:capitalize}
+.day b{display:block;font-size:22px;line-height:1.2}
+.day em{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.day[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}.day[aria-pressed=true] small,.day[aria-pressed=true] em{color:#fff;opacity:.85}
+.day:disabled{opacity:.38;cursor:default}
+.part{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(min-width:560px){.slots{grid-template-columns:repeat(6,1fr)}}
+.slot{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.slot[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.slot:disabled{background:var(--soft);color:#b3b2ad;text-decoration:line-through;cursor:default}
+.empty{color:var(--mute);font-size:14px;padding:10px 0}
+label.f{display:block;margin:12px 0 0;font-size:14px;font-weight:600}
+input,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:6px;background:var(--card);color:var(--ink)}
+input:invalid:not(:placeholder-shown){border-color:#d92d20}
+.sumcard{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;margin-top:14px}
+.sumcard div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:15px}.sumcard span{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:0 16px;color:var(--ink)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.ok{text-align:center;padding:16px 0 4px}
+.ok .check{width:72px;height:72px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;margin:0 auto 10px;font-size:36px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.mine{margin:30px 0 40px}
+.cita{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-top:8px}
+.cita .dt{flex:none;width:54px;text-align:center;border-right:1px solid var(--line);padding-right:10px}
+.cita .dt b{display:block;font-size:20px;line-height:1.1}.cita .dt small{font-size:12px;color:var(--mute);text-transform:capitalize}
+.cita div b{display:block;font-size:15px}.cita div small{color:var(--mute);font-size:13px}
+.cita button{margin-left:auto;flex:none;border:0;background:none;color:#b42318;font-weight:600;font-size:14px}
+/* Vista óptica */
+.adm table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:14px;overflow:hidden}
+.adm th,.adm td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.adm th{background:var(--soft);font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.adm .tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#eef0f8;color:var(--brand)}
+.adm .tag.ej{background:var(--soft);color:var(--mute)}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 calc(30px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="./" aria-label="Óptica Duhalde, tienda"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="40 20 800 450" role="img" aria-label="Óptica Duhalde">
+      <defs><style>.t{font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:300;fill:#fff}</style>
+      <path id="D" fill-rule="evenodd" d="M468 47H604C700 47 752 126 752 220S700 393 604 393H468V386H490V54H468ZM538 56V384H598C676 384 712 316 712 220S676 56 598 56Z"/></defs>
+      <path fill="#fff" fill-rule="evenodd" d="M230 45A156 175 0 1 0 230.1 45ZM234 48A127 172 0 1 0 234.1 48Z"/>
+      <text class="t" x="150" y="253" font-size="33" textLength="166" lengthAdjust="spacing">PTICA</text>
+      <line x1="410" y1="25" x2="410" y2="465" stroke="#fff" stroke-width="1.6"/>
+      <use href="#D" fill="#fff"/>
+      <rect x="410" y="208" width="405" height="63" fill="#9ea2ba" opacity=".88"/>
+      <text class="t" x="512" y="253" font-size="32" textLength="272" lengthAdjust="spacing">DUHALDE</text>
+    </svg></a>
+    <nav><a class="pill" href="./">Tienda</a></nav>
+  </div>
+</header>
+<section class="head"><div class="wrap">
+  <h1 id="title">Agenda tu hora</h1>
+  <p id="lead">Colo Colo 222, Oficina 1111, Concepción. Elige el servicio, el día y la hora.</p>
+  <p class="demo">Agenda de prueba: los horarios ocupados son simulados y las reservas se guardan solo en este navegador.</p>
+</div></section>
+
+<main class="wrap" id="app"></main>
+<footer>Óptica Duhalde · Cuida tu visión, cuida tu imagen</footer>
+
+<script>
+const WA = '56999420534';
+const SVC = {
+  asesoria:{n:'Asesoría de imagen', d:'Forma del rostro, colorimetría y prueba de monturas', min:45, ic:'✦', gratis:true},
+  receta:{n:'Lentes con tu receta', d:'Elegir montura, tomar medidas y cotizar cristales', min:30, ic:'◎'},
+  retiro:{n:'Retiro de lentes', d:'Entrega y ajuste final de tus lentes', min:15, ic:'✓'},
+  ajuste:{n:'Ajuste o reparación', d:'Ajuste de patillas, plaquetas o tornillos', min:15, ic:'⚙'}
+};
+// Horario de prueba: lunes a viernes 10:00–13:30 y 15:00–19:00; sábado 10:00–13:30; domingo cerrado.
+const HOURS = d => { const w = d.getDay(); if (w === 0) return []; const m = [['Mañana', 10, 13.5]]; if (w !== 6) m.push(['Tarde', 15, 19]); return m; };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const hm = h => `${pad(Math.floor(h))}:${pad(Math.round((h % 1)*60))}`;
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const fmtDay = d => cap(d.toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long'}));
+const store = {get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
+let MINE = store.get('agenda.citas', []);
+
+// Ocupación simulada pero estable: depende solo del día y la hora
+function busySim(k, t){ let h = 2166136261; for (const c of k + t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 100) < 38; }
+function slotsFor(d){
+  const k = key(d), now = new Date(), out = [];
+  for (const [part, a, b] of HOURS(d)){
+    const list = [];
+    for (let h = a; h < b; h += 0.5){
+      const t = hm(h), dt = new Date(d); dt.setHours(Math.floor(h), (h % 1)*60, 0, 0);
+      const past = dt - now < 60*60*1000, mine = MINE.some(c => c.fecha === k && c.hora === t);
+      list.push({t, free:!past && !mine && !busySim(k, t)});
+    }
+    out.push([part, list]);
+  }
+  return out;
+}
+const freeCount = d => slotsFor(d).reduce((a, [, l]) => a + l.filter(s => s.free).length, 0);
+
+const ST = {step:0, svc:null, day:null, time:null, nombre:'', fono:'', nota:''};
+const days = (() => { const L = [], d0 = new Date(); d0.setHours(0, 0, 0, 0); for (let i = 0; i < 21; i++){ const d = new Date(d0); d.setDate(d0.getDate() + i); L.push(d); } return L; })();
+
+function stepsBar(){ return `<div class="steps">${[0, 1, 2].map(i => `<i class="${i <= ST.step ? 'on' : ''}"></i>`).join('')}</div>`; }
+function render(){
+  const app = $('app');
+  if (ST.step === 0){
+    app.innerHTML = stepsBar() + `<h2>¿Qué necesitas?</h2><div class="svc">${Object.entries(SVC).map(([k, s]) => `<button class="opt" data-svc="${k}" aria-pressed="${ST.svc === k}"><span class="ic">${s.ic}</span><span><b>${s.n}</b><small>${s.d}</small></span><span class="du">${s.min} min${s.gratis ? '<br>Gratis' : ''}</span></button>`).join('')}</div>` + mineHtml();
+  } else if (ST.step === 1){
+    if (!ST.day){ ST.day = key(days.find(d => freeCount(d) > 0) || days[0]); }
+    const d = fromKey(ST.day), S = slotsFor(d);
+    app.innerHTML = stepsBar() + `<h2>${SVC[ST.svc].n}: elige día y hora</h2>
+    <div class="days" id="days">${days.map(x => { const n = freeCount(x), k = key(x); return `<button class="day" data-day="${k}" aria-pressed="${k === ST.day}" ${n ? '' : 'disabled'}><small>${x.toLocaleDateString('es-CL', {weekday:'short'})}</small><b>${x.getDate()}</b><em>${n ? n + ' horas' : x.getDay() === 0 ? 'cerrado' : 'lleno'}</em></button>`; }).join('')}</div>
+    <p class="note" style="margin-top:0">${fmtDay(d)}</p>
+    ${S.length ? S.map(([part, l]) => `<div class="part">${part}</div><div class="slots">${l.map(s => `<button class="slot" data-time="${s.t}" aria-pressed="${s.t === ST.time}" ${s.free ? '' : 'disabled'} aria-label="${s.t}${s.free ? '' : ' ocupado'}">${s.t}</button>`).join('')}</div>`).join('') : '<p class="empty">Ese día estamos cerrados.</p>'}
+    <div class="row"><button class="btn" data-go="0">Atrás</button><button class="btn pri" data-go="2" ${ST.time ? '' : 'disabled'}>Continuar</button></div>`;
+    const sel = app.querySelector('.day[aria-pressed=true]'); if (sel) sel.scrollIntoView({inline:'center', block:'nearest'});
+  } else if (ST.step === 2){
+    const d = fromKey(ST.day);
+    app.innerHTML = stepsBar() + `<h2>Tus datos</h2>
+    <div class="sumcard"><div><span>Servicio</span><b>${SVC[ST.svc].n}</b></div><div><span>Día</span><b>${fmtDay(d)}</b></div><div><span>Hora</span><b>${ST.time} (${SVC[ST.svc].min} min)</b></div></div>
+    <label class="f">Nombre<input id="nombre" autocomplete="name" placeholder="Tu nombre" value="${esc(ST.nombre)}" required></label>
+    <label class="f">Celular<input id="fono" type="tel" autocomplete="tel" inputmode="tel" placeholder="+56 9 1234 5678" pattern="[+0-9 ]{8,16}" value="${esc(ST.fono)}" required></label>
+    <label class="f">Comentario (opcional)<textarea id="nota" rows="2" placeholder="${ST.svc === 'receta' ? 'Ej.: traigo receta de noviembre' : 'Algo que debamos saber'}">${esc(ST.nota)}</textarea></label>
+    <div class="row"><button class="btn" data-go="1">Atrás</button><button class="btn pri" id="confirm">Confirmar hora</button></div>
+    <p class="note">Usamos tu nombre y celular solo para confirmar esta hora.</p>`;
+    const chk = () => { ST.nombre = $('nombre').value.trim(); ST.fono = $('fono').value.trim(); ST.nota = $('nota').value.trim(); $('confirm').disabled = !(ST.nombre.length > 1 && /^[+0-9 ]{8,16}$/.test(ST.fono)); };
+    ['nombre', 'fono', 'nota'].forEach(i => $(i).oninput = chk); chk();
+    $('confirm').onclick = book;
+  } else {
+    const c = ST.last, d = fromKey(c.fecha);
+    app.innerHTML = `<div class="ok"><div class="check">✓</div><h2 style="margin:0">¡Hora reservada!</h2><p class="note" style="font-size:15px">${fmtDay(d)} · ${c.hora}</p></div>
+    <div class="sumcard"><div><span>Servicio</span><b>${SVC[c.svc].n}</b></div><div><span>Nombre</span><b>${esc(c.nombre)}</b></div><div><span>Dónde</span><b>Colo Colo 222, Of. 1111</b></div></div>
+    <div class="row"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(c)}">Confirmar por WhatsApp</a></div>
+    <div class="row" style="margin-top:0"><button class="btn" id="ics">Agregar a mi calendario</button><button class="btn" data-go="0">Listo</button></div>
+    <p class="note">${c.svc === 'receta' ? 'Trae tu receta vigente. ' : c.svc === 'asesoria' ? 'Ven sin maquillaje en los ojos si puedes: la luz natural ayuda a confirmar tus colores. ' : ''}Si no puedes venir, cancela desde esta página o avísanos por WhatsApp.</p>`;
+    $('ics').onclick = () => ics(c);
+  }
+}
+function mineHtml(){
+  const now = key(new Date()), up = MINE.filter(c => c.fecha >= now).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  if (!up.length) return '';
+  return `<section class="mine"><h2>Mis horas</h2>${up.map(c => { const d = fromKey(c.fecha); return `<div class="cita"><div class="dt"><b>${d.getDate()}</b><small>${d.toLocaleDateString('es-CL', {month:'short'})}</small></div><div><b>${SVC[c.svc].n}</b><small style="text-transform:capitalize">${d.toLocaleDateString('es-CL', {weekday:'long'})} · ${c.hora}</small></div><button data-cancel="${c.id}">Cancelar</button></div>`; }).join('')}</section>`;
+}
+const waLink = c => `https://wa.me/${WA}?text=${encodeURIComponent(`Hola Óptica Duhalde, reservé una hora:\n• ${SVC[c.svc].n}\n• ${fmtDay(fromKey(c.fecha))} a las ${c.hora}\n• A nombre de ${c.nombre} (${c.fono})${c.nota ? '\n• ' + c.nota : ''}\n¿Me la confirman?`)}`;
+function book(){
+  const c = {id:Date.now().toString(36), svc:ST.svc, fecha:ST.day, hora:ST.time, nombre:ST.nombre, fono:ST.fono, nota:ST.nota, creada:new Date().toISOString()};
+  MINE.push(c); store.set('agenda.citas', MINE); ST.last = c; ST.step = 3; ST.time = null; render(); scrollTo(0, 0);
+}
+function ics(c){
+  const d = fromKey(c.fecha), [h, m] = c.hora.split(':').map(Number); d.setHours(h, m);
+  const e = new Date(d.getTime() + SVC[c.svc].min*60000), f = x => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Optica Duhalde//Agenda//ES', 'BEGIN:VEVENT', `UID:${c.id}@opticaduhalde`, `DTSTART;TZID=America/Santiago:${f(d)}`, `DTEND;TZID=America/Santiago:${f(e)}`, `SUMMARY:${SVC[c.svc].n} · Óptica Duhalde`, 'LOCATION:Colo Colo 222\\, Oficina 1111\\, Concepción', 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Hora en Óptica Duhalde', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'text/calendar'})); a.download = 'hora-optica-duhalde.ics'; a.click();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  if (t.dataset.svc){ ST.svc = t.dataset.svc; ST.step = 1; render(); scrollTo(0, 0); }
+  else if (t.dataset.day){ ST.day = t.dataset.day; ST.time = null; render(); }
+  else if (t.dataset.time){ ST.time = t.dataset.time; render(); }
+  else if (t.dataset.go){ ST.step = +t.dataset.go; render(); scrollTo(0, 0); }
+  else if (t.dataset.cancel){ if (confirm('¿Cancelar esta hora?')){ MINE = MINE.filter(c => c.id !== t.dataset.cancel); store.set('agenda.citas', MINE); render(); } }
+});
+
+// Vista de la óptica (agenda.html?optica): reservas de este navegador + ocupación simulada
+function admin(){
+  $('title').textContent = 'Agenda de la óptica'; $('lead').textContent = 'Vista de prueba para el equipo: próximos 7 días.';
+  const rows = [];
+  for (const d of days.slice(0, 7)){
+    const k = key(d);
+    for (const [, l] of slotsFor(d)) for (const s of l){
+      const mine = MINE.find(c => c.fecha === k && c.hora === s.t);
+      if (mine) rows.push([d, s.t, `<b>${esc(mine.nombre)}</b><br><small>${esc(mine.fono)}</small>`, SVC[mine.svc].n, '<span class="tag">Web</span>']);
+      else if (busySim(k, s.t)) rows.push([d, s.t, '<span style="color:var(--mute)">Ocupado (ejemplo)</span>', '—', '<span class="tag ej">Ejemplo</span>']);
+    }
+    for (const c of MINE.filter(c => c.fecha === k && !rows.some(r => key(r[0]) === k && r[1] === c.hora))) rows.push([d, c.hora, `<b>${esc(c.nombre)}</b>`, SVC[c.svc].n, '<span class="tag">Web</span>']);
+  }
+  rows.sort((a, b) => (key(a[0]) + a[1]).localeCompare(key(b[0]) + b[1]));
+  $('app').innerHTML = `<div class="adm" style="margin:18px 0 40px;overflow-x:auto"><table><thead><tr><th>Día</th><th>Hora</th><th>Cliente</th><th>Servicio</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td style="text-transform:capitalize">${r[0].toLocaleDateString('es-CL', {weekday:'short', day:'numeric'})}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</tbody></table>
+  <p class="note">En producción esta vista leería las reservas de todos los clientes desde un servidor (por ejemplo, la base de WordPress), con acceso solo para la óptica.</p></div>`;
+}
+const qs = new URLSearchParams(location.search);
+if (qs.has('optica')) admin();
+else { const s = qs.get('servicio'); if (SVC[s]){ ST.svc = s; ST.step = 1; } render(); }
+</script>
+</body>
+</html>
