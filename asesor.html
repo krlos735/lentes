@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Asesoría de imagen · Óptica Duhalde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Montserrat:wght@300&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: asesor amable y rápido, como una app de cámara.
+IDEA: un espejo de probador: la cámara ocupa toda la pantalla y cada paso sube como una tarjeta.
+PICTURE: tu propio rostro, con las medidas dibujadas encima.
+COLOUR and TYPE: negro de cámara, tarjetas claras y un acento que toma el color de tu estación; Figtree.
+LAYOUT: una sola pantalla sin desplazamiento vertical; tarjeta inferior que cambia de contenido.
+*/
+:root{color-scheme:light dark;--card:light-dark(#ffffff,#1c1d22);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#6b6b6b,#9a9aa2);--line:light-dark(#e4e2dd,#2f3036);--soft:light-dark(#f1f4fb,#232937);--acc:#5a6088;--okc:#13a05a;--sheetH:0px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;background:#0d0d0f}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(900px 600px at 20% 10%,color-mix(in srgb,var(--acc) 38%,#0b0b0c),#0b0b0c 70%);transition:background .8s}
+/* Fondo: cámara o foto */
+.bg{position:absolute;left:0;right:0;top:0;bottom:max(0px,calc(var(--sheetH) - 22px));transition:bottom .5s cubic-bezier(.2,.8,.2,1)}
+.mirror{position:absolute;inset:0;transform:scaleX(-1)}.mirror.flat{transform:none}
+.mirror video,.mirror canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#gl3{filter:blur(.35px) contrast(.96) saturate(.95)}
+#app.ready .bg{box-shadow:inset 0 0 0 5px #3ddc84}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
+.count.pulse{animation:cnt .75s ease-out}
+@keyframes cnt{0%{transform:scale(1.6);opacity:0}30%{opacity:1}100%{transform:scale(.9);opacity:.85}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.on{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+.scanmsg{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.62);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap}
+/* Barra superior */
+.top{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(12px + env(safe-area-inset-top)) 14px 0;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.prog{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:min(420px,92%)}
+.prog i{height:4px;border-radius:2px;background:rgba(255,255,255,.28);position:relative;overflow:hidden}
+.prog i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.prog i.on::after{transform:scaleX(1)}
+#hint{background:rgba(0,0,0,.55);color:#fff;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;backdrop-filter:blur(8px);transition:background .3s}
+#hint:empty{display:none}
+#app.ready #hint{background:rgba(19,160,90,.9)}
+/* Tarjeta inferior */
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:4;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(20px);border-radius:26px 26px 0 0;padding:8px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.28);transform:translateY(110%);transition:transform .5s cubic-bezier(.2,.8,.2,1);max-height:74dvh;overflow:hidden auto;overscroll-behavior:contain}
+.sheet.show{transform:none}.sheet.full{max-height:94dvh}
+@media(min-width:700px){.sheet{bottom:16px;border-radius:26px}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.pane{transition:opacity .17s,transform .17s}.pane.out{opacity:0;transform:translateY(10px)}
+.pane.in>*{animation:up .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kick{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.02em;transition:color .6s}
+h2{font-size:22px;line-height:1.15;margin:2px 0 8px;text-wrap:balance}
+h3{font-size:14px;margin:12px 0 7px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.big{font-size:34px;font-weight:800;line-height:1.05}
+.reveal{animation:rev .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rev{from{opacity:0;letter-spacing:.25em;filter:blur(8px)}to{opacity:1;letter-spacing:normal;filter:none}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row>*{flex:1 1 auto}
+button,.btn{font:inherit;font-weight:600;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform .15s,background-color .6s,border-color .6s}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:active,.btn:active{transform:scale(.97)}
+button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+/* Verificación */
+.checkrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}
+.checkrow span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mute);text-align:center}
+.checkrow i{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);transition:background .25s,border-color .25s}
+.checkrow span.ok{color:var(--ink)}
+.checkrow span.ok i{background:var(--okc) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 12l4 4 8-8" stroke="white" stroke-width="3" fill="none"/></svg>') center/18px no-repeat;border-color:var(--okc);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+/* Opciones */
+.opts{display:grid;gap:8px}
+.six{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{flex-direction:column;height:auto;min-height:54px;padding:8px 6px;border-radius:16px;font-size:13px;gap:3px;text-align:center;line-height:1.15}
+.opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);background:var(--soft);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.opt small{color:var(--mute);font-weight:400;font-size:11px}
+.opt svg.face{width:30px;height:40px}
+.opt .dot{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.tile{min-height:104px;font-size:15px;padding:12px 8px}
+.tile svg{width:64px;height:30px;color:var(--acc)}
+.meas{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.meas span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--mute)}.meas b{color:var(--ink);font-variant-numeric:tabular-nums}
+.traits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trait{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:7px 8px;font-size:13px;line-height:1.15}
+.trait i{width:30px;height:30px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.12)}
+.trait b{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.season{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--soft)}
+.season small{font-size:12px;color:var(--mute);font-weight:600}
+.season .big{font-size:28px}
+.palstrip{display:flex;gap:4px}
+.palstrip i{width:26px;height:26px;border-radius:50%;border:2px solid var(--card);margin-left:-8px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.palstrip.in i{animation:up .45s both;animation-delay:calc(var(--i)*60ms)}
+/* Resultado */
+.banner{position:relative;border-radius:20px;padding:16px;color:#fff;overflow:hidden;min-height:118px;display:flex;align-items:flex-end;gap:12px}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.5))}
+.banner>*{position:relative;z-index:1}
+.banner small{display:block;font-size:13px;opacity:.92;font-weight:600}
+.banner strong{display:block;font-size:30px;line-height:1;font-weight:800}
+.banner img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #fff;transform:scaleX(-1);flex:none}.banner img.flat{transform:none}
+.burst{position:absolute;width:11px;height:11px;border-radius:50%;pointer-events:none;z-index:2}
+.carousel{display:grid;grid-auto-flow:column;grid-auto-columns:min(46%,200px);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.pick{scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--card)}
+.pick svg{width:100%;height:42px}
+.pick b{display:block;font-size:14px;line-height:1.2;margin-top:4px}.pick small{color:var(--mute);font-size:12px}
+.pick.top{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);position:relative;overflow:hidden}
+.pick.top::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--acc) 18%,transparent) 50%,transparent 70%);transform:translateX(-100%);animation:shine 2.4s 1s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.tags span{background:var(--soft);color:var(--acc);border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px}
+.chip svg{width:38px;height:16px}
+.mute{color:var(--mute);font-weight:400;font-size:12px}
+.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease forwards;animation-delay:inherit}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* Portada */
+.intro{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;color:#fff;text-align:center;transition:opacity .45s,transform .45s}
+.intro.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+.intro svg.logo{width:min(320px,78vw);height:auto;display:block;margin:0 auto;animation:up .9s cubic-bezier(.2,.8,.2,1) both}
+.intro h1{font-size:clamp(30px,8vw,46px);line-height:1.04;margin:16px 0 10px;text-wrap:balance}
+.intro p{opacity:.85;margin:0 auto 22px;max-width:30em}
+.feats{display:flex;justify-content:center;gap:10px;margin-bottom:26px;flex-wrap:wrap}
+.feats span{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;animation:up .6s both;animation-delay:calc(.6s + var(--i)*120ms)}
+.intro .pri{min-height:56px;padding:0 40px;font-size:18px;background:#fff;color:#111;border-color:#fff}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px;letter-spacing:.42em;font-weight:600;margin-bottom:18px;text-indent:.42em}.brand i{width:1px;height:34px;background:currentColor;opacity:.7}
+.tolink{margin:14px 0 0;font-size:14px}.tolink a{color:#fff;opacity:.8}
+.lastas{font-size:14px;opacity:.9;margin:14px 0 0}
+.privline{font-size:13px;opacity:.85;margin:16px auto 0;max-width:24em}
+.privline svg{display:inline-block;vertical-align:-3px;margin-right:5px;width:15px;height:15px}
+.privcard>svg{flex:none;width:18px;height:18px;margin-top:2px}
+.linkbtn{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-weight:600;color:inherit}
+.privcard{display:flex;gap:10px;border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0 4px;font-size:14px}
+.privcard>svg{color:var(--acc)}
+.privcard ul{margin:6px 0 6px;padding-left:18px;color:var(--mute)}.privcard li{margin:2px 0}
+.privcard .linkbtn{font-size:13px;color:var(--acc)}
+.priv{border:0;border-radius:22px;padding:20px 20px 16px;max-width:min(520px,92vw);max-height:86dvh;background:var(--card);color:var(--ink);font-size:14px;line-height:1.5}
+.priv::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+.priv h2{margin:0 0 6px;font-size:21px}.priv h3{margin:14px 0 2px;font-size:15px}.priv p{margin:4px 0;color:var(--mute)}.priv p b{color:var(--ink)}
+.intro small{display:block;opacity:.65;font-size:12px;margin-top:18px;max-width:28em}
+/* Prueba de siluetas */
+.sheet.try{padding-top:6px}
+.sheet.try .grab{margin-bottom:2px}
+.minbtn{display:block;margin:0 auto 4px;min-height:26px;padding:0 12px;border:0;background:transparent;font-size:12px;color:var(--mute)}
+.sheet.try .kick{display:none}
+.sheet.try .tryhead .big{font-size:21px}
+.sheet.try .tryhead .sub{margin:0;font-size:13px}
+.sheet.try .heart{width:42px;height:42px}
+.sheet.try .silchip{width:76px;min-height:54px;padding:5px 4px;font-size:11px}
+.sheet.try .silchip svg{width:62px;height:28px}
+.sheet.try .viewtog{margin:0 8px 0 0}
+.sheet.try .viewtog button{min-height:30px;padding:0 12px;font-size:13px}
+.sheet.try .trybar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0}
+.sheet.try .colrow{margin:0}
+.sheet.try .colrow button{width:28px;height:28px;min-height:28px}
+.sheet.try .note{font-size:12px;margin:6px 0 0}
+.sheet.try .row{margin-top:8px}
+.sheet.try .row button{min-height:44px}
+.sheet.mini .tryhead .sub,.sheet.mini .note,.sheet.mini .row,.sheet.mini .viewtog{display:none}
+.tryhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tryhead .big{font-size:28px}
+.heart{flex:none;width:52px;height:52px;padding:0;border-radius:50%;color:var(--mute)}
+.heart svg{width:26px;height:26px}
+.heart[aria-pressed=true]{color:#e11d48;border-color:#e11d48;background:color-mix(in srgb,#e11d48 10%,var(--card));animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.silrow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 8px;margin:8px -2px 0;scrollbar-width:none}
+.silrow::-webkit-scrollbar{display:none}
+.silchip{flex:none;width:96px;height:auto;min-height:72px;flex-direction:column;gap:2px;padding:8px 6px;border-radius:14px;scroll-snap-align:center;font-size:12px;position:relative}
+.silchip svg{width:78px;height:36px}
+.silchip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);background:var(--soft)}
+.silchip .st{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--okc)}
+.silchip.avoid{opacity:.6}
+.colrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tile.mode svg{width:100px;height:48px;color:inherit}
+.viewtog{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin:2px 0 8px;background:var(--soft)}
+.viewtog button{min-height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;font-size:14px}
+.viewtog button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);color:var(--ink)}
+.colrow button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.colrow button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.pickrow{display:flex;gap:6px;flex-wrap:wrap}
+.opt.mini{flex-direction:row;min-height:38px;padding:4px 12px 4px 6px;border-radius:999px;font-size:13px;gap:6px}
+.opt.mini .dot{width:22px;height:22px}
+.opt.mini small{font-size:10px;color:var(--acc);font-weight:700}
+.dims{display:grid;gap:9px;margin-top:12px}
+.dim{display:grid;grid-template-columns:6.5em minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;font-size:13px;align-items:center}
+.dim>span{grid-row:1/3;font-weight:600}
+.dim .track{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--soft),color-mix(in srgb,var(--acc) 55%,var(--soft)))}
+.dim .track i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--card);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.dim small{grid-column:2;display:flex;color:var(--mute);font-size:11px}
+.dim small:nth-of-type(1){justify-content:flex-start;grid-row:2}.dim small:nth-of-type(2){justify-content:flex-end;grid-row:2;grid-column:2}
+.pal{display:flex;flex-wrap:wrap;gap:8px}.pal span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);width:62px;text-align:center;line-height:1.2}.pal span i{width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.12);margin-bottom:3px}
+.ficha{border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.ficha h4{margin:12px 0 6px;font-size:13px;color:var(--mute)}
+.avoid{display:flex;gap:6px;flex-wrap:wrap}.avoid span{display:flex;align-items:center;gap:5px;font-size:12px;border:1px dashed var(--line);border-radius:999px;padding:3px 9px 3px 4px}.avoid i{width:16px;height:16px;border-radius:50%}
+.favs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.fav{flex:none;width:104px;border:1px solid var(--line);border-radius:14px;padding:6px;text-align:center;font-size:12px;line-height:1.2}
+.fav svg{width:88px;height:40px}.fav small{display:block;color:var(--mute);font-size:11px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg" id="bg">
+    <div class="mirror" id="mir"><video id="video" playsinline muted></video><canvas id="cap" hidden></canvas><canvas id="ov"></canvas><canvas id="gl3" hidden></canvas></div>
+    <div class="count" id="count" hidden></div><div class="flash" id="flash"></div><div class="scanmsg" id="scanmsg" hidden></div>
+  </div>
+  <div class="top" id="top" hidden><div class="prog" id="prog"></div><div id="hint"></div></div>
+  <div class="sheet" id="sheet" role="dialog" aria-live="polite"><div class="grab"></div><div class="pane" id="pane"></div></div>
+  <dialog id="priv" class="priv">
+    <h2 tabindex="-1" autofocus>Aviso de privacidad</h2>
+    <p>Este asesor en línea de <b>Óptica Duhalde</b> te orienta sobre la forma de tu rostro, tus colores y los marcos que te favorecen.</p>
+    <h3>Qué analizamos</h3>
+    <p>Con tu permiso, la cámara (o la foto que elijas) se usa para ubicar puntos de tu rostro y estimar sus proporciones y tus tonos de piel, ojos y pelo.</p>
+    <h3>Dónde ocurre</h3>
+    <p>Todo el análisis se hace en tu teléfono, dentro del navegador. No subimos ni guardamos en servidores fotos, video ni medidas de tu rostro. Para funcionar, la página descarga el programa de detección desde servidores públicos, pero tu imagen no se envía a ellos.</p>
+    <h3>Qué queda en tu teléfono</h3>
+    <p>Para mostrarte tu última asesoría al volver, guardamos en este navegador solo tu estación de color, tu forma de rostro y la fecha. Si descargas tu ficha, la imagen queda en tu teléfono.</p>
+    <h3>Qué nos llega a nosotros</h3>
+    <p>Nada, salvo que tú lo decidas: si tocas «Agendar mi asesoría», se abre WhatsApp con un resumen de texto (sin fotos) que puedes revisar antes de enviar.</p>
+    <p class="note">Puedes dejar de usar la cámara cuando quieras cerrando la página o quitando el permiso en tu navegador.</p>
+    <div class="row"><button id="privDel">Borrar mi última asesoría</button><button class="pri" id="privOk">Entendido</button></div>
+  </dialog>
+  <div class="intro" id="intro">
+    <div>
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="40 20 800 450" role="img" aria-label="Óptica Duhalde">
+  <defs>
+    <style>.t{font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:300;fill:#fff}</style>
+    <path id="D" fill-rule="evenodd" d="M468 47H604C700 47 752 126 752 220S700 393 604 393H468V386H490V54H468ZM538 56V384H598C676 384 712 316 712 220S676 56 598 56Z"/>
+  </defs>
+    <!-- O didona: trazo grueso a los lados, fino arriba y abajo -->
+  <path fill="#fff" fill-rule="evenodd" d="M230 45A156 175 0 1 0 230.1 45ZM234 48A127 172 0 1 0 234.1 48Z"/>
+  <text class="t" x="150" y="253" font-size="33" textLength="166" lengthAdjust="spacing">PTICA</text>
+  <line x1="410" y1="25" x2="410" y2="465" stroke="#fff" stroke-width="1.6"/>
+  <use href="#D" fill="#fff"/>
+  <rect x="410" y="208" width="405" height="63" fill="#9ea2ba" opacity=".88"/>
+    <text class="t" x="512" y="253" font-size="32" textLength="272" lengthAdjust="spacing">DUHALDE</text>
+</svg>
+      
+      <h1>Descubre los lentes que mejor te quedan</h1>
+      <p>Tu asesoría de imagen en un minuto: leemos la forma de tu rostro, tu colorimetría y tu estilo, y te mostramos los marcos pensados para ti.</p>
+      <div class="feats"><span style="--i:0">Tu rostro</span><span style="--i:1">Tus colores</span><span style="--i:2">Tu estilo</span></div>
+      <button class="pri" id="begin">Comenzar</button>
+      <p id="lastAs" class="lastas" hidden></p>
+      <p class="tolink"><a href="./">← Ir a la tienda</a></p>
+      <p class="privline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Tu cámara se usa solo en tu teléfono. No guardamos ni enviamos fotos ni datos de tu rostro. <button class="linkbtn" data-priv>Privacidad</button></p>
+      <small>Cuida tu visión, cuida tu imagen. Orientación estimada con la cámara; tu asesora la confirma en la óptica.</small>
+    </div>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { Delaunay } from 'https://cdn.jsdelivr.net/npm/d3-delaunay@6.0.4/+esm';
+{
+const OPTICA_WHATSAPP = '56999420534'; // WhatsApp de Óptica Duhalde
+const BRAND = '#5a6088'; // lavanda del logo (#9ea2ba), oscurecida para que el texto blanco se lea en los botones
+const OPTICA = {nombre:'Óptica Duhalde', direccion:'Colo Colo 222, Oficina 1111', instagram:'opduhalde'};
+
+const $ = id => document.getElementById(id);
+const video = $('video'), cap = $('cap'), ov = $('ov');
+const say = t => { const el = $('status'); if (el) el.textContent = t; };
+const hint = t => { const el = $('hint'); if (el) el.textContent = t; };
+
+// ================= Conocimiento de estilo =================
+const FACES = {
+  ovalado:{n:'Ovalado', rec:['wayfarer','rectangular','cuadrado','aviador','geometrico','gato'], avoid:['oversize'], d:'M30 4C46 4 54 20 54 40S46 76 30 76 6 60 6 40 14 4 30 4Z',
+    tips:['Tu rostro es equilibrado: casi cualquier forma te queda bien.','Elige un marco del mismo ancho que tu rostro, no más ancho.']},
+  redondo:{n:'Redondo', rec:['rectangular','cuadrado','wayfarer','geometrico','browline'], avoid:['redondo','ovalado'], d:'M30 12C47 12 56 24 56 42S47 72 30 72 4 60 4 42 13 12 30 12Z',
+    tips:['Los marcos angulosos dan estructura y alargan visualmente el rostro.','Busca marcos más anchos que altos.']},
+  cuadrado:{n:'Cuadrado', rec:['redondo','ovalado','gato','aviador'], avoid:['cuadrado','rectangular','geometrico'], d:'M10 10H50Q55 10 55 16V60Q55 72 44 72H16Q5 72 5 60V16Q5 10 10 10Z',
+    tips:['Las curvas suavizan una mandíbula marcada.','Marcos finos o en metal equilibran los rasgos fuertes.']},
+  corazon:{n:'Corazón', rec:['aviador','ovalado','redondo','wayfarer'], avoid:['gato','browline','oversize'], d:'M8 14Q8 6 18 6H42Q52 6 52 14Q52 40 30 76Q8 40 8 14Z',
+    tips:['Marcos más anchos abajo equilibran una frente amplia.','Evita adornos o colores fuertes en la parte superior.']},
+  alargado:{n:'Alargado', rec:['oversize','cuadrado','wayfarer','redondo','browline'], avoid:['rectangular'], d:'M30 2C44 2 50 12 50 26V56C50 70 42 78 30 78S10 70 10 56V26C10 12 16 2 30 2Z',
+    tips:['Marcos altos y profundos acortan visualmente el rostro.','Un puente bajo o con detalle también ayuda.']},
+  diamante:{n:'Diamante', rec:['gato','ovalado','browline','redondo'], avoid:['rectangular','geometrico'], d:'M30 4Q40 14 54 36Q44 60 30 76Q16 60 6 36Q20 14 30 4Z',
+    tips:['Resalta los pómulos con marcos que destaquen arriba, como ojo de gato o browline.','Las formas ovaladas suavizan frente y mentón estrechos.']}
+};
+const FRAMES = {wayfarer:'Wayfarer', rectangular:'Rectangular', cuadrado:'Cuadrado', redondo:'Redondo', ovalado:'Ovalado', gato:'Ojo de gato', aviador:'Aviador', oversize:'Oversize', browline:'Browline', geometrico:'Geométrico'};
+// Colorimetría de 12 estaciones: cada estación combina temperatura (cálida/fría), profundidad (clara/profunda) e intensidad (suave/brillante).
+// pal: colores de marco recomendados · metal · tints: cristales de sol · avoid: colores que conviene evitar cerca del rostro
+const FCOL = {Dorado:'#c9a24a', 'Dorado claro':'#dcc07a', 'Dorado mate':'#a88a4a', 'Oro rosa':'#d4a08a', Miel:'#c98a3c', Coral:'#e8735a', Durazno:'#f0a982', 'Carey claro':'#b07a45', Carey:'#6b3f1f', 'Verde manzana':'#8bbf5a', Turquesa:'#2fa7a0', Beige:'#d8c3a0', 'Champaña cristal':'#e9d8b4', Plateado:'#b8bcc4', 'Plateado brillante':'#d0d4da', 'Rosa empolvado':'#d9a5b3', 'Gris perla':'#a9adb5', 'Azul suave':'#7a9cc6', Lavanda:'#a99ad1', Transparente:'#e6e9ee', Café:'#5a3a22', Oliva:'#6b6b2e', Mostaza:'#c49a2c', Cobre:'#b4673a', Negro:'#151515', 'Azul marino':'#1d2d5a', 'Rojo intenso':'#b0102a', Blanco:'#f4f4f4', Gunmetal:'#4a4f57', 'Azul eléctrico':'#2050c8', 'Vino':'#6d1f2f', 'Verde botella':'#1f4a3a', 'Ciruela':'#5b2a4e'};
+const palOf = (...names) => names.map(n => [n, FCOL[n]]);
+const SEASONS = {
+  'primavera-clara':{n:'Primavera Clara', fam:'primavera', t:0.45, d:0.2, i:0.45, why:'Tu colorido es claro y cálido, con poco contraste: los colores luminosos y suaves te iluminan.', pal:palOf('Champaña cristal', 'Miel', 'Durazno', 'Carey claro', 'Dorado claro', 'Coral'), metal:'Dorado claro y oro rosa.', tints:'Café claro, ámbar o rosado.', avoid:palOf('Negro', 'Azul marino', 'Vino')},
+  'primavera-calida':{n:'Primavera Cálida', fam:'primavera', t:0.9, d:0.4, i:0.65, why:'Tu rasgo dominante es la calidez: los dorados y tonos miel hacen brillar tu piel.', pal:palOf('Dorado', 'Miel', 'Coral', 'Carey claro', 'Verde manzana', 'Turquesa'), metal:'Dorado y cobre.', tints:'Café, ámbar o cobre.', avoid:palOf('Negro', 'Plateado brillante', 'Gris perla')},
+  'primavera-brillante':{n:'Primavera Brillante', fam:'primavera', t:0.35, d:0.45, i:0.9, why:'Tienes colorido nítido y con contraste: los colores vivos y limpios te dan luz.', pal:palOf('Coral', 'Rojo intenso', 'Turquesa', 'Dorado', 'Carey', 'Azul eléctrico'), metal:'Dorado brillante.', tints:'Verde G-15 o café contrastado.', avoid:palOf('Beige', 'Gris perla', 'Oliva')},
+  'verano-claro':{n:'Verano Claro', fam:'verano', t:-0.45, d:0.2, i:0.35, why:'Tu colorido es claro y fresco: los tonos suaves y aireados te favorecen más que los oscuros.', pal:palOf('Transparente', 'Rosa empolvado', 'Lavanda', 'Azul suave', 'Plateado', 'Gris perla'), metal:'Plateado y oro rosa suave.', tints:'Gris claro, rosado o azul grisáceo.', avoid:palOf('Negro', 'Carey', 'Mostaza')},
+  'verano-frio':{n:'Verano Frío', fam:'verano', t:-0.9, d:0.45, i:0.4, why:'Tu rasgo dominante es la frescura: los fríos suaves armonizan con tu piel.', pal:palOf('Plateado', 'Azul suave', 'Lavanda', 'Rosa empolvado', 'Gris perla', 'Azul marino'), metal:'Plateado.', tints:'Gris o azul grisáceo.', avoid:palOf('Mostaza', 'Cobre', 'Dorado')},
+  'verano-suave':{n:'Verano Suave', fam:'verano', t:-0.35, d:0.55, i:0.15, why:'Tu colorido es suave y difuminado: los tonos apagados y elegantes te favorecen más que los intensos.', pal:palOf('Gris perla', 'Gunmetal', 'Rosa empolvado', 'Azul suave', 'Lavanda', 'Ciruela'), metal:'Gunmetal o plateado mate.', tints:'Gris o gris verdoso.', avoid:palOf('Negro', 'Rojo intenso', 'Turquesa')},
+  'otono-suave':{n:'Otoño Suave', fam:'otono', t:0.35, d:0.55, i:0.15, why:'Tu colorido es cálido y suave: los tonos tierra apagados te favorecen más que los brillantes.', pal:palOf('Carey claro', 'Oliva', 'Café', 'Dorado mate', 'Beige', 'Champaña cristal'), metal:'Dorado mate o bronce.', tints:'Café o verde oliva.', avoid:palOf('Negro', 'Rojo intenso', 'Azul eléctrico')},
+  'otono-calido':{n:'Otoño Cálido', fam:'otono', t:0.9, d:0.6, i:0.55, why:'Tu rasgo dominante es la calidez profunda: el carey y los tonos tierra son tus aliados.', pal:palOf('Carey', 'Café', 'Cobre', 'Mostaza', 'Oliva', 'Dorado mate'), metal:'Dorado, cobre o bronce.', tints:'Café, ámbar o cobre.', avoid:palOf('Plateado brillante', 'Rosa empolvado', 'Lavanda')},
+  'otono-profundo':{n:'Otoño Profundo', fam:'otono', t:0.4, d:0.85, i:0.6, why:'Tu colorido es profundo y cálido: los tonos oscuros y ricos te dan presencia.', pal:palOf('Carey', 'Café', 'Verde botella', 'Vino', 'Cobre', 'Negro'), metal:'Dorado antiguo o bronce.', tints:'Café oscuro o verde G-15.', avoid:palOf('Rosa empolvado', 'Lavanda', 'Plateado brillante')},
+  'invierno-profundo':{n:'Invierno Profundo', fam:'invierno', t:-0.4, d:0.9, i:0.7, why:'Tu colorido es profundo y frío: los oscuros intensos te dan elegancia.', pal:palOf('Negro', 'Azul marino', 'Vino', 'Verde botella', 'Gunmetal', 'Plateado brillante'), metal:'Plateado o gunmetal.', tints:'Gris oscuro o verde G-15.', avoid:palOf('Beige', 'Durazno', 'Mostaza')},
+  'invierno-frio':{n:'Invierno Frío', fam:'invierno', t:-0.9, d:0.7, i:0.75, why:'Tu rasgo dominante es la frialdad con contraste: el negro, el plateado y los tonos joya te sientan.', pal:palOf('Negro', 'Plateado brillante', 'Azul marino', 'Rojo intenso', 'Ciruela', 'Transparente'), metal:'Plateado brillante.', tints:'Gris o azul grisáceo.', avoid:palOf('Mostaza', 'Cobre', 'Carey claro')},
+  'invierno-brillante':{n:'Invierno Brillante', fam:'invierno', t:-0.35, d:0.6, i:0.95, why:'Tienes alto contraste y colorido nítido: los colores puros y vivos te favorecen.', pal:palOf('Negro', 'Rojo intenso', 'Azul eléctrico', 'Plateado brillante', 'Transparente', 'Turquesa'), metal:'Plateado brillante.', tints:'Gris, azul o espejados.', avoid:palOf('Beige', 'Oliva', 'Dorado mate')}
+};
+const HAIR = {rubio:{n:'Rubio', L:0.85, w:0.3, c:0.5}, 'castano-claro':{n:'Castaño claro', L:0.6, w:0.2, c:0.4}, 'castano-oscuro':{n:'Castaño oscuro', L:0.3, w:0, c:0.4}, negro:{n:'Negro', L:0.05, w:-0.2, c:0.6}, cobrizo:{n:'Cobrizo', L:0.5, w:0.9, c:0.8}, canoso:{n:'Canoso', L:0.8, w:-0.6, c:0.1}};
+const EYES = {azul:{n:'Azul o gris', L:0.7, w:-0.5, c:0.7, hex:'#6f8fb0'}, verde:{n:'Verde o avellana', L:0.55, w:0.3, c:0.6, hex:'#7a8a4f'}, 'cafe-claro':{n:'Café claro', L:0.45, w:0.4, c:0.45, hex:'#8a5a32'}, 'cafe-oscuro':{n:'Café oscuro', L:0.15, w:0, c:0.55, hex:'#3a2416'}};
+const SUNR = {broncea:['Se broncea fácil', 0.6], quema:['Se quema o enrojece', -0.6], ambas:['Un poco de ambas', 0]};
+const HAIR_HEX = {rubio:'#c9a25e', 'castano-claro':'#7a5233', 'castano-oscuro':'#3d2a1f', negro:'#141210', cobrizo:'#9a4a22', canoso:'#b9b6b0'};
+const UNDER = {calido:'Cálido', neutro:'Neutro', frio:'Frío'};
+const METAL = {calido:'En metal, prefiere dorado, oro rosa o cobre.', frio:'En metal, prefiere plateado o gunmetal.', neutro:'En metal, te quedan tanto dorados como plateados.'};
+const JEWEL = {dorado:['Dorado','#d4af37','calido'], plateado:['Plateado','#c0c4cc','frio'], ambos:['Ambos','linear-gradient(135deg,#d4af37 50%,#c0c4cc 50%)','neutro'], nose:['No sé','transparent',null]};
+const USES = {diario:'Uso diario', pantalla:'Computador y lectura', sol:'Lentes de sol', ocasion:'Ocasiones especiales'};
+const STYLES = {clasico:'Clásico', moderno:'Moderno', atrevido:'Atrevido', discreto:'Discreto'};
+const MATS = {acetato:'Acetato', metal:'Metal', igual:'Me da igual'};
+// [nombre, forma, color, material, estilos, tipo]
+const CATALOG = [
+  ['Wayfarer negro','wayfarer','Negro','acetato',['clasico','moderno'],'optico'], ['Redondo carey','redondo','Carey','acetato',['clasico','discreto'],'optico'],
+  ['Aviador dorado','aviador','Dorado','metal',['clasico','atrevido'],'sol'], ['Ojo de gato rojo','gato','Rojo intenso','acetato',['atrevido'],'optico'],
+  ['Rectangular marino','rectangular','Azul marino','acetato',['discreto','clasico'],'optico'], ['Ovalado plateado','ovalado','Plateado','metal',['discreto'],'optico'],
+  ['Cuadrado miel','cuadrado','Miel','acetato',['moderno'],'optico'], ['Browline cobre','browline','Cobre','metal',['clasico','moderno'],'optico'],
+  ['Oversize rosa','oversize','Rosa empolvado','acetato',['atrevido','moderno'],'sol'], ['Hexagonal oliva','geometrico','Oliva','metal',['moderno','atrevido'],'optico'],
+  ['Redondo lavanda','redondo','Lavanda','acetato',['moderno'],'optico'], ['Rectangular coral','rectangular','Coral','acetato',['atrevido'],'optico'],
+  ['Aviador plateado','aviador','Plateado brillante','metal',['clasico'],'sol'], ['Ojo de gato carey claro','gato','Carey claro','acetato',['clasico','moderno'],'optico'],
+  ['Cuadrado gunmetal','cuadrado','Gunmetal','metal',['discreto','moderno'],'optico'], ['Ovalado café','ovalado','Café','acetato',['discreto'],'optico'],
+  ['Wayfarer carey sol','wayfarer','Carey','acetato',['clasico'],'sol'], ['Oversize negro sol','oversize','Negro','acetato',['atrevido'],'sol']
+];
+const colorHex = name => FCOL[name] || '#333';
+
+function lensPath(shape, cx, cy, w, h){
+  if (shape === 'geometrico'){ const p = []; for (let i = 0; i < 6; i++){ const a = Math.PI/6 + i*Math.PI/3; p.push(`${(cx + w/2*Math.cos(a)*1.08).toFixed(1)},${(cy + h/2*Math.sin(a)*1.1).toFixed(1)}`); } return 'M' + p.join('L') + 'Z'; }
+  const n = {wayfarer:4, rectangular:6, cuadrado:6, redondo:2, ovalado:2.2, gato:3.6, aviador:2.5, oversize:4, browline:3}[shape] || 4, pts = [];
+  for (let i = 0; i < 48; i++){
+    const t = i/48*Math.PI*2, c = Math.cos(t), s = Math.sin(t);
+    let x = w/2*Math.sign(c)*Math.abs(c)**(2/n), y = -h/2*Math.sign(s)*Math.abs(s)**(2/n);
+    const u = Math.sign(cx - 80)*x/(w/2), v = -y/(h/2);
+    if (shape === 'wayfarer') x *= 1 + 0.12*v;
+    if (shape === 'aviador' && v < 0) y += 0.25*h/2*(-v)*((1 - u)/2);
+    if (shape === 'gato' && v > 0 && u > 0) y -= 0.32*h/2*u*v;
+    pts.push(`${(cx + x).toFixed(1)},${(cy + y).toFixed(1)}`);
+  }
+  return 'M' + pts.join('L') + 'Z';
+}
+function frameSvg(shape, color, sw = 3.2){
+  const [w, h] = {redondo:[34,34], cuadrado:[36,34], rectangular:[40,24], ovalado:[40,28], oversize:[44,38], aviador:[40,34], gato:[40,27], wayfarer:[38,28], browline:[38,28], geometrico:[36,32]}[shape] || [38,28], g = 10;
+  const L = lensPath(shape, 80 - g/2 - w/2, 22, w, h), R = lensPath(shape, 80 + g/2 + w/2, 22, w, h);
+  const extra = shape === 'browline' ? `<path pathLength="1" d="M${80 - g/2 - w} ${22 - h/2 + 2}H${80 + g/2 + w}" stroke="${color}" stroke-width="${sw*2.4}" stroke-linecap="round"/>` : '';
+  return `<svg viewBox="0 0 160 44" aria-hidden="true"><path pathLength="1" d="${L} ${R} M${80 - g/2} 19Q80 15 ${80 + g/2} 19" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"/>${extra}</svg>`;
+}
+
+// ================= Color =================
+const lin = c => { c /= 255; return c <= 0.04045 ? c/12.92 : ((c + 0.055)/1.055)**2.4; };
+function lab([r, g, b]){
+  const R = lin(r), G = lin(g), B = lin(b);
+  const X = (R*0.4124 + G*0.3576 + B*0.1805)/0.95047, Y = R*0.2126 + G*0.7152 + B*0.0722, Z = (R*0.0193 + G*0.1192 + B*0.9505)/1.08883;
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787*t + 16/116;
+  const fx = f(X), fy = f(Y), fz = f(Z);
+  return [116*fy - 16, 500*(fx - fy), 200*(fy - fz)];
+}
+const hex = ([r, g, b]) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+function sample(ctx, x, y, r, opt = {}){
+  const x0 = Math.max(0, Math.floor(x - r)), y0 = Math.max(0, Math.floor(y - r)), s = Math.ceil(r*2) + 1, W = ctx.canvas.width, H = ctx.canvas.height;
+  if (x0 >= W || y0 >= H || r < 1) return null;
+  const d = ctx.getImageData(x0, y0, Math.min(s, W - x0), Math.min(s, H - y0));
+  let px = [];
+  for (let j = 0; j < d.height; j++) for (let i = 0; i < d.width; i++){
+    const dx = x0 + i - x, dy = y0 + j - y, rr = Math.sqrt(dx*dx + dy*dy);
+    if (rr > r || rr < (opt.inner || 0)) continue;
+    const k = (j*d.width + i)*4; px.push([d.data[k], d.data[k + 1], d.data[k + 2]]);
+  }
+  if (!px.length) return null;
+  const lum = p => p[0]*0.3 + p[1]*0.59 + p[2]*0.11;
+  if (opt.brightest){ px.sort((a, b) => lum(b) - lum(a)); px = px.slice(0, Math.max(1, Math.floor(px.length*opt.brightest))); }
+  if (opt.trim){ px.sort((a, b) => lum(a) - lum(b)); const t = Math.floor(px.length*opt.trim); px = px.slice(t, px.length - t || undefined); }
+  const med = ch => { const a = px.map(p => p[ch]).sort((p, q) => p - q); return a[a.length >> 1]; };
+  return [med(0), med(1), med(2)];
+}
+
+// ================= Análisis =================
+const geo = (f, W, H) => { const P = i => [f[i].x*W, f[i].y*H, f[i].z*W]; const D = (a, b) => { const p = P(a), q = P(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }; return {P, D}; };
+function faceShape(f, W, H){
+  const {P, D} = geo(f, W, H);
+  const C = D(234, 454), F = D(54, 284), J = D(172, 397), L = D(10, 152);
+  const ch = P(152), a = P(172), b = P(397), v1 = [a[0] - ch[0], a[1] - ch[1]], v2 = [b[0] - ch[0], b[1] - ch[1]];
+  const ang = Math.acos((v1[0]*v2[0] + v1[1]*v2[1]) / (Math.hypot(...v1)*Math.hypot(...v2))) * 180/Math.PI;
+  const rl = L/C, rf = F/C, rj = J/C;
+  // Proporciones de referencia: valores iniciales, ajustables con fotos reales
+  const dL = rl - 1.18, dF = rf - 0.78, dJ = rj - 0.78, dA = (ang - 100)/20;
+  const sc = {
+    ovalado: 0.55 - 2.5*(Math.abs(dL) + Math.abs(dF) + Math.abs(dJ)) - 0.3*Math.abs(dA),
+    alargado: 7*dL - 0.2, redondo: -5*dL + 0.6*dA - 3*Math.max(0, dJ) - 0.1,
+    cuadrado: 6*dJ - 3*dL + 0.8*dA - 0.1, corazon: 6*(dF - dJ) - 0.8*dA - 0.15, diamante: -4*(dF + dJ) - 0.6*dA - 0.25
+  };
+  const best = Object.entries(sc).sort((p, q) => q[1] - p[1]), why = [];
+  if (dL > 0.06) why.push('tu rostro es más largo que ancho'); else if (dL < -0.06) why.push('tu rostro es casi tan ancho como largo');
+  if (dF - dJ > 0.06) why.push('tu frente es más ancha que la mandíbula'); else if (dJ - dF > 0.06) why.push('tu mandíbula es más ancha que la frente');
+  if (dA > 0.4) why.push('tu mentón es ancho'); else if (dA < -0.4) why.push('tu mentón es en punta');
+  if (rf < 0.72 && rj < 0.72) why.push('tus pómulos destacan');
+  return {shape:best[0][0], second:best[1][0], why, m:{rl, rf, rj, ang}};
+}
+function colors(ctx, f, W, H){
+  const {P, D} = geo(f, W, H), C = D(234, 454), L = D(10, 152), pts = [];
+  const at = (i, r, o) => { const p = P(i); pts.push([p[0], p[1], r]); return sample(ctx, p[0], p[1], r, o); };
+  // Blanco de los ojos como referencia de la luz
+  const scl = [];
+  for (const [ir, a, b, c1, c2] of [[468, 469, 471, 33, 133], [473, 474, 476, 263, 362]]){
+    const pi = P(ir), irR = D(a, b)/2;
+    for (const c of [c1, c2]){ const pc = P(c), x = pi[0] + (pc[0] - pi[0])*0.55, y = pi[1] + (pc[1] - pi[1])*0.55; const s = sample(ctx, x, y, irR*0.35, {brightest:0.5}); if (s) scl.push(s); }
+  }
+  let gain = [1, 1, 1];
+  if (scl.length){ const avg = [0, 1, 2].map(k => scl.reduce((s, v) => s + v[k], 0)/scl.length), g = (avg[0] + avg[1] + avg[2])/3; if (g > 60) gain = avg.map(v => Math.max(0.75, Math.min(1.35, g/Math.max(1, v)))); }
+  const wb = c => c && c.map((v, k) => v*gain[k]), r = C*0.035;
+  const skins = [at(50, r, {trim:0.2}), at(280, r, {trim:0.2}), at(151, r, {trim:0.2})].filter(Boolean).map(wb);
+  const skin = [0, 1, 2].map(k => skins.reduce((s, v) => s + v[k], 0)/skins.length);
+  const eyes = [];
+  for (const [ir, a, b] of [[468, 469, 471], [473, 474, 476]]){ const R = D(a, b)/2, p = P(ir); pts.push([p[0], p[1], R*0.85]); const s = sample(ctx, p[0], p[1], R*0.85, {inner:R*0.4, trim:0.2}); if (s) eyes.push(wb(s)); }
+  const eye = eyes.length ? [0, 1, 2].map(k => eyes.reduce((s, v) => s + v[k], 0)/eyes.length) : [80, 60, 45];
+  const top = P(10), chin = P(152), hx = top[0] + (top[0] - chin[0])/L*L*0.17, hy = top[1] + (top[1] - chin[1])/L*L*0.17;
+  pts.push([hx, hy, r*1.3]);
+  const hs = hy > 0 ? sample(ctx, hx, hy, r*1.3, {trim:0.2}) : null, hair = hs ? wb(hs) : null;
+  const Ls = lab(skin), Le = lab(eye), Lh = hair ? lab(hair) : null;
+  const hue = Math.atan2(Ls[2], Ls[1])*180/Math.PI;
+  const under = hue >= 58 ? 'calido' : hue <= 50 ? 'frio' : 'neutro';
+  const depth = Ls[0] > 68 ? 'Clara' : Ls[0] > 52 ? 'Media' : 'Profunda';
+  const eyeName = Le[0] < 28 ? 'Café oscuro' : (Le[2] < 4 && Le[0] > 35) ? (Le[1] < 1 ? 'Azul o gris' : 'Gris') : (Le[1] < 6 && Le[2] > 8 && Le[0] > 35) ? 'Verde o avellana' : 'Café';
+  let hairName = 'No visible', hairL = null;
+  if (Lh){
+    const chroma = Math.hypot(Lh[1], Lh[2]); hairL = Lh[0];
+    hairName = Lh[0] < 22 ? 'Negro' : Lh[0] < 35 ? 'Castaño oscuro' : Lh[0] < 50 ? (Lh[2] > 18 && Lh[1] > 10 ? 'Cobrizo' : 'Castaño claro') : (chroma < 10 ? 'Canoso o platinado' : 'Rubio');
+    if (Math.abs(Lh[0] - Ls[0]) < 6 && chroma < 12){ hairName = 'No visible'; hairL = null; }
+  }
+  const contrast = Math.abs(Ls[0] - (hairL == null ? Le[0] : Math.min(hairL, Le[0] + 10)));
+  return {skin, eye, hair, Ls, hue, under, depth, eyeName, hairName, contrast, pts};
+}
+const seasonOf = (under, co) => {
+  const warm = under === 'calido' || (under === 'neutro' && co.hue >= 54);
+  return warm ? (co.Ls[0] > 62 && co.contrast < 38 ? 'primavera' : 'otono') : (co.contrast >= 38 ? 'invierno' : 'verano');
+};
+function drawOverlay(f, W, H, pts){
+  ov.width = W; ov.height = H; const x = ov.getContext('2d'); x.clearRect(0, 0, W, H);
+  const {P} = geo(f, W, H), lw = Math.max(2, W/320);
+  const line = (a, b, c) => { const p = P(a), q = P(b); x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); for (const r of [p, q]){ x.fillStyle = c; x.beginPath(); x.arc(r[0], r[1], lw*1.6, 0, 7); x.fill(); } };
+  line(10, 152, '#22d3ee'); line(54, 284, '#facc15'); line(234, 454, '#f472b6'); line(172, 397, '#4ade80');
+  x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = lw*0.8;
+  for (const [px, py, r] of pts){ x.beginPath(); x.arc(px, py, Math.max(r, lw*2), 0, 7); x.stroke(); }
+}
+const OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+function drawLive(f, W, H, allOk){
+  ov.width = W; ov.height = H; const x = ov.getContext('2d'); x.clearRect(0, 0, W, H);
+  if (!f) return;
+  x.strokeStyle = allOk ? '#3ddc84' : 'rgba(255,255,255,.8)'; x.lineWidth = Math.max(3, W/300); x.beginPath();
+  OVAL.forEach((i, k) => { const px = f[i].x*W, py = f[i].y*H; k ? x.lineTo(px, py) : x.moveTo(px, py); }); x.closePath(); x.stroke();
+}
+
+
+function scanAnim(f, W, H, pts, done){
+  if (reduce){ drawOverlay(f, W, H, pts); done(); return; }
+  const x = ov.getContext('2d'); ov.width = W; ov.height = H;
+  const {P} = geo(f, W, H), y0 = P(10)[1] - H*0.08, y1 = P(152)[1] + H*0.05, T = 2600, t0 = performance.now();
+  const msgs = [[0, 'Escaneando tu rostro…'], [0.38, 'Midiendo proporciones…'], [0.7, 'Leyendo tus colores…']];
+  $('scanmsg').hidden = false; hint('');
+  const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || BRAND;
+  const frame = t => {
+    const k = Math.min(1, (t - t0)/T);
+    for (const [at, m] of msgs) if (k >= at) $('scanmsg').textContent = m;
+    x.clearRect(0, 0, W, H);
+    const sk = Math.min(1, k/0.4), sy = y0 + (y1 - y0)*sk;
+    // puntos de la malla que ya pasó la línea
+    x.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < 468; i += 2){ const py = f[i].y*H; if (py <= sy){ x.globalAlpha = Math.max(0.15, 1 - (k - 0.4)*1.4); x.fillRect(f[i].x*W - 1.2, py - 1.2, 2.4, 2.4); } }
+    x.globalAlpha = 1;
+    if (k < 0.42){ const g = x.createLinearGradient(0, sy - 40, 0, sy + 4); g.addColorStop(0, 'rgba(61,220,132,0)'); g.addColorStop(1, 'rgba(61,220,132,.55)'); x.fillStyle = g; x.fillRect(0, sy - 40, W, 44); x.fillStyle = '#3ddc84'; x.fillRect(0, sy, W, Math.max(2, W/300)); }
+    if (k > 0.38) drawOverlayP(x, f, W, H, pts, Math.min(1, (k - 0.38)/0.5), acc);
+    if (k < 1) requestAnimationFrame(frame); else { $('scanmsg').hidden = true; hint('Análisis listo'); drawOverlay(f, W, H, pts); setTimeout(done, 250); }
+  };
+  requestAnimationFrame(frame);
+}
+function drawOverlayP(x, f, W, H, pts, p, acc){
+  const {P} = geo(f, W, H), lw = Math.max(2, W/320);
+  const L = [[10, 152, '#22d3ee'], [54, 284, '#facc15'], [234, 454, '#f472b6'], [172, 397, '#4ade80']];
+  L.forEach(([a, b, c], i) => {
+    const q = Math.max(0, Math.min(1, p*1.6 - i*0.18)); if (!q) return;
+    const A = P(a), B = P(b), mx = (A[0] + B[0])/2, my = (A[1] + B[1])/2;
+    x.strokeStyle = c; x.lineWidth = lw; x.beginPath();
+    x.moveTo(mx + (A[0] - mx)*q, my + (A[1] - my)*q); x.lineTo(mx + (B[0] - mx)*q, my + (B[1] - my)*q); x.stroke();
+  });
+  const pq = Math.max(0, (p - 0.55)/0.45);
+  if (pq){ x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = lw*0.8; for (const [px, py, r] of pts){ x.beginPath(); x.arc(px, py, Math.max(r, lw*2)*(0.4 + 0.6*pq), 0, 7); x.stroke(); } }
+}
+
+function burst(host, colors){
+  if (reduce || !host.animate) return;
+  host.querySelectorAll('.burst').forEach(b => b.remove());
+  const r = host.getBoundingClientRect();
+  for (let i = 0; i < 28; i++){
+    const d = document.createElement('i'); d.className = 'burst'; d.style.background = colors[i % colors.length];
+    d.style.left = (r.width*0.5) + 'px'; d.style.top = (r.height*0.55) + 'px'; host.appendChild(d);
+    const a = Math.random()*Math.PI*2, dist = 60 + Math.random()*Math.max(120, r.width*0.45);
+    d.animate([{transform:'translate(-50%,-50%) scale(.4)', opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(a)*dist}px), calc(-50% + ${Math.sin(a)*dist*0.6}px)) scale(1)`, opacity:0}], {duration:900 + Math.random()*500, easing:'cubic-bezier(.2,.8,.2,1)', delay:200, fill:'forwards'});
+  }
+}
+
+function countUp(el, to, dec, suf = ''){ const t0 = performance.now(), d = reduce ? 0 : 900; const f = t => { const k = d ? Math.min(1, (t - t0)/d) : 1, e = 1 - (1 - k)**3; el.textContent = (to*e).toFixed(dec).replace('.', ',') + suf; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+// ================= Motor de siluetas realistas (diseño propio, medidas en mm) =================
+// f: categoría para las recomendaciones · sh: forma del lente · rim: grosor del aro (arriba, lados, abajo)
+// br: puente (cerradura, silla, alambre, doble) · type: completo, semi al aire, al aire, browline · fin: acabado
+const SIL = [
+  // medidas reales de catálogo (calibre × altura, puente) · nc: corte nasal · tp: más ancho arriba que abajo
+  {k:'redondo', n:'Redondo', f:'redondo', sh:{n:2.15, nc:0.04}, w:47, h:43, b:21, rim:[3.6, 3.2, 2.9], br:'keyhole', type:'full', fin:'solido', pins:true},
+  {k:'redondo-metal', n:'Redondo metal', f:'redondo', sh:{n:2}, w:46, h:44, b:21, rim:[1.2, 1.2, 1.2], br:'wire', type:'full', fin:'metal', pads:true},
+  {k:'panto', n:'Panto', f:'redondo', sh:{n:2.5, flatTop:0.9, nc:0.08, tp:0.05}, w:48, h:41, b:20, rim:[3.9, 3.4, 2.7], br:'keyhole', type:'full', fin:'solido', pins:true},
+  {k:'panto-cristal', n:'Panto cristal', f:'redondo', sh:{n:2.5, flatTop:0.9, nc:0.08, tp:0.05}, w:49, h:42, b:20, rim:[3.7, 3.2, 2.7], br:'keyhole', type:'full', fin:'cristal'},
+  {k:'ovalado', n:'Ovalado', f:'ovalado', sh:{n:2.3, nc:0.1}, w:52, h:34, b:18, rim:[2.9, 2.5, 2.2], br:'saddle', type:'full', fin:'solido'},
+  {k:'ovalado-metal', n:'Ovalado metal', f:'ovalado', sh:{n:2.3, nc:0.08}, w:51, h:32, b:19, rim:[1.1, 1.1, 1.1], br:'wire', type:'full', fin:'metal', pads:true},
+  {k:'cuadrado', n:'Cuadrado', f:'cuadrado', sh:{n:4.2, nc:0.12, tp:0.04}, w:51, h:40, b:19, rim:[4.2, 3.7, 3.1], br:'saddle', type:'full', fin:'solido', pins:true},
+  {k:'cuadrado-xl', n:'Cuadrado XL', f:'oversize', bold:true, sh:{n:4, nc:0.13, tp:0.05}, w:55, h:45, b:18, rim:[4.8, 4.1, 3.2], br:'saddle', type:'full', fin:'solido'},
+  {k:'rectangular', n:'Rectangular', f:'rectangular', sh:{n:5.5, nc:0.12, tp:0.04}, w:54, h:32, b:17, rim:[3.2, 2.9, 2.4], br:'saddle', type:'full', fin:'solido', pins:true},
+  {k:'rect-semi', n:'Semi al aire', f:'rectangular', sh:{n:5, nc:0.12}, w:54, h:31, b:18, rim:[2.7, 1.9, 0.5], br:'wire', type:'semi', fin:'metal', pads:true},
+  {k:'rect-aire', n:'Al aire', f:'rectangular', sh:{n:4.4, nc:0.1}, w:52, h:30, b:18, rim:[0, 0, 0], br:'wire', type:'rimless', fin:'metal', pads:true},
+  {k:'wayfarer', n:'Wayfarer', f:'wayfarer', sh:{n:3.4, nc:0.16, tp:0.14}, w:52, h:38, b:18, rim:[5.3, 3.7, 2.9], wing:3.5, br:'saddle', type:'full', fin:'solido', pins:true},
+  {k:'wayfarer-degradado', n:'Wayfarer degradado', f:'wayfarer', sh:{n:3.4, nc:0.16, tp:0.14}, w:54, h:39, b:18, rim:[5.3, 3.7, 2.9], wing:3.5, br:'saddle', type:'full', fin:'degradado', pins:true},
+  {k:'browline', n:'Browline', f:'browline', sh:{n:2.8, nc:0.1, tp:0.06}, w:51, h:39, b:20, rim:[5.1, 2.9, 0.8], wing:2.5, br:'wire', type:'browline', fin:'solido', pads:true, pins:true},
+  {k:'gato', n:'Ojo de gato', f:'gato', sh:{n:2.8, nc:0.14, tp:0.1, cat:0.26}, w:53, h:37, b:17, rim:[4.6, 3.4, 2.7], wing:5, br:'keyhole', type:'full', fin:'solido', pins:true},
+  {k:'gato-metal', n:'Ojo de gato metal', f:'gato', sh:{n:2.7, nc:0.12, tp:0.08, cat:0.16}, w:52, h:36, b:18, rim:[1.3, 1.2, 1.1], br:'wire', type:'full', fin:'metal', pads:true},
+  {k:'mariposa', n:'Mariposa', f:'oversize', bold:true, sh:{n:3, nc:0.16, tp:0.12, cat:0.14}, w:57, h:46, b:16, rim:[4.8, 3.9, 3.1], wing:4, br:'keyhole', type:'full', fin:'solido'},
+  {k:'aviador', n:'Aviador', f:'aviador', sh:{n:2.4, flatTop:0.94, drop:0.22, tt:0.32}, w:58, h:50, b:14, rim:[1.4, 1.3, 1.3], br:'double', type:'full', fin:'metal', pads:true},
+  {k:'navigator', n:'Navigator', f:'aviador', sh:{n:3.4, flatTop:0.96, drop:0.1, nc:0.1, tp:0.08}, w:57, h:46, b:15, rim:[1.6, 1.4, 1.4], br:'double', type:'full', fin:'metal', pads:true},
+  {k:'hexagonal', n:'Hexagonal', f:'geometrico', sh:{poly:6}, w:51, h:44, b:20, rim:[1.3, 1.3, 1.3], br:'wire', type:'full', fin:'metal', pads:true},
+  {k:'octogonal', n:'Octogonal', f:'geometrico', sh:{poly:8}, w:50, h:44, b:20, rim:[3.4, 3.1, 2.7], br:'keyhole', type:'full', fin:'solido'},
+  {k:'pentagonal', n:'Geométrico', f:'geometrico', sh:{poly:5}, w:51, h:42, b:19, rim:[3.6, 3.1, 2.5], br:'saddle', type:'full', fin:'cristal'},
+  {k:'dframe', n:'D-frame', f:'wayfarer', sh:{dframe:true, nc:0.08}, w:50, h:40, b:20, rim:[4.4, 3.6, 2.9], br:'keyhole', type:'full', fin:'solido', pins:true},
+  {k:'flattop', n:'Flat-top sol', f:'oversize', bold:true, sh:{n:4.6, flatTop:0.92, nc:0.14, tp:0.1}, w:59, h:44, b:16, rim:[5.4, 4.2, 3.2], wing:3, br:'saddle', type:'full', fin:'solido', sun:true},
+  {k:'rect-fino', n:'Rectangular fino', f:'rectangular', sh:{n:5, nc:0.12, tp:0.03}, w:53, h:28, b:17, rim:[3, 2.6, 2.2], br:'saddle', type:'full', fin:'solido', pins:true},
+  {k:'rect-metal', n:'Rectangular metal', f:'rectangular', sh:{n:4.6, nc:0.1}, w:53, h:31, b:18, rim:[1.1, 1.1, 1.1], br:'wire', type:'full', fin:'metal', pads:true},
+  {k:'semi-acetato', n:'Semi al aire acetato', f:'rectangular', sh:{n:4.4, nc:0.12, tp:0.06}, w:54, h:33, b:18, rim:[4.6, 3, 0.6], wing:2, br:'wire', type:'semi', fin:'solido', pads:true},
+  {k:'clubmaster-redondo', n:'Clubmaster redondo', f:'browline', sh:{n:2.1, nc:0.04}, w:48, h:44, b:20, rim:[5, 2.8, 1], wing:2, br:'wire', type:'browline', fin:'solido', pads:true, pins:true},
+  {k:'gato-fino', n:'Ojo de gato fino', f:'gato', sh:{n:2.6, nc:0.14, tp:0.08, cat:0.3}, w:53, h:34, b:17, rim:[3.4, 2.6, 2.2], wing:4, br:'keyhole', type:'full', fin:'solido', pins:true},
+  {k:'hex-grande', n:'Hexagonal grande', f:'geometrico', bold:true, sh:{poly:6}, w:56, h:50, b:17, rim:[5, 4.4, 4], br:'saddle', type:'full', fin:'solido'},
+  {k:'doble-puente', n:'Doble puente', f:'aviador', sh:{n:4.4, flatTop:0.96, nc:0.12, tp:0.06}, w:55, h:44, b:16, rim:[3.4, 3, 2.6], br:'wire', bar:true, pads:true, type:'full', fin:'solido'},
+  {k:'corazon', n:'Corazón', f:'oversize', bold:true, sh:{heart:true}, w:50, h:44, b:18, rim:[4, 3.6, 3.4], br:'keyhole', type:'full', fin:'solido', sun:true}
+];
+const CAREY = {'#6b3f1f':1, '#b07a45':1};
+const FIN = {solido:'Acetato', cristal:'Acetato cristal', degradado:'Acetato degradado', metal:'Metal'};
+
+// ---- Geometría ----
+function lensPts(p){
+  const sh = p.sh, w = p.w, h = p.h;
+  if (sh.poly){
+    const k = sh.poly, verts = [];
+    if (k === 5) verts.push([1, 0.45], [0.72, 1], [-0.78, 1], [-1, 0.35], [-0.6, -1], [0.7, -1]);
+    else { const rot = k === 6 ? 0 : Math.PI/k; for (let i = 0; i < k; i++){ const a = rot + i*2*Math.PI/k; verts.push([Math.cos(a), Math.sin(a)]); } }
+    let pts = [];
+    for (let i = 0; i < verts.length; i++){ const a = verts[i], b = verts[(i + 1) % verts.length]; for (let j = 0; j < 24; j++){ const t = j/24; pts.push([a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t]); } }
+    for (let it = 0; it < 6; it++) pts = pts.map((q, i) => { const a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length]; return [(a[0] + 2*q[0] + b[0])/4, (a[1] + 2*q[1] + b[1])/4]; });
+    const mx = Math.max(...pts.map(q => Math.abs(q[0]))), my = Math.max(...pts.map(q => Math.abs(q[1])));
+    return pts.map(([x, y]) => [x/mx*w/2, y/my*h/2]);
+  }
+  if (sh.heart){
+    const raw = [];
+    for (let i = 0; i < 200; i++){ const t = i/200*Math.PI*2; raw.push([16*Math.sin(t)**3, 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)]); }
+    const xs = raw.map(q => q[0]), ys = raw.map(q => q[1]), mx = Math.max(...xs.map(Math.abs)), y0 = (Math.max(...ys) + Math.min(...ys))/2, my = (Math.max(...ys) - Math.min(...ys))/2;
+    return raw.map(([x, y]) => [x/mx*w/2, (y - y0)/my*h/2]);
+  }
+  const pts = [];
+  for (let i = 0; i < 200; i++){
+    const t = i/200*Math.PI*2, c = Math.cos(t), si = Math.sin(t);
+    const n = sh.dframe ? (si > 0 ? 8 : 2.4) : sh.n;
+    let x = w/2*Math.sign(c)*Math.abs(c)**(2/n), y = h/2*Math.sign(si)*Math.abs(si)**(2/n);
+    const u = x/(w/2), v = y/(h/2);
+    if (sh.flatTop && v > 0) y *= sh.flatTop;
+    if (sh.tp) x *= 1 + sh.tp*v*0.5;                                        // trapecio: más ancho arriba
+    if (sh.nc && u < 0 && v < 0) x *= 1 - sh.nc*(-v)**1.4*(-u);             // corte nasal: libera la nariz
+    if (sh.cat && u > 0 && v > 0) y += h*sh.cat*u**2.6*v**0.8;              // esquina exterior levantada
+    if (sh.cat && u > 0 && v < 0) y *= 1 - 0.22*u**2;
+    if (sh.drop && v < 0) y -= h*sh.drop*(-v)*(1 - u)/2;                    // gota del aviador hacia la nariz
+    if (sh.tt && u > 0 && v < 0) y *= 1 - sh.tt*u**2;
+    pts.push([x, y]);
+  }
+  return pts;
+}
+const SILG = {};
+function silGeo(p){
+  if (SILG[p.k]) return SILG[p.k];
+  const inner = lensPts(p), N = inner.length, cx = p.b/2 + p.w/2, [rt, rs, rb] = p.rim;
+  const topY = Math.max(...inner.map(q => q[1])), botY = Math.min(...inner.map(q => q[1]));
+  const offset = () => inner.map((q, i) => {
+    const a = inner[(i - 1 + N) % N], b = inner[(i + 1) % N];
+    let nx = b[1] - a[1], ny = -(b[0] - a[0]); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+    const v = q[1] > 0 ? q[1]/topY : -q[1]/botY;
+    const t = q[1] > 0 ? rs + (rt - rs)*v*v : rs + (rb - rs)*v*v;
+    return [q[0] + nx*t, q[1] + ny*t];
+  });
+  let outer;
+  if (p.fin === 'metal' || p.sh.poly || p.sh.dframe || p.type !== 'full') outer = offset();
+  else {
+    // acetato: contorno exterior más cuadrado que el lente, con ala en la esquina superior externa
+    const sh2 = {...p.sh, n:p.sh.n < 2.6 ? p.sh.n : Math.min(10, p.sh.n*1.2 + 0.3)}, o = lensPts({sh:sh2, w:p.w + 2*rs, h:p.h + rt + rb});
+    const dy = (rt - rb)/2, oTop = Math.max(...o.map(q => q[1]));
+    outer = o.map(([x, y]) => { const u = x/(p.w/2 + rs), v = (y)/oTop; let X = x, Y = y + dy; if (p.wing && u > 0 && v > 0){ X += p.wing*0.45*u**4*v**2; Y += p.wing*0.45*u**5*v; } return [X, Y]; });
+    // nunca más delgado que 2 mm respecto del lente
+    const off = offset();
+    outer = outer.map((q, i) => { const r = off[i]; const dq = Math.hypot(q[0], q[1]), dr = Math.hypot(r[0], r[1]); return dq < dr - 0.6 ? r : q; });
+  }
+  const F = n => n.toFixed(2);
+  const D = (pts, s) => 'M' + pts.map(([x, y]) => `${F(s*(cx + x))},${F(-y)}`).join('L');
+  const both = (pts, close = true) => D(pts, 1) + (close ? 'Z' : '') + D(pts, -1) + (close ? 'Z' : '');
+  // tramo superior para semi al aire y browline
+  const run = cut => { let st = inner.findIndex((q, i) => q[1] <= cut*topY && inner[(i + 1) % N][1] > cut*topY); const idx = []; for (let j = 1; j < N; j++){ const i = (st + j) % N; if (inner[i][1] > cut*topY) idx.push(i); else break; } return idx; };
+  let frameD = '', innerD = '', outerD = '', extras = [];
+  if (p.type === 'full'){ frameD = both(outer) + both(inner); innerD = both(inner); outerD = both(outer); }
+  else if (p.type === 'semi' || p.type === 'browline'){
+    const idx = run(p.type === 'semi' ? -0.05 : 0.12), o = idx.map(i => outer[i]), ii = idx.map(i => inner[i]).reverse();
+    const band = s => D(o.concat(ii), s) + 'Z';
+    frameD = band(1) + band(-1); innerD = D(idx.map(i => inner[i]), 1) + D(idx.map(i => inner[i]), -1); outerD = D(o, 1) + D(o, -1);
+    if (p.type === 'semi') extras.push({d:both(inner), w:0.45, kind:'nylon'});
+    else extras.push({d:both(inner), w:p.rim[2] + 0.2, kind:'metal'});
+  }
+  else { innerD = both(inner); extras.push({d:both(inner), w:0.5, kind:'edge'}); }
+  // puente
+  const by = (p.k === 'aviador' || p.k === 'navigator' ? 0.32 : 0.5)*topY, bx = p.type === 'rimless' ? p.b/2 + 0.6 : p.b/2 - rs*0.35;
+  let bridge;
+  if (p.br === 'keyhole' || p.br === 'saddle'){
+    // el borde superior del puente sigue la línea de los aros a la altura de la nariz
+    const nasal = outer.filter(q => q[1] > 0 && q[0] < -p.w/2 + 4), yRim = nasal.length ? Math.max(...nasal.map(q => q[1])) : topY + rt;
+    const bxx = p.b/2 + 0.4, yT = yRim - 0.4, yE = topY*0.42, yC = yE + (p.br === 'keyhole' ? 5 : 2.2);
+    bridge = {fill:true, d:`M${F(-bxx)} ${F(-yT)}Q0 ${F(-yT + 0.5)} ${F(bxx)} ${F(-yT)}L${F(bxx)} ${F(-yE)}C${F(bxx*0.55)} ${F(-yE)} ${F(bxx*0.55)} ${F(-yC)} 0 ${F(-yC)}C${F(-bxx*0.55)} ${F(-yC)} ${F(-bxx*0.55)} ${F(-yE)} ${F(-bxx)} ${F(-yE)}Z`};
+  } else bridge = {fill:false, w:p.type === 'rimless' ? 1.6 : 1.3, d:`M${-bx} ${F(-by)}Q0 ${F(-by - 3)} ${bx} ${F(-by)}`};
+  if (p.br === 'double' || p.bar){ const tx = cx - p.w*(p.bar ? 0.22 : 0.16), ty = topY + (p.bar ? p.rim[0] - 0.4 : 0.4); extras.push({d:`M${F(-tx)} ${F(-ty)}Q0 ${F(-ty - (p.bar ? 0.4 : 1.4))} ${F(tx)} ${F(-ty)}`, w:p.bar ? 2.2 : 1.3, kind:'metal'}); }
+  // bisagras y patillas cortas
+  const hy = topY*(p.fin === 'metal' || p.type === 'rimless' ? 0.5 : 0.62), near = outer.filter(q => Math.abs(q[1] - hy) < 4), ex = cx + (near.length ? Math.max(...near.map(q => q[0])) : p.w/2) - (p.type === 'rimless' ? 0 : 0.6);
+  const th = p.fin === 'metal' ? 1.8 : Math.min(5, rt*0.95);
+  const stub = (s, len = 9) => `M${F(s*(ex - 1.5))} ${F(-(hy + th/2))}L${F(s*(ex + len))} ${F(-(hy + th*0.32))}L${F(s*(ex + len))} ${F(-(hy - th*0.32))}L${F(s*(ex - 1.5))} ${F(-(hy - th/2))}Z`;
+  const pins = [];
+  if (p.pins) for (const s of [1, -1]) pins.push([s*(ex - rs*0.7), -(hy + 1.3)], [s*(ex - rs*0.7), -(hy - 1.2)]);
+  if (p.type === 'rimless') for (const s of [1, -1]) pins.push([s*(p.b/2 + 2.2), -by], [s*(ex - 2), -hy]);
+  const pads = p.pads ? [[p.b/2 + 1.9, p.h*0.08], [-(p.b/2 + 1.9), p.h*0.08]] : [];
+  // brillo: tramo del borde exterior arriba a la izquierda de la imagen
+  const arc = (s, a0, a1) => { if (p.type === 'rimless') return ''; const src = p.type === 'full' ? outer : null; if (!src) return ''; const seg = []; for (let i = Math.floor(N*a0); i <= Math.floor(N*a1); i++){ const q = src[i], r = inner[i]; seg.push(`${F(s*(cx + (q[0]*0.6 + r[0]*0.4)))},${F(-(q[1]*0.6 + r[1]*0.4))}`); } return 'M' + seg.join('L'); };
+  const glintD = arc(1, 0.27, 0.38) + arc(-1, 0.12, 0.23);
+  return (SILG[p.k] = {frameD, innerD, outerD, lensD:both(inner), bridge, stubD:stub(1, 4) + stub(-1, 4), stubShortD:stub(1, 2.5) + stub(-1, 2.5), hy, th, extras, pins, pads, glintD, topY, botY, cx, ex});
+}
+// SVG simple (para las fichas de selección)
+function silSvg(p, color){
+  const G = silGeo(p);
+  return `<svg viewBox="-86 -42 172 84" aria-hidden="true"><g fill="${color}">${G.frameD ? `<path fill-rule="evenodd" d="${G.frameD}"/>` : ''}${G.bridge.fill ? `<path d="${G.bridge.d}"/>` : ''}<path d="${G.stubD}"/></g><g fill="none" stroke="${color}" stroke-linecap="round">${G.bridge.fill ? '' : `<path d="${G.bridge.d}" stroke-width="${G.bridge.w + 0.6}"/>`}${G.extras.map(e => `<path d="${e.d}" stroke-width="${Math.max(1, e.w + 0.5)}" ${e.kind === 'nylon' || e.kind === 'edge' ? 'opacity=".55"' : ''}/>`).join('')}</g></svg>`;
+}
+// ---- Dibujo realista en canvas ----
+function hexRgb(h){ const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function shade(hex, k){ const t = k > 0 ? 255 : 0, a = Math.abs(k), c = hexRgb(hex).map(v => Math.round(v + (t - v)*a)); return `rgb(${c[0]},${c[1]},${c[2]})`; }
+const rgba = (hex, a) => { const c = hexRgb(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+const PATS = {};
+function careyPattern(x, base){
+  if (!PATS[base]){
+    const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 96, 96);
+    let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647;
+    for (let i = 0; i < 55; i++){
+      const px = rnd()*96, py = rnd()*96, r = 4 + rnd()*16, dark = rnd() < 0.55;
+      const rg = g.createRadialGradient(px, py, 0, px, py, r);
+      rg.addColorStop(0, dark ? 'rgba(25,10,2,.85)' : 'rgba(235,170,90,.55)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.beginPath(); g.ellipse(px, py, r*1.6, r, rnd()*3, 0, 7); g.fill();
+    }
+    PATS[base] = c;
+  }
+  const pat = x.createPattern(PATS[base], 'repeat'); pat.setTransform(new DOMMatrix().scale(0.22)); return pat;
+}
+const SILP2 = {};
+function silPaths(p){
+  if (SILP2[p.k]) return SILP2[p.k];
+  const G = silGeo(p), P = d => d ? new Path2D(d) : null;
+  return (SILP2[p.k] = {G, frame:P(G.frameD), inner:P(G.innerD), outer:P(G.outerD), lens:P(G.lensD), bridge:P(G.bridge.d), stub:P(G.stubD), glint:P(G.glintD), extras:G.extras.map(e => ({...e, path:P(e.d)}))});
+}
+function drawSil(x, p, color, cx, cy, ang, pxmm){
+  const S = silPaths(p), G = S.G, carey = !!CAREY[color], metal = p.fin === 'metal';
+  x.save(); x.translate(cx, cy); x.rotate(ang); x.scale(pxmm, pxmm);
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  // 1. cristal (tintado si es de sol)
+  const gl = x.createLinearGradient(0, -G.topY, 0, -G.botY);
+  if (p.sun){ gl.addColorStop(0, 'rgba(25,22,20,.82)'); gl.addColorStop(1, 'rgba(60,50,45,.45)'); }
+  else { gl.addColorStop(0, 'rgba(255,255,255,.14)'); gl.addColorStop(0.55, 'rgba(255,255,255,.02)'); gl.addColorStop(1, 'rgba(200,220,255,.07)'); }
+  x.fillStyle = gl; x.fill(S.lens);
+  x.save(); x.clip(S.lens); x.fillStyle = p.sun ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.12)';
+  for (const s of [1, -1]){ const lc = s*G.cx; x.beginPath(); x.moveTo(lc - p.w*0.38, -p.h*0.62); x.lineTo(lc - p.w*0.2, -p.h*0.62); x.lineTo(lc - p.w*0.42, p.h*0.62); x.lineTo(lc - p.w*0.6, p.h*0.62); x.closePath(); x.fill(); }
+  x.restore();
+  // 2. estilo del material
+  let style;
+  if (carey) style = careyPattern(x, color);
+  else if (metal){ style = x.createLinearGradient(0, -G.topY - 4, 0, -G.botY + 4); style.addColorStop(0, shade(color, 0.6)); style.addColorStop(0.3, color); style.addColorStop(0.5, shade(color, -0.4)); style.addColorStop(0.72, shade(color, 0.15)); style.addColorStop(1, shade(color, 0.45)); }
+  else if (p.fin === 'degradado'){ style = x.createLinearGradient(0, -G.topY - 6, 0, -G.botY + 4); style.addColorStop(0, rgba(color, 1)); style.addColorStop(0.45, rgba(color, 0.92)); style.addColorStop(1, rgba(color, 0.32)); }
+  else if (p.fin === 'cristal') style = rgba(color, 0.58);
+  else style = color;
+  // 3. pieza con sombra de contacto sobre la piel
+  x.save();
+  x.shadowColor = 'rgba(20,10,5,.36)'; x.shadowBlur = Math.max(4, pxmm*2.2); x.shadowOffsetX = pxmm*0.6; x.shadowOffsetY = pxmm*1.6;
+  x.fillStyle = style; x.strokeStyle = style;
+  if (G.bridge.fill) x.fill(S.bridge); else { x.lineWidth = G.bridge.w; x.stroke(S.bridge); }
+  if (S.frame) x.fill(S.frame, 'evenodd');
+  x.fill(S.stub);
+  for (const e of S.extras){
+    if (e.kind === 'metal'){ const mg = x.createLinearGradient(0, -G.topY, 0, -G.botY); mg.addColorStop(0, '#f2f2f2'); mg.addColorStop(0.5, '#8d9096'); mg.addColorStop(1, '#e0e0e0'); x.strokeStyle = p.type === 'browline' ? mg : style; x.lineWidth = e.w; x.stroke(e.path); x.strokeStyle = style; }
+  }
+  x.restore();
+  for (const e of S.extras){
+    if (e.kind === 'nylon'){ x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = e.w; x.stroke(e.path); }
+    if (e.kind === 'edge'){ x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = e.w; x.stroke(e.path); x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = e.w*0.6; x.save(); x.translate(0, 0.35); x.stroke(e.path); x.restore(); }
+  }
+  // 4. volumen del acetato: luz arriba y sombra abajo, dentro de la pieza
+  if (S.frame && !metal){
+    x.save(); x.clip(S.frame, 'evenodd');
+    const vg = x.createLinearGradient(0, -G.topY - 6, 0, -G.botY + 5);
+    vg.addColorStop(0, 'rgba(255,255,255,.28)'); vg.addColorStop(0.3, 'rgba(255,255,255,.05)'); vg.addColorStop(0.65, 'rgba(0,0,0,.04)'); vg.addColorStop(1, 'rgba(0,0,0,.3)');
+    x.fillStyle = vg; x.fillRect(-90, -50, 180, 100); x.restore();
+    if (G.bridge.fill){ x.save(); x.clip(S.bridge); const bg = x.createLinearGradient(0, -G.topY*0.75, 0, -G.topY*0.25); bg.addColorStop(0, 'rgba(255,255,255,.22)'); bg.addColorStop(1, 'rgba(0,0,0,.22)'); x.fillStyle = bg; x.fillRect(-30, -50, 60, 100); x.restore(); }
+  }
+  // 5. biseles: canto interior iluminado y borde exterior en sombra
+  if (S.inner && S.frame){ x.strokeStyle = metal ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.42)'; x.lineWidth = metal ? 0.3 : 0.45; x.save(); x.translate(0, -0.12); x.stroke(S.inner); x.restore(); }
+  if (S.outer){ x.strokeStyle = 'rgba(0,0,0,.32)'; x.lineWidth = metal ? 0.25 : 0.4; x.stroke(S.outer); }
+  // 6. remaches y plaquetas
+  for (const [px, py] of G.pins){ const rg = x.createRadialGradient(px - 0.15, py - 0.2, 0, px, py, 0.7); rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.5, '#c9ccd2'); rg.addColorStop(1, '#6d7178'); x.fillStyle = rg; x.beginPath(); x.arc(px, py, 0.62, 0, 7); x.fill(); }
+  for (const [px, py] of G.pads){ x.fillStyle = 'rgba(255,255,255,.28)'; x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 0.25; x.beginPath(); x.ellipse(px, py, 1.3, 2.1, px > 0 ? -0.3 : 0.3, 0, 7); x.fill(); x.stroke(); }
+  // 7. brillo especular
+  if (S.glint){ x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = metal ? 0.35 : 0.55; x.stroke(S.glint); }
+  x.restore();
+}
+
+// ================= Interfaz de una sola pantalla =================
+const pane = $('pane'), sheet = $('sheet'), app = $('app');
+const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false, view:'silueta', viewChosen:true, sil:0, silColor:'#151515', favs:[]};
+const ACCENT = {primavera:'#d9622b', verano:'#6466b0', otono:'#9a4e1c', invierno:'#1d3a8a'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DESC = {
+  use:{diario:'Todo el día', pantalla:'Pide filtro de luz azul', sol:'Con protección UV', ocasion:'Para destacar'},
+  style:{clasico:'Atemporal', moderno:'Con tendencia', atrevido:'Que se note', discreto:'Que no se note'},
+  mat:{acetato:'Con color y presencia', metal:'Fino y liviano', igual:'Muéstrame todo'}
+};
+const ICON = {
+  diario:'<svg viewBox="0 0 64 30"><circle cx="32" cy="15" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 2v4M32 24v4M19 15h4M41 15h4M23 6l3 3M38 21l3 3M41 6l-3 3M26 21l-3 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  pantalla:'<svg viewBox="0 0 64 30"><rect x="18" y="3" width="28" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M26 28h12M32 22v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  sol:'<svg viewBox="0 0 64 30"><path d="M14 10h36M18 10q0 14 9 14t9-14M46 10q0 14-9 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 12q2 8 7 9M38 12q2 8 7 9" stroke="currentColor" stroke-width="5" opacity=".35"/></svg>',
+  ocasion:'<svg viewBox="0 0 64 30"><path d="M32 3l3.5 7.5 8 1-6 5.5 1.6 8L32 21l-7.1 4 1.6-8-6-5.5 8-1z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>'
+};
+const STYLE_FRAME = {clasico:'wayfarer', moderno:'geometrico', atrevido:'gato', discreto:'ovalado'};
+const icon = (key, k) => key === 'use' ? ICON[k] : key === 'style' ? frameSvg(STYLE_FRAME[k], 'currentColor', 3.4) : k === 'acetato' ? frameSvg('rectangular', 'currentColor', 5.5) : k === 'metal' ? frameSvg('aviador', 'currentColor', 1.6) : frameSvg('redondo', 'currentColor', 3);
+
+function retrigger(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function theme(){ document.documentElement.style.setProperty('--acc', ST.step >= 3 && ST.season && (ST.step > 3 || ST.sub === 2) ? ACCENT[SEASONS[ST.season].fam] : BRAND); }
+const STEP_N = [0.5, 1, 2, 3, 4, 5, 6];
+const kick = n => `Paso ${STEP_N.indexOf(n) + 1} de 7`;
+function renderProg(){ $('prog').innerHTML = STEP_N.map(i => `<i class="${i <= ST.step ? 'on' : ''}"></i>`).join(''); }
+const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--sheetH', sheet.classList.contains('show') ? sheet.offsetHeight + 'px' : '0px'));
+ro.observe(sheet);
+function showSheet(on){ sheet.classList.toggle('show', on); document.documentElement.style.setProperty('--sheetH', on ? sheet.offsetHeight + 'px' : '0px'); }
+
+function swap(html, after){
+  const put = () => { pane.innerHTML = html; [...pane.children].forEach((c, i) => c.style.setProperty('--i', i)); retrigger(pane, 'in'); sheet.scrollTop = 0; after && after(); document.documentElement.style.setProperty('--sheetH', sheet.classList.contains('show') ? sheet.offsetHeight + 'px' : '0px'); };
+  if (!pane.innerHTML || reduce || !sheet.classList.contains('show')){ put(); return; }
+  pane.classList.add('out');
+  setTimeout(() => { pane.classList.remove('out'); put(); }, 170);
+}
+function go(n, sub = 0){
+  const prevStep = ST.step;
+  ST.step = n; ST.sub = sub; ST.done = Math.max(ST.done, n - 1);
+  if (n === 3) computeSeason();
+  renderProg(); theme();
+  sheet.classList.toggle('full', n === 6); sheet.classList.toggle('try', n === 4); sheet.classList.toggle('mini', n === 4 && !!ST.mini);
+  if (n === 4) startTry(); else if (prevStep === 4) stopTry();
+  if (n < 4) $('gl3').hidden = true;
+  const html = n === 0.5 ? paneUse() : n === 1 ? paneCam() : n === 2 ? paneShape() : n === 3 ? paneColor(sub) : n === 4 ? paneTry() : n === 5 ? panePref(sub) : paneResult();
+  const wasHidden = !sheet.classList.contains('show');
+  swap(html, () => afterRender(n));
+  if (wasHidden) requestAnimationFrame(() => showSheet(true));
+  if (n > 1) hint(n === 4 ? (stream ? 'Desliza sobre tu cara para cambiar' : '') : '');
+}
+
+// ---------- Paso 1: cámara ----------
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+function paneCam(){
+  const on = !!stream;
+  return `<div class="kick">${kick(1)}</div><h2>Verifiquemos tu rostro</h2>
+  <div class="checkrow" id="checks">${[['face','Rostro'],['front','De frente'],['near','Distancia'],['light','Luz'],['still','Quieto']].map(([k, l]) => `<span data-k="${k}"><i></i>${l}</span>`).join('')}</div>
+  ${on ? '<p class="sub">Sin lentes y mirando a la cámara: la foto se toma sola cuando todo esté en verde.</p>' : `<div class="privcard">${LOCK}<div><b>Antes de activar tu cámara</b><ul><li>La imagen se analiza solo en tu teléfono, dentro del navegador.</li><li>No guardamos ni enviamos fotos, video ni medidas de tu rostro.</li><li>Al terminar, solo tú decides si nos envías tu resultado por WhatsApp.</li></ul><button class="linkbtn" data-priv>Ver aviso de privacidad</button></div></div>`}
+  <div class="row">${on ? '<button data-act="snap">Tomar ahora</button>' : '<button class="pri" data-act="start">Entendido, activar cámara</button>'}<label class="btn">Usar una foto<input type="file" id="file" accept="image/*" hidden></label></div>
+  <p class="note" id="status">${landmarker ? '' : 'Cargando detector facial…'}</p>`;
+}
+// ---------- Paso 2: forma ----------
+function whyText(){ const fs = ST.face; return ST.shape !== fs.shape ? 'Elegido por ti.' : fs.why.length ? 'Porque ' + fs.why.join(', ') + '.' : 'Tus proporciones son equilibradas.'; }
+function paneShape(){
+  const fs = ST.face, order = [fs.shape, fs.second, ...Object.keys(FACES).filter(k => k !== fs.shape && k !== fs.second)];
+  const m = [['Largo/ancho', fs.m.rl, 2], ['Frente', fs.m.rf, 2], ['Mandíbula', fs.m.rj, 2], ['Mentón', fs.m.ang, 0]];
+  return `<div class="kick">${kick(2)} · Tu forma de rostro</div>
+  <div class="big reveal" id="bigShape">${FACES[ST.shape].n}</div>
+  <p class="sub" id="whyShape">${whyText()}</p>
+  <div class="meas" id="meas">${m.map(([l, v, d]) => `<span>${l} <b data-v="${v}" data-d="${d}">0</b></span>`).join('')}</div>
+  <h3>¿Te identificas? Toca la tuya</h3>
+  <div class="opts six" id="shapeOpts">${order.map((k, i) => `<button class="opt" data-act="shape" data-k="${k}" aria-pressed="${k === ST.shape}"><svg class="face draw" viewBox="0 0 60 80" aria-hidden="true"><path pathLength="1" d="${FACES[k].d}" fill="none" stroke="currentColor" stroke-width="4"/></svg>${FACES[k].n}${i < 2 ? `<small>${i === 0 ? 'Detectada' : 'Posible'}</small>` : ''}</button>`).join('')}</div>
+  <div class="row"><button data-act="retake">Repetir foto</button><button class="pri" data-act="next">Continuar</button></div>`;
+}
+function updateShape(){
+  $('bigShape').textContent = FACES[ST.shape].n; retrigger($('bigShape'), 'reveal');
+  $('whyShape').textContent = whyText();
+  $('shapeOpts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.shape));
+}
+// ---------- Paso 3: color ----------
+// Colorimetría: combina lo que mide la cámara con respuestas simples (la cámara sola no es confiable con cualquier luz)
+const EYE_FROM = {'Azul o gris':'azul', 'Gris':'azul', 'Verde o avellana':'verde', 'Café':'cafe-claro', 'Café oscuro':'cafe-oscuro'};
+const HAIR_FROM = {'Rubio':'rubio', 'Castaño claro':'castano-claro', 'Castaño oscuro':'castano-oscuro', 'Negro':'negro', 'Cobrizo':'cobrizo', 'Canoso o platinado':'canoso'};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function computeSeason(){
+  const co = ST.col;
+  if (ST.eye == null) ST.eye = EYE_FROM[co.eyeName] || 'cafe-claro';
+  if (ST.hair == null) ST.hair = HAIR_FROM[co.hairName] || 'castano-oscuro';
+  const hair = HAIR[ST.hair], eye = EYES[ST.eye];
+  const skinL = clamp((co.Ls[0] - 35)/45, 0, 1), skinW = clamp((co.hue - 54)/8, -1, 1);
+  // Temperatura: piel, joyas y reacción al sol pesan más que pelo y ojos
+  let w = 0, ws = 0; const addW = (v, k) => { if (v != null){ w += v*k; ws += k; } };
+  addW(skinW, 0.3); addW(ST.jewel && JEWEL[ST.jewel][2] ? {calido:1, frio:-1, neutro:0}[JEWEL[ST.jewel][2]] : null, 0.35);
+  addW(ST.sunr ? SUNR[ST.sunr][1] : null, 0.2); addW(hair.w, 0.1); addW(eye.w, 0.05);
+  const warm = ws ? w/ws : 0;
+  const value = 0.5*hair.L + 0.3*skinL + 0.2*eye.L;                       // claridad general
+  const contrast = clamp(Math.abs(hair.L - skinL)*0.75 + Math.abs(eye.L - skinL)*0.35, 0, 1);
+  const chroma = clamp(0.45*eye.c + 0.35*contrast + 0.2*hair.c, 0, 1);    // nitidez del colorido
+  // Rasgo dominante → estación de 12
+  const lean = warm >= 0 ? 'w' : 'c';
+  const dom = [['light', value - 0.55], ['deep', 0.42 - value], ['bright', chroma - 0.6], ['soft', 0.42 - chroma], ['true', Math.abs(warm)*0.45]].sort((a, b) => b[1] - a[1])[0][0];
+  const MAP = {light:{w:'primavera-clara', c:'verano-claro'}, deep:{w:'otono-profundo', c:'invierno-profundo'}, bright:{w:'primavera-brillante', c:'invierno-brillante'}, soft:{w:'otono-suave', c:'verano-suave'}};
+  ST.season = dom === 'true' ? (lean === 'w' ? (value > 0.5 ? 'primavera-calida' : 'otono-calido') : (value > 0.5 ? 'verano-frio' : 'invierno-frio')) : MAP[dom][lean];
+  ST.under = warm > 0.15 ? 'calido' : warm < -0.15 ? 'frio' : 'neutro';
+  ST.dims = {warm, value, contrast, chroma};
+}
+const contrastTxt = c => c > 0.55 ? 'alto' : c > 0.3 ? 'medio' : 'bajo';
+const WEIGHT = {alto:'Tu contraste alto soporta marcos con presencia: acetato grueso, negro o colores intensos de tu paleta.', medio:'Con contraste medio te favorecen marcos de grosor medio, en los tonos de tu paleta, mejor que el negro total.', bajo:'Con contraste bajo, prefiere marcos finos, translúcidos o en tonos suaves: un marco negro grueso te endurecería la cara.'};
+const palHtml = () => SEASONS[ST.season].pal.map(([n, h], i) => `<i style="background:${h};--i:${i}" title="${n}"></i>`).join('');
+const bar = (label, a, b, v) => `<div class="dim"><span>${label}</span><div class="track"><i style="left:${(clamp(v, 0, 1)*100).toFixed(0)}%"></i></div><small>${a}</small><small>${b}</small></div>`;
+const dimsHtml = () => { const d = ST.dims; return bar('Temperatura', 'Fría', 'Cálida', (d.warm + 1)/2) + bar('Profundidad', 'Clara', 'Profunda', 1 - d.value) + bar('Intensidad', 'Suave', 'Brillante', d.chroma) + bar('Contraste', 'Bajo', 'Alto', d.contrast); };
+const chipRow = (act, opts, cur, det, swatch) => `<div class="pickrow">${Object.entries(opts).map(([k, v]) => `<button class="opt mini" data-act="${act}" data-k="${k}" aria-pressed="${k === cur}">${swatch ? `<span class="dot" style="background:${swatch(k, v)}"></span>` : ''}${Array.isArray(v) ? v[0] : v.n}${k === det ? '<small>detectado</small>' : ''}</button>`).join('')}</div>`;
+function paneColor(sub = 0){
+  const co = ST.col;
+  if (sub === 0) return `<div class="kick">${kick(3)} · Tus colores (1 de 3)</div><h2>Confirma lo que vemos</h2>
+  <div class="traits"><div class="trait"><i style="background:${hex(co.skin)}"></i><div><b>Piel</b>${co.depth}</div></div><div class="trait"><i style="background:${EYES[ST.eye].hex}"></i><div><b>Ojos</b>${EYES[ST.eye].n}</div></div><div class="trait"><i style="background:${HAIR_HEX[ST.hair]}"></i><div><b>Pelo</b>${HAIR[ST.hair].n}</div></div></div>
+  <h3>Tus ojos</h3>${chipRow('eye', EYES, ST.eye, EYE_FROM[co.eyeName], (k, v) => v.hex)}
+  <h3>Tu pelo natural</h3>${chipRow('hair', HAIR, ST.hair, HAIR_FROM[co.hairName], k => HAIR_HEX[k])}
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
+  if (sub === 1) return `<div class="kick">${kick(3)} · Tus colores (2 de 3)</div><h2>Dos preguntas que usan las asesoras</h2>
+  <h3>¿Qué joyas te quedan mejor?</h3>
+  <div class="opts four" id="jewelOpts">${Object.entries(JEWEL).map(([k, v]) => `<button class="opt" data-act="jewel" data-k="${k}" aria-pressed="${k === ST.jewel}"><span class="dot" style="background:${v[1]}"></span>${v[0]}</button>`).join('')}</div>
+  <h3>Al sol, tu piel…</h3>
+  <div class="opts tiles three" id="sunOpts">${Object.entries(SUNR).map(([k, v]) => `<button class="opt" data-act="sunr" data-k="${k}" aria-pressed="${k === ST.sunr}">${v[0]}</button>`).join('')}</div>
+  <p class="note">Si no sabes, sigue igual: usamos lo que mide la cámara.</p>
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Ver mi estación</button></div>`;
+  const S = SEASONS[ST.season];
+  return `<div class="kick">${kick(3)} · Tus colores (3 de 3)</div>
+  <div class="season"><div><small>Tu estación de color</small><div class="big reveal" id="seasonName">${S.n}</div></div><div class="palstrip in" id="seasonPal">${palHtml()}</div></div>
+  <p class="sub">${S.why}</p>
+  <div class="dims">${dimsHtml()}</div>
+  <p class="note">Estimado con tu cámara y tus respuestas. La luz cambia los colores en pantalla: tu asesora lo confirma en la óptica con luz natural.</p>
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Probarme marcos</button></div>`;
+}
+function updateColor(){
+  computeSeason(); theme();
+  for (const [id, key] of [['jewelOpts', 'jewel'], ['sunOpts', 'sunr']]) { const el = $(id); if (el) el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST[key])); }
+}
+// ---------- Paso 4: prueba de siluetas ----------
+const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+const TRY = {eyeMm:null, x:0, y:0, a:0, s:0};
+// Distancia entre comisuras externas de los ojos en mm, combinando dos referencias reales:
+// iris ≈ 11,7 mm y ancho de cara (puntos 234–454) ≈ 140 mm. La media adulta entre comisuras es ~90 mm.
+function eyeSpanMm(iris, eyePx, faceW){
+  const byIris = Math.min(100, Math.max(84, eyePx/(iris/11.7)));
+  const byFace = Math.min(100, Math.max(84, eyePx/(faceW/140)));
+  return (byIris + byFace)/2;
+}
+function silOrder(){
+  const F = FACES[ST.shape], idx = SIL.map((p, i) => i);
+  // grupo: recomendadas, para comparar, menos favorecedoras; dentro de cada grupo los atrevidos al final y el resto en orden inverso del set
+  const group = p => F.rec.includes(p.f) ? 0 : F.avoid.includes(p.f) ? 2 : 1;
+  return idx.sort((a, b) => group(SIL[a]) - group(SIL[b]) || (SIL[a].bold ? 1 : 0) - (SIL[b].bold ? 1 : 0) || b - a);
+}
+const silTag = p => FACES[ST.shape].rec.includes(p.f) ? 'rec' : FACES[ST.shape].avoid.includes(p.f) ? 'avoid' : '';
+const silWhy = p => { const t = silTag(p); return t === 'rec' ? `Recomendada para rostro ${FACES[ST.shape].n.toLowerCase()}${p.bold ? ' · modelo atrevido' : ''}` : t === 'avoid' ? 'Menos favorecedora para tu rostro, pruébala para comparar' : 'Para comparar'; };
+const tryColors = () => [['Negro', '#151515'], ...SEASONS[ST.season].pal.filter(c => !['Negro', 'Blanco', 'Transparente'].includes(c[0]))];
+const colorName = h => { if (h === '#151515') return 'Negro'; for (const [n, c] of Object.entries(FCOL)) if (c === h) return n; return 'Color'; };
+const isFav = () => ST.favs.some(f => f.k === SIL[ST.sil].k && f.c === ST.silColor);
+const favText = () => ST.favs.length ? `${ST.favs.length} favorita${ST.favs.length > 1 ? 's' : ''}: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : 'Toca el corazón en las que te gusten. Puedes guardar varias.';
+function paneTry(){
+  const p = SIL[ST.sil];
+  return `<button class="minbtn" data-act="mini" aria-label="Achicar panel">${ST.mini ? 'Mostrar opciones ▴' : 'Ver más mi cara ▾'}</button>
+  <div class="kick">${kick(4)} · Prueba de ${ST.use === 'sol' ? 'gafas de sol' : 'siluetas'}</div>
+  <div class="tryhead"><div><div class="big" id="silName">${p.n}</div><p class="sub" id="silWhy">${silWhy(p)}</p></div><button class="heart" data-act="fav" id="favBtn" aria-pressed="${isFav()}" aria-label="Me gusta">${HEART}</button></div>
+  <div class="silrow" id="silRow">${silOrder().map(i => `<button class="silchip ${silTag(SIL[i]) === 'avoid' ? 'avoid' : ''}" data-act="sil" data-k="${i}" aria-pressed="${i === ST.sil}">${silTag(SIL[i]) === 'rec' ? '<i class="st"></i>' : ''}${silSvg(SIL[i], 'currentColor')}${SIL[i].n}</button>`).join('')}</div>
+  <div class="trybar"><div class="colrow" id="colRow">${tryColors().map(([n, h]) => `<button data-act="silcol" data-k="${h}" style="background:${h}" aria-pressed="${h === ST.silColor}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
+  <p class="note" id="favCount">${favText()}</p>
+  <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
+}
+function updateTry(){
+  const p = SIL[ST.sil];
+  $('silName').textContent = p.n; $('silWhy').textContent = silWhy(p);
+  $('silRow').querySelectorAll('button').forEach(b => { const on = +b.dataset.k === ST.sil; b.setAttribute('aria-pressed', on); if (on) b.scrollIntoView({behavior:reduce ? 'auto' : 'smooth', inline:'center', block:'nearest'}); });
+  $('colRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.silColor));
+  const fb = $('favBtn'); fb.setAttribute('aria-pressed', isFav()); retrigger(fb, 'x');
+  $('favCount').textContent = favText();
+  if (!stream || !live) drawTryStatic();
+}
+function startTry(){
+  if (!ST.favs.length && ST.step === 4){ ST.sil = silOrder()[0]; ST.silColor = '#151515'; }
+  TRY.eyeMm = null; TRY.s = 0; G3.eyeMm = null; resetFilt(); lastGuide = '';
+  if (stream){ $('mir').classList.remove('flat'); cap.hidden = true; video.hidden = false; live = true; lastT = -1; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); }
+  else drawTryStatic();
+}
+function stopTry(){
+  faceZoom(null); live = false; video.hidden = true; cap.hidden = false; $('mir').classList.toggle('flat', ST.flat);
+  if (ST.step === 3 || ST.step === 2) drawOverlay(ST.f, cap.width, cap.height, ST.col.pts); else drawTryStatic();
+}
+function silPose(f, W, H, smooth){
+  const {P, D} = geo(f, W, H);
+  const iris = (D(469, 471) + D(474, 476))/2, eyePx = D(33, 263), est = eyeSpanMm(iris, eyePx, D(234, 454));
+  TRY.eyeMm = smooth && TRY.eyeMm ? TRY.eyeMm + (est - TRY.eyeMm)*0.05 : est;
+  const pxmm = eyePx/TRY.eyeMm, a = P(468), b = P(473), e1 = P(33), e2 = P(263);
+  const x = (a[0] + b[0])/2, y = (a[1] + b[1])/2, ang = Math.atan2(e2[1] - e1[1], e2[0] - e1[0]);
+  if (smooth && TRY.s){
+    const d = Math.hypot(x - TRY.x, y - TRY.y), k = Math.min(0.75, Math.max(0.12, d/(TRY.s*3)));
+    if (d > 0.4){ TRY.x += (x - TRY.x)*k; TRY.y += (y - TRY.y)*k; }
+    TRY.a += (ang - TRY.a)*Math.max(0.15, k*0.7); TRY.s += (pxmm - TRY.s)*0.12;
+  }
+  else Object.assign(TRY, {x, y, a:ang, s:pxmm});
+}
+// Acerca la cámara a la cara para que el marco se vea grande (como un espejo de óptica)
+const ZM = {s:1, x:0, y:0, on:true};
+function faceZoom(f, W, H, snap){
+  const m = $('mir');
+  if (!f || !ZM.on){ Object.assign(ZM, {s:1, x:0, y:0}); m.style.transform = ''; m.style.transition = ''; return; }
+  const bg = $('bg'), bw = bg.clientWidth, bh = bg.clientHeight, k = Math.max(bw/W, bh/H), ox = (bw - W*k)/2, oy = (bh - H*k)/2;
+  const flip = !m.classList.contains('flat');
+  const X = i => { const px = ox + f[i].x*W*k; return flip ? bw - px : px; }, Y = i => oy + f[i].y*H*k;
+  const fh = Y(152) - Y(10), cx = (X(234) + X(454))/2, cy = (Y(10) + Y(152))/2;
+  const s = Math.min(2.4, Math.max(1, bh*0.82/fh));
+  const lim = (v, r) => Math.max(-r, Math.min(r, v));
+  const tx = lim(-s*(cx - bw/2), (s - 1)*bw/2 - s*ox), ty = lim(bh*0.47 - bh/2 - s*(cy - bh/2), (s - 1)*bh/2 - s*oy);
+  const a = snap || reduce ? 1 : 0.1;
+  ZM.s += (s - ZM.s)*a; ZM.x += (tx - ZM.x)*a; ZM.y += (ty - ZM.y)*a;
+  m.style.transition = 'none';
+  m.style.transform = `translate(${ZM.x.toFixed(1)}px,${ZM.y.toFixed(1)}px) scale(${ZM.s.toFixed(3)})${flip ? ' scaleX(-1)' : ''}`;
+}
+function drawTryStatic(){
+  if (!ST.f) return;
+  faceZoom(ST.f, cap.width, cap.height, true);
+  ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+  readLight(ST.f, cap, true);
+  render3D(ST.f, cap.width, cap.height, false);
+}
+// ================= Marcos en 3D: técnicas de probadores profesionales =================
+const G3 = {r:null, scene:null, cam:null, root:null, holder:null, occ:null, model:null, key:'', W:0, H:0, eyeMm:null, hemi:null, sun:null, qPrev:null, n:0};
+const svgL = new SVGLoader();
+const parseD = d => svgL.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill-rule="evenodd"/></svg>`).paths;
+const shapesOf = d => parseD(d).flatMap(p => SVGLoader.createShapes(p));
+const pointsOf = d => parseD(d).flatMap(p => p.subPaths.map(sp => sp.getPoints()));
+const WRAP = 0.0011; // curvatura del frente (mm)
+const bend = g => { const a = g.attributes.position; for (let i = 0; i < a.count; i++){ const x = a.getX(i); a.setZ(i, a.getZ(i) - WRAP*x*x); } a.needsUpdate = true; return g; };
+// Filtro One Euro: estable quieto, ágil en movimiento
+class OneEuro {
+  constructor(minCutoff = 1.2, beta = 0.02, dCutoff = 1){ Object.assign(this, {minCutoff, beta, dCutoff, x:null, dx:0, t:null}); }
+  alpha(cut, dt){ const tau = 1/(2*Math.PI*cut); return 1/(1 + tau/dt); }
+  f(v, t){
+    if (this.x == null){ this.x = v; this.t = t; return v; }
+    const dt = Math.max(1e-3, (t - this.t)/1000); this.t = t;
+    const dv = (v - this.x)/dt, ad = this.alpha(this.dCutoff, dt); this.dx = this.dx + ad*(dv - this.dx);
+    const cut = this.minCutoff + this.beta*Math.abs(this.dx), a = this.alpha(cut, dt);
+    return (this.x = this.x + a*(v - this.x));
+  }
+  reset(){ this.x = null; }
+}
+const FILT = {pos:[0, 1, 2].map(() => new OneEuro(1.0, 0.015)), rot:[0, 1, 2, 3].map(() => new OneEuro(1.5, 0.3)), s:new OneEuro(0.6, 0.002)};
+const resetFilt = () => { for (const k of [...FILT.pos, ...FILT.rot, FILT.s]) k.reset(); G3.qPrev = null; };
+// Malla real del rostro: oculta lo que queda detrás y recibe la sombra del marco
+const NF = 468, facePos = new Float32Array(NF*3), faceGeo = new THREE.BufferGeometry();
+faceGeo.setAttribute('position', new THREE.BufferAttribute(facePos, 3));
+let faceIndexed = false;
+function init3D(){
+  if (G3.r) return;
+  const r = new THREE.WebGLRenderer({canvas:$('gl3'), alpha:true, antialias:true, preserveDrawingBuffer:true});
+  r.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x5a4636, 0.5); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.castShadow = true; sun.shadow.mapSize.set(512, 512); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5; scene.add(sun, sun.target);
+  const cam = new THREE.OrthographicCamera(0, 1, 0, -1, -10000, 10000);
+  const root = new THREE.Group(); root.matrixAutoUpdate = false; scene.add(root);
+  const holder = new THREE.Group(); root.add(holder);
+  const occ = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.MeshBasicMaterial({colorWrite:false})); occ.renderOrder = -2; root.add(occ);
+  const faceOcc = new THREE.Mesh(faceGeo, new THREE.MeshBasicMaterial({colorWrite:false, side:THREE.DoubleSide})); faceOcc.renderOrder = -1; faceOcc.frustumCulled = false;
+  const faceShadow = new THREE.Mesh(faceGeo, new THREE.ShadowMaterial({opacity:0.17, side:THREE.DoubleSide, depthWrite:false})); faceShadow.receiveShadow = true; faceShadow.frustumCulled = false; faceShadow.renderOrder = 3;
+  scene.add(faceOcc, faceShadow);
+  Object.assign(G3, {r, scene, cam, root, holder, occ, hemi, sun});
+}
+function buildSet(p, color){
+  // Vista "silueta": lámina plana y mate como las piezas del set. Vista "marco": marco realista con cristales y patillas.
+  const sil = ST.view !== 'marco';
+  const G = silGeo(p), metal = p.fin === 'metal', grp = new THREE.Group();
+  const depth = sil ? 2 : metal ? 1.6 : 4.2, W = sil ? 0 : WRAP;
+  const flex = g => { const a = g.attributes.position; for (let i = 0; i < a.count; i++){ const x = a.getX(i); a.setZ(i, a.getZ(i) - W*x*x); } a.needsUpdate = true; return g; };
+  let mat;
+  if (sil){
+    mat = new THREE.MeshStandardMaterial({color, roughness:0.9, metalness:0, side:THREE.DoubleSide});
+    if (CAREY[color]){ careyPattern(document.createElement('canvas').getContext('2d'), color); const t = new THREE.CanvasTexture(PATS[color]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/22, 1/22); t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.color.set('#ffffff'); }
+  } else mat = material({color, kind:'acetato'});
+  const silver = sil ? mat : new THREE.MeshStandardMaterial({color:'#c9ccd2', metalness:1, roughness:0.25});
+  const extrude = d => { const sh = shapesOf(d); if (!sh.length) return; const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelThickness:sil ? 0.12 : metal ? 0.25 : 0.6, bevelSize:sil ? 0.1 : metal ? 0.2 : 0.45, bevelSegments:sil ? 1 : 2, curveSegments:2}); g.scale(1, -1, 1); g.translate(0, 0, -depth); grp.add(new THREE.Mesh(flex(g), mat)); };
+  if (G.frameD) extrude(G.frameD);
+  if (G.bridge.fill) extrude(G.bridge.d);
+  extrude(G.stubShortD);
+  const tube = (d, r, m) => { for (const pts of pointsOf(d)){ if (pts.length < 2) continue; const closed = pts[0].distanceTo(pts[pts.length - 1]) < 0.5; const v = (closed ? pts.slice(0, -1) : pts).map(q => new THREE.Vector3(q.x, -q.y, -depth*0.5 - W*q.x*q.x)); if (v.length < 2) continue; grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v, closed), Math.min(300, v.length*2), Math.max(sil ? 0.45 : 0.3, r), 8, closed), m)); } };
+  if (!G.bridge.fill) tube(G.bridge.d, G.bridge.w/2, mat);
+  for (const e of G.extras){
+    const m = sil ? mat : e.kind === 'metal' ? (p.type === 'browline' ? silver : mat) : new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:e.kind === 'nylon' ? 0.45 : 0.3, roughness:0.1, depthWrite:false});
+    tube(e.d, sil && e.kind !== 'metal' ? 0.5 : e.w/2, m);
+  }
+  // cristales: en la silueta solo si son de sol
+  const sun = p.sun || ST.use === 'sol';
+  if (!sil || sun){
+    const lg = flex(new THREE.ShapeGeometry(shapesOf(G.lensD)).scale(1, -1, 1).translate(0, 0, -depth*0.5));
+    const glass = new THREE.MeshPhysicalMaterial({color:sun ? '#2b2420' : '#ffffff', transparent:true, opacity:sun ? 0.84 : 0.08, roughness:sil ? 0.6 : 0.04, clearcoat:sil ? 0 : 1, depthWrite:false, side:THREE.DoubleSide});
+    const lens = new THREE.Mesh(lg, glass); lens.renderOrder = 2; grp.add(lens);
+  }
+  if (sil){
+    // patillas planas, recortadas de la misma lámina
+    const L = 140, hy = G.hy, th = Math.max(2.6, Math.min(4, G.th*0.85));
+    const cy = d => d < L - 38 ? hy : hy - 22*((d - (L - 38))/38)**2;
+    const top = [], bot = [];
+    for (let i = 0; i <= 40; i++){ const d = i/40*L, w = th*(1 - 0.25*d/L); top.push([d, cy(d) + w/2]); bot.push([d, cy(d) - w/2]); }
+    const sh = new THREE.Shape(top.concat(bot.reverse()).map(([d, y]) => new THREE.Vector2(d, y)));
+    for (const s of [1, -1]){
+      const g = new THREE.ExtrudeGeometry(sh, {depth:1.4, bevelEnabled:false, curveSegments:2});
+      g.rotateY(Math.PI/2); g.translate(s > 0 ? G.ex + 0.6 : -(G.ex + 2), 0, -depth*0.5);
+      grp.add(new THREE.Mesh(g, mat));
+    }
+  }
+  if (!sil){
+    for (const [px, py] of G.pins){ const pin = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 8), silver); pin.position.set(px, -py, 0.25 - W*px*px); grp.add(pin); }
+    for (const [px, py] of G.pads){ const pad = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:0.4, roughness:0.15})); pad.scale.set(1.2, 2, 0.6); pad.position.set(px, -py, -6); grp.add(pad); }
+    const hy = G.topY*0.5, L = 145;
+    for (const s of [1, -1]){
+      const x0 = s*(G.ex + 1.2), z0 = -depth - W*G.ex*G.ex;
+      const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, hy, z0), new THREE.Vector3(x0 + s*3, hy, z0 - 40), new THREE.Vector3(x0 + s*4, hy - 2, -(L - 35)), new THREE.Vector3(x0 + s*3.5, hy - 12, -(L - 10)), new THREE.Vector3(x0 + s*2.5, hy - 24, -L)]);
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(c, 48, metal ? 0.9 : 1.6, 10), mat));
+    }
+  }
+  grp.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return {grp, hx:G.ex};
+}
+function careyTex(color){ careyPattern(document.createElement('canvas').getContext('2d'), color); const t = new THREE.CanvasTexture(PATS[color]); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/20, 1/20); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function material(m){
+  if (m.kind === 'metal') return new THREE.MeshStandardMaterial({color:m.color, metalness:1, roughness:0.22, envMapIntensity:1.3});
+  const mat = new THREE.MeshPhysicalMaterial({color:m.color, roughness:0.32, clearcoat:1, clearcoatRoughness:0.08, envMapIntensity:1.1});
+  if (CAREY[m.color]){ mat.map = careyTex(m.color); mat.color.set('#ffffff'); }
+  if (m.kind === 'cristal'){ mat.transparent = true; mat.opacity = 0.55; mat.roughness = 0.12; mat.depthWrite = false; }
+  if (m.kind === 'degradado'){ mat.transparent = true; mat.opacity = 0.88; }
+  return mat;
+}
+function buildReal(m){
+  const p = SIL.find(q => q.k === m.base), G = silGeo(p), metal = m.kind === 'metal';
+  const depth = metal ? 1.5 : 4.4, grp = new THREE.Group(), mat = material(m);
+  const silver = new THREE.MeshStandardMaterial({color:'#d4d6db', metalness:1, roughness:0.2});
+  const add = (g, mt, shadow = true) => { const me = new THREE.Mesh(g, mt); me.castShadow = shadow; grp.add(me); return me; };
+  const extrude = d => { const sh = shapesOf(d); if (!sh.length) return; const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelThickness:metal ? 0.3 : 0.7, bevelSize:metal ? 0.25 : 0.55, bevelSegments:3, curveSegments:3}); g.scale(1, -1, 1); g.translate(0, 0, -depth); g.computeVertexNormals(); add(bend(g), mat); };
+  if (G.frameD) extrude(G.frameD);
+  if (G.bridge.fill) extrude(G.bridge.d);
+  extrude(G.stubShortD);
+  const tube = (d, r, mt) => { for (const pts of pointsOf(d)){ if (pts.length < 2) continue; const closed = pts[0].distanceTo(pts[pts.length - 1]) < 0.5; const v = (closed ? pts.slice(0, -1) : pts).map(q => new THREE.Vector3(q.x, -q.y, -depth*0.5 - WRAP*q.x*q.x)); if (v.length > 1) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v, closed), Math.min(300, v.length*2), Math.max(0.35, r), 10, closed), mt); } };
+  if (!G.bridge.fill) tube(G.bridge.d, G.bridge.w/2, mat);
+  for (const e of G.extras) if (e.kind === 'metal') tube(e.d, e.w/2, mat);
+  // ---------- 3. Cristales curvos con reflejos reales (malla densa recortada con la forma del lente) ----------
+  const R = 140, inner = lensPts(p), sag = r2 => R - Math.sqrt(Math.max(0, R*R - r2));
+  for (const s of [1, -1]){
+    const pts = inner.map(([x, y]) => [s*x, y]), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), bw = x1 - x0, bh = y1 - y0;
+    const cw = 256, ch = Math.round(256*bh/bw), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const cx2 = cv.getContext('2d');
+    cx2.fillStyle = '#000'; cx2.fillRect(0, 0, cw, ch);
+    if (m.sun){ const gr = cx2.createLinearGradient(0, 0, 0, ch); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#6a6a6a'); cx2.fillStyle = gr; } else cx2.fillStyle = '#fff';
+    cx2.beginPath(); pts.forEach(([x, y], i) => { const u = (x - x0)/bw*cw, v = (y1 - y)/bh*ch; i ? cx2.lineTo(u, v) : cx2.moveTo(u, v); }); cx2.closePath(); cx2.fill();
+    const mask = new THREE.CanvasTexture(cv);
+    const pg = new THREE.PlaneGeometry(bw, bh, 40, 30), pa = pg.attributes.position, ccx = s*G.cx + (x0 + x1)/2, ccy = (y0 + y1)/2;
+    for (let i = 0; i < pa.count; i++){
+      const wx = ccx + pa.getX(i), wy = ccy + pa.getY(i), lxr = wx - s*G.cx;
+      pa.setXYZ(i, wx, wy, -depth*0.45 + 1.2 - sag(lxr*lxr + wy*wy) - WRAP*wx*wx);
+    }
+    pg.computeVertexNormals();
+    const glass = new THREE.MeshPhysicalMaterial({color:m.sun ? '#253021' : '#ffffff', metalness:0, roughness:0.03, transparent:true, opacity:m.sun ? 0.9 : 0.12, alphaMap:mask, clearcoat:1, envMapIntensity:m.sun ? 1.6 : 1.3, depthWrite:false, side:THREE.DoubleSide});
+    const lens = add(pg, glass, false); lens.renderOrder = 2; lens.userData.glass = true;
+  }
+  // remaches, plaquetas y bisagras
+  for (const [px, py] of G.pins){ const pin = add(new THREE.CylinderGeometry(0.6, 0.6, 0.6, 16).rotateX(Math.PI/2), silver, false); pin.position.set(px, -py, 0.3 - WRAP*px*px); }
+  for (const [px, py] of G.pads){ const pad = add(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshPhysicalMaterial({color:'#ffffff', transparent:true, opacity:0.45, roughness:0.1, clearcoat:1}), false); pad.scale.set(1.3, 2.1, 0.6); pad.position.set(px, -py, -7); }
+  // patillas: planas en acetato (con alma metálica a la vista), finas en metal
+  const L = 142, hy = G.hy;
+  for (const s of [1, -1]){
+    const x0 = s*(G.ex + 1.4), z0 = -depth*0.5 - WRAP*G.ex*G.ex;
+    const hinge = add(new THREE.CylinderGeometry(0.9, 0.9, 4.5, 16), silver, false); hinge.position.set(x0, hy, z0 - depth*0.5);
+    if (metal){
+      const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, hy, z0), new THREE.Vector3(x0 + s*2.5, hy, z0 - 40), new THREE.Vector3(x0 + s*3.5, hy - 1.5, -(L - 35)), new THREE.Vector3(x0 + s*3, hy - 12, -(L - 10)), new THREE.Vector3(x0 + s*2, hy - 24, -L)]);
+      add(new THREE.TubeGeometry(c, 60, 0.75, 10), mat);
+      const tip = new THREE.CatmullRomCurve3([new THREE.Vector3(x0 + s*3.4, hy - 4, -(L - 30)), new THREE.Vector3(x0 + s*3, hy - 12, -(L - 10)), new THREE.Vector3(x0 + s*2, hy - 24, -L)]);
+      add(new THREE.TubeGeometry(tip, 30, 1.3, 10), new THREE.MeshPhysicalMaterial({color:'#2a2622', roughness:0.4, clearcoat:0.6}));
+    } else {
+      const th = Math.min(5.5, G.th*0.95), cy = d => d < L - 40 ? 0 : -22*((d - (L - 40))/40)**2, top = [], bot = [];
+      for (let i = 0; i <= 48; i++){ const d = i/48*L, w = th*(1 - 0.35*d/L); top.push(new THREE.Vector2(d, cy(d) + w/2)); bot.push(new THREE.Vector2(d, cy(d) - w/2)); }
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape(top.concat(bot.reverse())), {depth:1.6, bevelEnabled:true, bevelThickness:0.35, bevelSize:0.3, bevelSegments:2});
+      g.rotateY(Math.PI/2); g.translate(s > 0 ? x0 - 0.8 : x0 - 0.8, hy, z0); g.computeVertexNormals(); add(g, mat);
+    }
+  }
+  return {grp, hx:G.ex};
+}
+function build3D(p, color){
+  if (ST.view !== 'marco') return buildSet(p, color);
+  return buildReal({base:p.k, color, kind:p.fin === 'metal' ? 'metal' : p.fin === 'cristal' ? 'cristal' : p.fin === 'degradado' ? 'degradado' : 'acetato', sun:p.sun || ST.use === 'sol'});
+}
+function dispose3D(o){ o.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material){ if (m.material.map) m.material.map.dispose(); if (m.material.alphaMap) m.material.alphaMap.dispose(); m.material.dispose(); } }); }
+// Luz real: dirección, intensidad y tono a partir de la cara
+const lc = document.createElement('canvas'); lc.width = 96; lc.height = 72; const lcx = lc.getContext('2d', {willReadFrequently:true});
+const LIGHT = {dir:new THREE.Vector3(-0.2, 0.4, 1).normalize(), lum:140, tint:new THREE.Color(1, 1, 1)};
+function readLight(f, src, reset){
+  lcx.drawImage(src, 0, 0, 96, 72);
+  const px = i => { const x = Math.min(94, Math.max(1, Math.round(f[i].x*96))), y = Math.min(70, Math.max(1, Math.round(f[i].y*72))); const d = lcx.getImageData(x - 1, y - 1, 3, 3).data; let r = 0, g = 0, b = 0; for (let k = 0; k < d.length; k += 4){ r += d[k]; g += d[k + 1]; b += d[k + 2]; } const n = d.length/4; return [r/n, g/n, b/n]; };
+  const L = c => c[0]*0.3 + c[1]*0.59 + c[2]*0.11;
+  const left = px(50), right = px(280), top = px(151), bot = px(199), nose = px(4);
+  const avg = (L(left) + L(right) + L(top) + L(bot))/4, k = reset ? 1 : 0.15;
+  const dx = (L(right) - L(left))/Math.max(30, avg), dy = (L(top) - L(bot))/Math.max(30, avg);
+  LIGHT.dir.lerp(new THREE.Vector3(Math.max(-0.5, Math.min(0.5, dx*0.9)), 0.3 + Math.max(-0.3, Math.min(0.4, dy*0.8)), 1.7).normalize(), k).normalize();
+  LIGHT.lum += (avg - LIGHT.lum)*k;
+  const s = (nose[0] + nose[1] + nose[2])/3 || 1;
+  LIGHT.tint.lerp(new THREE.Color(Math.min(1.2, nose[0]/s), Math.min(1.2, nose[1]/s), Math.min(1.2, nose[2]/s)), k*0.7);
+}
+function applyLight(center, sizePx){
+  G3.r.toneMappingExposure = Math.max(0.55, Math.min(1.3, LIGHT.lum/135));
+  G3.hemi.color.setRGB(1, 1, 1).lerp(LIGHT.tint, 0.25); G3.hemi.intensity = 0.45;
+  G3.sun.color.setRGB(1, 1, 1).lerp(LIGHT.tint, 0.15); G3.sun.intensity = 1.25;
+  G3.sun.position.copy(center).addScaledVector(LIGHT.dir, sizePx*3); G3.sun.target.position.copy(center); G3.sun.target.updateMatrixWorld();
+  const c = G3.sun.shadow.camera, rr = sizePx*0.9; c.left = -rr; c.right = rr; c.top = rr; c.bottom = -rr; c.near = 1; c.far = sizePx*8; c.updateProjectionMatrix();
+}
+// Guía para ubicar el rostro durante la prueba
+let lastGuide = '';
+function guideTry(size, zA, xA){
+  let msg;
+  if (size < 0.14) msg = 'Acércate un poco a la cámara';
+  else if (size > 0.36) msg = 'Aléjate un poco de la cámara';
+  else if (zA.y > 0.22) msg = 'Sube el celular a la altura de tus ojos';
+  else if (zA.y < -0.25) msg = 'Baja un poco el celular';
+  else if (Math.abs(zA.x) > 0.3) msg = 'Mira de frente para ver el calce';
+  else if (Math.abs(xA.y) > 0.2) msg = 'Endereza la cabeza';
+  else if (LIGHT.lum < 70) msg = 'Busca más luz, idealmente de frente';
+  else msg = 'Desliza sobre tu cara para cambiar';
+  if (msg !== lastGuide){ lastGuide = msg; hint(msg); }
+}
+function render3D(f, W, H, smooth){
+  if (!ST.viewChosen){ $('gl3').hidden = true; return; }
+  init3D(); $('gl3').hidden = false;
+  if (G3.W !== W || G3.H !== H){ G3.r.setSize(W, H, false); G3.cam.right = W; G3.cam.bottom = -H; G3.cam.updateProjectionMatrix(); G3.W = W; G3.H = H; }
+  const key = SIL[ST.sil].k + ST.silColor + (ST.use === 'sol' ? '·sol' : '') + ST.view;
+  if (G3.key !== key){
+    if (G3.model){ G3.holder.remove(G3.model.grp); dispose3D(G3.model.grp); }
+    G3.model = build3D(SIL[ST.sil], ST.silColor); G3.holder.add(G3.model.grp); G3.key = key;
+    G3.holder.rotation.x = ST.view === 'marco' ? THREE.MathUtils.degToRad(6) : 0;
+    G3.occ.scale.set(G3.model.hx + 3, 120, 100); G3.occ.position.set(0, 2, -108);
+  }
+  if (!smooth) resetFilt();
+  const t = performance.now(), V = i => new THREE.Vector3(f[i].x*W, -f[i].y*H, -f[i].z*W);
+  if (!faceIndexed){ const pts = []; for (let i = 0; i < NF; i++) pts.push([f[i].x, f[i].y]); faceGeo.setIndex(Array.from(Delaunay.from(pts).triangles)); faceIndexed = true; }
+  const xA = V(263).sub(V(33)).normalize(); let yA = V(10).sub(V(152));
+  const zA = new THREE.Vector3().crossVectors(xA, yA).normalize(); yA = new THREE.Vector3().crossVectors(zA, xA).normalize();
+  const iris = (V(469).distanceTo(V(471)) + V(474).distanceTo(V(476)))/2, eyePx = V(33).distanceTo(V(263));
+  const est = eyeSpanMm(iris, eyePx, V(234).distanceTo(V(454))); G3.eyeMm = smooth && G3.eyeMm ? G3.eyeMm + (est - G3.eyeMm)*0.03 : est;
+  const pxmm = FILT.s.f(eyePx/G3.eyeMm, t);
+  for (let i = 0; i < NF; i++){ facePos[i*3] = f[i].x*W - zA.x*1.5*pxmm; facePos[i*3 + 1] = -f[i].y*H - zA.y*1.5*pxmm; facePos[i*3 + 2] = -f[i].z*W - zA.z*1.5*pxmm; }
+  faceGeo.attributes.position.needsUpdate = true; faceGeo.computeVertexNormals(); faceGeo.computeBoundingSphere();
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, yA, zA));
+  const p168 = V(168), mid = V(468).add(V(473)).multiplyScalar(0.5);
+  const pos = p168.clone().addScaledVector(yA, mid.clone().sub(p168).dot(yA) - 2.5*pxmm).addScaledVector(zA, 4.5*pxmm);
+  const fp = new THREE.Vector3(...[pos.x, pos.y, pos.z].map((v, k) => FILT.pos[k].f(v, t)));
+  if (G3.qPrev && G3.qPrev.dot(q) < 0){ q.x *= -1; q.y *= -1; q.z *= -1; q.w *= -1; }
+  const fq = new THREE.Quaternion(...[q.x, q.y, q.z, q.w].map((v, k) => FILT.rot[k].f(v, t))).normalize(); G3.qPrev = fq.clone();
+  G3.root.matrix.compose(fp, fq, new THREE.Vector3(pxmm, pxmm, pxmm));
+  applyLight(fp, eyePx*2.2);
+  G3.r.render(G3.scene, G3.cam);
+  if (smooth) guideTry(eyePx/W, zA, xA);
+}
+// Deslizar sobre la cara para cambiar de silueta
+{
+  let sx = null;
+  $('bg').addEventListener('touchstart', e => { if (ST.step === 4) sx = e.touches[0].clientX; }, {passive:true});
+  $('bg').addEventListener('touchend', e => {
+    if (ST.step !== 4 || sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) < 40) return;
+    const order = silOrder(), i = order.indexOf(ST.sil);
+    ST.sil = order[(i + (dx < 0 ? 1 : -1) + order.length) % order.length]; updateTry();
+  }, {passive:true});
+  addEventListener('keydown', e => { if (ST.step !== 4 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; const order = silOrder(), i = order.indexOf(ST.sil); ST.sil = order[(i + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length]; updateTry(); });
+}
+
+// ---------- Paso 5: preferencias, una pregunta por tarjeta ----------
+const QUESTIONS = [['style', '¿Qué estilo te representa?', STYLES], ['mat', '¿Qué material prefieres?', MATS]];
+// Primera pregunta, antes de la cámara
+function paneUse(){
+  return `<div class="kick">${kick(0.5)}</div><h2>¿Qué lentes buscas?</h2>
+  <div class="opts tiles">${Object.entries(USES).map(([k, v]) => `<button class="opt tile" data-act="use" data-k="${k}" aria-pressed="${ST.use === k}">${icon('use', k)}<span>${v}</span><small>${DESC.use[k]}</small></button>`).join('')}</div>
+  <p class="note">Después podrás ver también la opción contraria.</p>`;
+}
+function panePref(sub){
+  const [key, q, opts] = QUESTIONS[sub];
+  return `<div class="kick">${kick(5)} · Pregunta ${sub + 1} de 2</div><h2>${q}</h2>
+  <div class="opts tiles ${key === 'mat' ? 'three' : ''}">${Object.entries(opts).map(([k, v]) => `<button class="opt tile" data-act="pref" data-key="${key}" data-k="${k}" aria-pressed="${ST[key] === k}">${icon(key, k)}<span>${v}</span><small>${DESC[key][k]}</small></button>`).join('')}</div>
+  <div class="row"><button data-act="back">Atrás</button></div>`;
+}
+// ---------- Paso 5: resultado ----------
+function paneResult(){
+  const F = FACES[ST.shape], S = SEASONS[ST.season], P = picks();
+  const lumH = h => { const n = parseInt(h.slice(1), 16); return 0.3*(n >> 16) + 0.59*((n >> 8) & 255) + 0.11*(n & 255); };
+  let pc = S.pal.map(p => p[1]).filter(h => lumH(h) < 185); while (pc.length < 5) pc = pc.concat(pc);
+  const tip = ST.use === 'pantalla' ? ' Pide cristales con filtro de luz azul.' : ST.use === 'sol' ? ' Verifica protección UV400.' : '';
+  return `<div class="banner" id="banner" style="background:linear-gradient(120deg,${pc[0]},${pc[2]} 45%,${pc[4]} 75%,${pc[1]})">${ST.photo ? `<img src="${ST.photo}" alt="Tu foto" class="${ST.flat ? 'flat' : ''}">` : ''}<div><small>Rostro ${F.n.toLowerCase()} · ${S.n} · ${STYLES[ST.style]}</small><strong class="reveal">Tus lentes ideales</strong></div></div>
+  <h3>Para ti <span class="mute">· desliza para ver más</span></h3>
+  <div class="carousel" id="picks">${P.length ? P.map((x, i) => `<div class="pick${i < 2 ? ' top' : ''}">${frameSvg(x.s, colorHex(x.c), 3.6)}<b>${x.n}</b><small>${FRAMES[x.s]} · ${x.c}</small><div class="tags">${x.why.map(w => `<span>${w}</span>`).join('')}</div></div>`).join('') : '<p class="sub">No hay marcos del catálogo que cumplan todo. Prueba otra respuesta de material.</p>'}</div>
+  ${ST.favs.length ? `<h3>Tus siluetas favoritas</h3><div class="favs">${ST.favs.map(f => { const p = SIL.find(q => q.k === f.k); return `<div class="fav">${silSvg(p, f.c)}${p.n}<small>${colorName(f.c)}</small></div>`; }).join('')}</div>` : ''}
+  <h3>Formas que te favorecen</h3>
+  <div class="chips">${F.rec.map(s => `<span class="chip">${frameSvg(s, 'currentColor', 4)}${FRAMES[s]}</span>`).join('')}</div>
+  <h3>Tu ficha de color · ${S.n}</h3>
+  <div class="ficha">
+    <p class="sub" style="margin:0">${S.why}</p>
+    <div class="dims">${dimsHtml()}</div>
+    <h4>Tus colores de marco</h4><div class="pal">${S.pal.map(([n, h]) => `<span><i style="background:${h}"></i>${n}</span>`).join('')}</div>
+    <h4>Grosor y presencia del marco</h4><p class="sub">${WEIGHT[contrastTxt(ST.dims.contrast)]}</p>
+    <h4>Metal</h4><p class="sub">${S.metal}</p>
+    <h4>${ST.use === 'sol' ? 'Tus cristales de sol' : 'Si compras lentes de sol'}</h4><p class="sub">Cristales ${S.tints.charAt(0).toLowerCase() + S.tints.slice(1)}${ST.use === 'sol' ? ' Verifica protección UV400.' : ''}</p>
+    ${ST.use === 'pantalla' ? '<h4>Para pantallas</h4><p class="sub">Pide cristales con filtro de luz azul.</p>' : ''}
+    <h4>Mejor evitar cerca del rostro</h4><div class="avoid">${S.avoid.map(([n, h]) => `<span><i style="background:${h}"></i>${n}</span>`).join('')}</div>
+    <p class="note">Un consejo de ópticos: no busques el mismo color de tu piel en el marco, porque te apaga. Busca colores de tu paleta que contrasten suavemente.</p>
+    <div class="row"><button data-act="ficha">Guardar mi ficha</button><a class="btn pri" href="./?para=mi" style="text-decoration:none">Ver monturas para mí</a></div>
+  </div>
+  <div class="season" style="margin-top:12px"><div><small>${ST.use === 'sol' ? '¿También necesitas lentes ópticos?' : '¿Te interesan también lentes de sol?'}</small><div style="font-size:13px">Pruébatelos con tu misma forma y colores.</div></div><button data-act="flip" style="white-space:nowrap;flex:none">${ST.use === 'sol' ? 'Ver ópticos' : 'Ver de sol'}</button></div>
+  <div class="row"><a class="btn pri" href="probador-lentes.html">Probármelos</a><a class="btn" id="wa" target="_blank" rel="noopener">Agendar mi asesoría</a></div>
+  <div class="row" style="margin-top:8px"><button data-act="copy" id="copyBtn">Copiar resumen</button><button data-act="restart">Empezar de nuevo</button></div>
+  <p class="note">${OPTICA.nombre} · ${OPTICA.direccion} · Instagram @${OPTICA.instagram} · <button class="linkbtn" data-priv>Privacidad</button></p>`;
+}
+function picks(){
+  const F = FACES[ST.shape], pal = SEASONS[ST.season].pal.map(p => p[0]), mat = ST.mat || 'igual';
+  return CATALOG.map(([n, s, c, m, st, t]) => {
+    let sc = 0; const why = [];
+    if (F.rec.includes(s)){ sc += 3; why.push('Forma ideal'); } if (F.avoid.includes(s)) sc -= 4;
+    if (ST.favs.some(f => SIL.find(p => p.k === f.k).f === s)){ sc += 2.5; why.unshift('Te gustó'); }
+    if (pal.includes(c)){ sc += 2; why.push('Tu paleta'); }
+    if (st.includes(ST.style)){ sc += 1.5; why.push('Tu estilo'); }
+    if (mat !== 'igual'){ if (m === mat){ sc += 1; why.push(m === 'metal' ? 'Metal' : 'Acetato'); } else sc -= 1; }
+    if (ST.use === 'sol'){ if (t === 'sol'){ sc += 2; why.push('De sol'); } else sc -= 1; } else if (t === 'sol') sc -= 3;
+    if (ST.use === 'ocasion' && st.includes('atrevido')) sc += 0.5;
+    return {n, s, c, sc, why};
+  }).filter(x => x.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, 6);
+}
+function summary(){
+  return `Hola ${OPTICA.nombre}, hice la asesoría de imagen en línea y este es mi resultado:\n• Rostro: ${FACES[ST.shape].n}\n• Estación de color: ${SEASONS[ST.season].n} (subtono ${UNDER[ST.under].toLowerCase()})\n• Uso: ${USES[ST.use]} · Estilo: ${STYLES[ST.style]} · Material: ${MATS[ST.mat || 'igual']}${ST.favs.length ? `\n• Siluetas favoritas: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : ''}${ST.alt ? `\n• También quiero ver: ${ST.use === 'sol' ? 'lentes ópticos' : 'lentes de sol'}` : ''}\n• Me interesan: ${picks().slice(0, 3).map(p => p.n).join(', ')}\n¿Puedo agendar una hora para probármelos?`;
+}
+function fichaImage(){
+  const S = SEASONS[ST.season], F = FACES[ST.shape], W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H); S.pal.forEach(([, h], i) => g.addColorStop(i/(S.pal.length - 1), h)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.94)'; x.beginPath(); x.roundRect(60, 60, W - 120, H - 120, 40); x.fill();
+  x.fillStyle = '#141414'; x.textAlign = 'center';
+  x.font = '600 30px Figtree, sans-serif'; x.fillText('MI FICHA DE COLOR', W/2, 150);
+  x.font = '800 86px Figtree, sans-serif'; x.fillText(S.n, W/2, 250);
+  x.font = '400 30px Figtree, sans-serif'; x.fillStyle = '#555'; x.fillText(`Rostro ${F.n.toLowerCase()} · contraste ${contrastTxt(ST.dims.contrast)}`, W/2, 305);
+  S.pal.forEach(([n, h], i) => { const cx = 190 + i*140, cy = 420; x.fillStyle = h; x.beginPath(); x.arc(cx, cy, 52, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#333'; x.font = '500 21px Figtree, sans-serif'; const wd = n.split(' '); if (wd.length > 1 && x.measureText(n).width > 128){ x.fillText(wd[0], cx, cy + 88); x.fillText(wd.slice(1).join(' '), cx, cy + 114); } else x.fillText(n, cx, cy + 88); });
+  const d = ST.dims, rows = [['Temperatura', 'Fría', 'Cálida', (d.warm + 1)/2], ['Profundidad', 'Clara', 'Profunda', 1 - d.value], ['Intensidad', 'Suave', 'Brillante', d.chroma], ['Contraste', 'Bajo', 'Alto', d.contrast]];
+  rows.forEach(([l, a, b, v], i) => { const y = 620 + i*80; x.textAlign = 'left'; x.fillStyle = '#141414'; x.font = '600 28px Figtree, sans-serif'; x.fillText(l, 130, y + 10); x.fillStyle = '#e6e6ea'; x.beginPath(); x.roundRect(400, y - 6, 540, 14, 7); x.fill(); x.fillStyle = ACCENT[S.fam]; x.beginPath(); x.arc(400 + 540*clamp(v, 0, 1), y + 1, 18, 0, 7); x.fill(); x.fillStyle = '#777'; x.font = '400 20px Figtree, sans-serif'; x.fillText(a, 400, y + 42); x.textAlign = 'right'; x.fillText(b, 940, y + 42); });
+  x.textAlign = 'left'; x.fillStyle = '#141414'; x.font = '600 28px Figtree, sans-serif'; x.fillText('Metal: ' + S.metal, 130, 980);
+  x.fillText('Formas: ' + F.rec.slice(0, 4).map(k => FRAMES[k]).join(', '), 130, 1030);
+  x.fillText('Evitar: ' + S.avoid.map(a => a[0]).join(', '), 130, 1080);
+  x.textAlign = 'center'; x.fillStyle = '#555'; x.font = '400 26px Figtree, sans-serif'; x.fillText(`${OPTICA.nombre} · ${OPTICA.direccion}`, W/2, 1210);
+  x.fillText('Confírmalo con tu asesora con luz natural', W/2, 1250);
+  const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `mi-ficha-${ST.season}.png`; a.click();
+}
+function afterRender(n){
+  if (n === 6){ try { localStorage.setItem('asesor.ultima', JSON.stringify({season:SEASONS[ST.season].n, seasonKey:ST.season, shape:FACES[ST.shape].n, shapeKey:ST.shape, rec:FACES[ST.shape].rec, avoid:FACES[ST.shape].avoid, pal:SEASONS[ST.season].pal.map(c => c[0]), date:new Date().toISOString().slice(0, 10)})); } catch {} }
+  if (n === 2) $('meas').querySelectorAll('b').forEach(b => countUp(b, +b.dataset.v, +b.dataset.d, b.dataset.d === '0' ? '°' : ''));
+  if (n === 6){
+    burst($('banner'), SEASONS[ST.season].pal.map(p => p[1]));
+    $('picks').querySelectorAll('svg').forEach((sv, i) => { sv.classList.add('draw'); sv.style.animationDelay = (i*90 + 300) + 'ms'; });
+    $('wa').href = `https://wa.me/${OPTICA_WHATSAPP}?text=${encodeURIComponent(summary())}`;
+  }
+}
+
+// ---------- Acciones ----------
+pane.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, k = b.dataset.k;
+  if (act === 'start'){ ST.camOk = true; startCam(); }
+  else if (act === 'snap'){ if (lastFace){ stopCount(); capture(); } else say('Aún no veo tu rostro.'); }
+  else if (act === 'shape'){ ST.shape = k; updateShape(); }
+  else if (act === 'mini'){ ST.mini = !ST.mini; sheet.classList.toggle('mini', ST.mini); b.textContent = ST.mini ? 'Mostrar opciones ▴' : 'Ver más mi cara ▾'; }
+  else if (act === 'jewel'){ ST.jewel = k; updateColor(); }
+  else if (act === 'sunr'){ ST.sunr = k; updateColor(); }
+  else if (act === 'eye' || act === 'hair'){ ST[act] = k; computeSeason(); go(3, 0); }
+  else if (act === 'pref'){
+    const key = b.dataset.key; ST[key] = k;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    setTimeout(() => ST.sub < 1 ? go(5, ST.sub + 1) : go(6), reduce ? 0 : 380);
+  }
+  else if (act === 'use'){
+    ST.use = k; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    setTimeout(() => { go(1); if (ST.camOk) startCam(); }, reduce ? 0 : 380);
+  }
+  else if (act === 'flip'){ ST.use = ST.use === 'sol' ? 'diario' : 'sol'; ST.alt = true; go(4); }
+  else if (act === 'next') ST.step === 3 && ST.sub < 2 ? go(3, ST.sub + 1) : ST.step === 4 && ST.style && ST.mat ? go(6) : go(ST.step + 1, 0);
+  else if (act === 'back'){ if ((ST.step === 5 || ST.step === 3) && ST.sub > 0) go(ST.step, ST.sub - 1); else go(ST.step - 1, ST.step === 4 ? 2 : 0); }
+  else if (act === 'sil'){ ST.sil = +k; updateTry(); }
+  else if (act === 'silcol'){ ST.silColor = k; updateTry(); }
+  else if (act === 'pickview'){ ST.view = k; ST.viewChosen = true; go(4); }
+  else if (act === 'real'){ ST.view = 'marco'; ST.viewChosen = true; go(4); }
+  else if (act === 'view'){ ST.view = k; $('viewTog').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k)); if (!stream || !live) drawTryStatic(); }
+  else if (act === 'fav'){ const i = ST.favs.findIndex(f => f.k === SIL[ST.sil].k && f.c === ST.silColor); if (i >= 0) ST.favs.splice(i, 1); else ST.favs.push({k:SIL[ST.sil].k, c:ST.silColor}); updateTry(); }
+  else if (act === 'retake') retake();
+  else if (act === 'ficha') fichaImage();
+  else if (act === 'copy'){ try { await navigator.clipboard.writeText(summary()); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => b.textContent = 'Copiar resumen', 1800); }
+  else if (act === 'restart'){ Object.assign(ST, {sunr:null, eye:null, hair:null, jewel:null, use:null, style:null, mat:null, season:null, done:0, favs:[], alt:false, view:'silueta', viewChosen:true}); retake(); go(0.5); }
+});
+pane.addEventListener('change', e => { if (e.target.id === 'file') onFile(e); });
+
+// ---------- Cámara, captura y foto ----------
+let landmarker = null, stream = null, lastFace = null, live = false, lastT = -1, okSince = 0, counting = false, countTimer = 0, noseHist = [];
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+(async () => {
+  try {
+    const fs = await FilesetResolver.forVisionTasks(MP);
+    const opts = d => ({baseOptions:{modelAssetPath:MODEL, delegate:d}, runningMode:'VIDEO', numFaces:1});
+    try { landmarker = await FaceLandmarker.createFromOptions(fs, opts('GPU')); } catch { landmarker = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
+    say('');
+  } catch (e){ say('No se pudo cargar el detector facial: ' + e.message); }
+})();
+
+document.addEventListener('click', e => { if (e.target.closest('[data-priv]')){ e.preventDefault(); e.stopPropagation(); const d = $('priv'); d.showModal(); d.scrollTop = 0; document.activeElement && document.activeElement.blur(); } }, true);
+$('privOk').onclick = () => $('priv').close();
+$('privDel').onclick = () => { try { localStorage.removeItem('asesor.ultima'); } catch {} $('lastAs').hidden = true; $('privDel').textContent = 'Borrada ✓'; $('privDel').disabled = true; };
+try { const u = JSON.parse(localStorage.getItem('asesor.ultima') || 'null'); if (u){ $('lastAs').textContent = `Tu última asesoría: ${u.season} · rostro ${u.shape.toLowerCase()}`; $('lastAs').hidden = false; } } catch {}
+$('begin').onclick = () => {
+  $('intro').classList.add('hide'); $('top').hidden = false;
+  setTimeout(() => $('intro').hidden = true, 450);
+  go(0.5);
+};
+async function startCam(){
+  try {
+    const first = !stream;
+    if (!stream){
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:1280}, height:{ideal:960}}, audio:false});
+      video.srcObject = stream; await video.play();
+    }
+    cap.width = video.videoWidth; cap.height = video.videoHeight;
+    $('mir').classList.remove('flat'); ST.flat = false; cap.hidden = true; video.hidden = false;
+    ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+    live = true; okSince = 0; noseHist = [];
+    hint('Centra tu rostro');
+    if (first && ST.step === 1) go(1);
+  } catch (e){ say('No se pudo abrir la cámara. Revisa los permisos y que la página esté en HTTPS. (' + e.name + ')'); }
+}
+function retake(){
+  stopCount(); $('scanmsg').hidden = true;
+  go(1);
+  if (stream) startCam(); else { cap.hidden = true; video.hidden = false; ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); hint(''); }
+}
+function stopCount(){ counting = false; clearTimeout(countTimer); $('count').hidden = true; }
+function startCount(){
+  counting = true; let n = 3; $('count').hidden = false; $('count').textContent = n; retrigger($('count'), 'pulse');
+  const tick = () => { n--; if (!counting) return; if (n <= 0){ $('count').hidden = true; counting = false; capture(); } else { $('count').textContent = n; retrigger($('count'), 'pulse'); countTimer = setTimeout(tick, 750); } };
+  countTimer = setTimeout(tick, 750);
+}
+function capture(){
+  if (!lastFace) return;
+  cap.getContext('2d').drawImage(video, 0, 0, cap.width, cap.height);
+  live = false; cap.hidden = false; video.hidden = true; app.classList.remove('ready');
+  retrigger($('flash'), 'on');
+  analyze(lastFace);
+}
+function analyze(f){
+  const W = cap.width, H = cap.height, ctx = cap.getContext('2d', {willReadFrequently:true});
+  ST.f = f; ST.face = faceShape(f, W, H); ST.col = colors(ctx, f, W, H); ST.shape = ST.face.shape; ST.eye = null; ST.hair = null;
+  const {P, D} = geo(f, W, H), c = P(6), s = D(234, 454)*1.25, t = document.createElement('canvas'); t.width = t.height = 168;
+  t.getContext('2d').drawImage(cap, c[0] - s/2, c[1] - s/2, s, s, 0, 0, 168, 168); ST.photo = t.toDataURL('image/jpeg', 0.85);
+  showSheet(false); hint('');
+  setTimeout(() => scanAnim(f, W, H, ST.col.pts, () => go(2)), reduce ? 0 : 350);
+}
+async function onFile(e){
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return; if (!landmarker){ say('Espera a que cargue el detector.'); return; }
+  const img = new Image(); img.src = URL.createObjectURL(file);
+  try { await img.decode(); } catch { say('No pude leer la imagen.'); return; }
+  const k = Math.min(1, 1280/Math.max(img.naturalWidth, img.naturalHeight));
+  cap.width = Math.round(img.naturalWidth*k); cap.height = Math.round(img.naturalHeight*k);
+  cap.getContext('2d').drawImage(img, 0, 0, cap.width, cap.height);
+  live = false; stopCount();
+  $('mir').classList.add('flat'); ST.flat = true; cap.hidden = false; video.hidden = true;
+  await landmarker.setOptions({runningMode:'IMAGE'});
+  const r = landmarker.detect(cap);
+  await landmarker.setOptions({runningMode:'VIDEO'}); lastT = -1;
+  const f = r.faceLandmarks && r.faceLandmarks[0];
+  if (!f){ say('No encontré un rostro en la foto. Usa una foto de frente y bien iluminada.'); ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); return; }
+  analyze(f);
+}
+function setChecks(q){ const el = $('checks'); if (el) for (const sp of el.children) sp.classList.toggle('ok', !!q[sp.dataset.k]); }
+function loop(){
+  requestAnimationFrame(loop);
+  if (!stream || !live || !landmarker || video.readyState < 2 || video.currentTime === lastT) return;
+  if (ST.step !== 1 && ST.step !== 4) return;
+  lastT = video.currentTime;
+  const W = video.videoWidth, H = video.videoHeight;
+  if (ST.step === 4){
+    const r4 = landmarker.detectForVideo(video, performance.now()), f4 = r4.faceLandmarks && r4.faceLandmarks[0];
+    ov.getContext('2d').clearRect(0, 0, ov.width, ov.height);
+    if (f4 && G3.n++ % 4 === 0) readLight(f4, video, false);
+    if (f4){ faceZoom(f4, W, H, false); render3D(f4, W, H, true); } else { if (G3.r) G3.r.clear(); resetFilt(); if (lastGuide !== 'none'){ lastGuide = 'none'; hint('Ubica tu rostro frente a la cámara'); } }
+    return;
+  }
+  const r = landmarker.detectForVideo(video, performance.now());
+  const f = r.faceLandmarks && r.faceLandmarks[0]; lastFace = f || null;
+  const q = {face:!!f};
+  if (f){
+    const {P, D} = geo(f, W, H), yaw = D(1, 234)/D(1, 454), size = D(234, 454)/W, n = P(1);
+    q.front = yaw > 0.82 && yaw < 1.22 && Math.abs(P(10)[0] - P(152)[0]) < D(234, 454)*0.12;
+    q.near = size > 0.3 && size < 0.75;
+    const c = cap.getContext('2d', {willReadFrequently:true}); c.drawImage(video, 0, 0, W, H);
+    const s = sample(c, P(151)[0], P(151)[1], D(234, 454)*0.08), lum = s ? s[0]*0.3 + s[1]*0.59 + s[2]*0.11 : 0;
+    q.light = lum > 75 && lum < 225;
+    noseHist.push([n[0], n[1]]); if (noseHist.length > 12) noseHist.shift();
+    const mv = noseHist.length > 6 ? Math.max(...noseHist.map(p => Math.hypot(p[0] - n[0], p[1] - n[1]))) : 1e9;
+    q.still = mv < W*0.012;
+    hint(!q.near ? (size <= 0.3 ? 'Acércate un poco' : 'Aléjate un poco') : !q.front ? 'Mira directo a la cámara' : !q.light ? (lum <= 75 ? 'Busca más luz' : 'Hay demasiada luz') : !q.still ? 'Quédate quieto' : 'Perfecto, no te muevas');
+  } else { noseHist = []; hint('Centra tu rostro'); }
+  const all = q.face && q.front && q.near && q.light && q.still;
+  setChecks(q); drawLive(f, W, H, all); app.classList.toggle('ready', all);
+  if (all){ if (!okSince) okSince = performance.now(); if (!counting && performance.now() - okSince > 600) startCount(); }
+  else { okSince = 0; if (counting) stopCount(); }
+}
+requestAnimationFrame(loop);
+
+}
+</script>
+</body>
+</html>

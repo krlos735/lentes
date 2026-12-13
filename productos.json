@@ -1,0 +1,23 @@
+{
+  "nota": "Catálogo de EJEMPLO. Reemplazar por las monturas reales de la óptica. 'silueta' es el modelo del set (ver siluetas.js) y se usa como imagen mientras no haya foto. 'color' debe ser un nombre de la paleta (FCOL).",
+  "productos": [
+    {"id": "DU-101", "nombre": "Wayfarer clásico", "silueta": "wayfarer", "color": "Negro", "material": "Acetato", "medidas": "52□18-145", "precio": 49990, "stock": 4, "tipo": "optico"},
+    {"id": "DU-102", "nombre": "Wayfarer carey", "silueta": "wayfarer", "color": "Carey", "material": "Acetato", "medidas": "52□18-145", "precio": 52990, "stock": 2, "tipo": "optico"},
+    {"id": "DU-103", "nombre": "Panto miel", "silueta": "panto", "color": "Miel", "material": "Acetato", "medidas": "48□20-145", "precio": 54990, "stock": 3, "tipo": "optico", "nuevo": true},
+    {"id": "DU-104", "nombre": "Panto cristal", "silueta": "panto-cristal", "color": "Champaña cristal", "material": "Acetato", "medidas": "49□20-145", "precio": 54990, "stock": 5, "tipo": "optico"},
+    {"id": "DU-105", "nombre": "Redondo metal dorado", "silueta": "redondo-metal", "color": "Dorado", "material": "Metal", "medidas": "46□21-140", "precio": 44990, "stock": 6, "tipo": "optico"},
+    {"id": "DU-106", "nombre": "Rectangular fino azul", "silueta": "rect-fino", "color": "Azul marino", "material": "Acetato", "medidas": "53□17-145", "precio": 42990, "stock": 3, "tipo": "optico"},
+    {"id": "DU-107", "nombre": "Semi al aire gunmetal", "silueta": "rect-semi", "color": "Gunmetal", "material": "Metal", "medidas": "54□18-140", "precio": 47990, "stock": 4, "tipo": "optico"},
+    {"id": "DU-108", "nombre": "Ojo de gato vino", "silueta": "gato", "color": "Vino", "material": "Acetato", "medidas": "53□17-140", "precio": 56990, "stock": 2, "tipo": "optico", "nuevo": true},
+    {"id": "DU-109", "nombre": "Ojo de gato fino rosa", "silueta": "gato-fino", "color": "Rosa empolvado", "material": "Acetato", "medidas": "53□17-140", "precio": 52990, "stock": 3, "tipo": "optico"},
+    {"id": "DU-110", "nombre": "Browline clásico", "silueta": "browline", "color": "Carey", "material": "Acetato y metal", "medidas": "51□20-145", "precio": 59990, "stock": 2, "tipo": "optico"},
+    {"id": "DU-111", "nombre": "Cuadrado verde botella", "silueta": "cuadrado", "color": "Verde botella", "material": "Acetato", "medidas": "51□19-145", "precio": 49990, "stock": 1, "tipo": "optico"},
+    {"id": "DU-112", "nombre": "Hexagonal plateado", "silueta": "hexagonal", "color": "Plateado", "material": "Metal", "medidas": "51□20-140", "precio": 46990, "stock": 4, "tipo": "optico"},
+    {"id": "DU-113", "nombre": "Ovalado gris perla", "silueta": "ovalado", "color": "Gris perla", "material": "Acetato", "medidas": "52□18-140", "precio": 44990, "stock": 5, "tipo": "optico"},
+    {"id": "DU-114", "nombre": "Doble puente negro", "silueta": "doble-puente", "color": "Negro", "material": "Acetato", "medidas": "55□16-145", "precio": 57990, "stock": 2, "tipo": "optico"},
+    {"id": "DU-201", "nombre": "Aviador sol dorado", "silueta": "aviador", "color": "Dorado", "material": "Metal", "medidas": "58□14-140", "precio": 59990, "stock": 3, "tipo": "sol"},
+    {"id": "DU-202", "nombre": "Mariposa sol carey", "silueta": "mariposa", "color": "Carey", "material": "Acetato", "medidas": "57□16-140", "precio": 64990, "stock": 2, "tipo": "sol", "nuevo": true},
+    {"id": "DU-203", "nombre": "Flat-top sol negro", "silueta": "flattop", "color": "Negro", "material": "Acetato", "medidas": "59□16-145", "precio": 62990, "stock": 1, "tipo": "sol"},
+    {"id": "DU-204", "nombre": "Wayfarer sol azul", "silueta": "wayfarer-degradado", "color": "Azul marino", "material": "Acetato", "medidas": "54□18-145", "precio": 54990, "stock": 0, "tipo": "sol"}
+  ]
+}

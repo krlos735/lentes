@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Óptica Duhalde · Tienda de monturas</title>
+<meta name="description" content="Monturas ópticas y lentes de sol de Óptica Duhalde, Concepción. Descubre con nuestra asesoría de imagen en línea cuáles te quedan mejor.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16161a;--mute:#6c6c74;--line:#e7e5e1;--bg:#faf9f7;--card:#fff;--soft:#f2f1ee;--brand:#5a6088;--lav:#9ea2ba;--ok:#13a05a;--dark:#121216}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+/* Cabecera */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--dark) 92%,transparent);backdrop-filter:blur(14px);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;height:62px}
+.logo{height:46px;width:auto;display:block}
+header nav{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;text-decoration:none;font-size:14px;font-weight:600;color:#fff}
+.cartbtn{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:transparent;display:grid;place-items:center;color:#fff}
+.cartbtn svg{width:22px;height:22px}
+.badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--lav);color:#111;font-size:12px;font-weight:800;display:grid;place-items:center}
+/* Portada */
+.hero{background:radial-gradient(900px 500px at 15% 0%,#2a2d45,var(--dark) 70%);color:#fff;padding:34px 0 40px}
+.hero h1{font-size:clamp(30px,7vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em;max-width:12em}
+.hero p{margin:0 0 22px;opacity:.82;max-width:32em;font-size:17px}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 24px;border-radius:999px;background:#fff;color:#111;border:0;font-weight:700;font-size:17px;text-decoration:none}
+.cta small{font-weight:500;color:var(--mute)}
+.cta2{display:inline-block;margin:14px 0 0 6px;color:#fff;font-weight:600;font-size:15px;opacity:.85}
+@media(min-width:560px){.cta2{margin:0 0 0 14px}}
+.feats{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.feats span{font-size:13px;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 12px;opacity:.9}
+.forme{margin-top:22px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:12px 14px;max-width:560px}
+.forme .dots{display:flex}.forme .dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--dark);margin-left:-6px}.forme .dots i:first-child{margin:0}
+.forme b{display:block}.forme small{opacity:.75}
+.forme button{margin-left:auto;flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:var(--lav);color:#111;font-weight:700;font-size:14px}
+/* Catálogo */
+.cat{padding:26px 0 40px}
+.cathead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cathead h2{margin:0;font-size:26px;letter-spacing:-.01em}
+.tabs{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
+.tabs button{border:0;background:transparent;min-height:38px;padding:0 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.me{border-color:var(--brand);color:var(--brand);font-weight:700}
+.chip.me[aria-pressed=true]{background:var(--brand);color:#fff}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px;margin:4px 0 14px}
+.tools select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;color:var(--ink)}
+.demo{background:#fff7e0;border:1px solid #f0dc9a;color:#6b5410;border-radius:12px;padding:8px 12px;font-size:13px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.pic{position:relative;aspect-ratio:4/3;background:linear-gradient(180deg,#f7f6f3,#eeece8);display:grid;place-items:center}
+.pic svg{width:86%;height:auto}
+.pic img{width:100%;height:100%;object-fit:cover}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.tag.rec{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tag.pal{background:#eef0f8;color:var(--brand);border-color:#d9dcee}
+.tag.new{background:var(--ink);color:#fff;border-color:var(--ink)}
+.info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.info b{font-size:15px;line-height:1.25}
+.info .sw{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.sw i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.price{margin-top:auto;padding-top:6px;font-weight:800;font-size:16px}
+.out{color:#b42318;font-size:12px;font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+/* Banda asesoría */
+.adv{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:16px;margin:10px 0 36px}
+@media(min-width:720px){.adv{grid-template-columns:1.2fr 1fr;align-items:center}}
+.adv h3{margin:0 0 6px;font-size:22px}
+.adv ol{margin:0;padding-left:20px;color:var(--mute)}.adv li{margin:3px 0}
+.adv .cta{background:var(--brand);color:#fff}
+/* Diálogos */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);max-height:92dvh;width:min(560px,100vw);border-radius:24px 24px 0 0;margin:auto auto 0}
+@media(min-width:720px){dialog{border-radius:24px;margin:auto}}
+dialog::backdrop{background:rgba(10,10,14,.55);backdrop-filter:blur(3px)}
+dialog[open]{animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.dlg{padding:16px 20px calc(18px + env(safe-area-inset-bottom));overflow:auto;max-height:92dvh}
+.x{position:sticky;top:0;float:right;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;z-index:2}
+.big{aspect-ratio:16/9;border-radius:18px;background:linear-gradient(180deg,#f7f6f3,#eeece8);display:grid;place-items:center;margin:6px 0 14px;clear:both}
+.big svg{width:88%}
+.big img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.dlg h2{margin:0;font-size:24px;line-height:1.15}
+.dlg .pr{font-size:22px;font-weight:800;margin:4px 0 10px}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:12px 0;padding:12px 14px;background:var(--soft);border-radius:14px}
+.specs dt{color:var(--mute)}.specs dd{margin:0;font-weight:600}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:0 14px}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.wa{background:#1fa855;color:#fff;border-color:#1fa855}
+.btn:disabled{opacity:.45;cursor:default}
+.fit{display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--lav);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}
+.fit a{color:var(--brand);font-weight:700}
+/* Carro */
+.line{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .th{aspect-ratio:4/3;background:var(--soft);border-radius:10px;display:grid;place-items:center}.line .th svg{width:90%}
+.line b{display:block;font-size:14px;line-height:1.25}.line small{color:var(--mute);font-size:12px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;margin-top:4px}
+.qty button{width:30px;height:30px;border:0;background:none;font-size:16px}.qty span{min-width:20px;text-align:center;font-size:14px;font-weight:700}
+.sum{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin:14px 0 4px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt input{margin-top:4px}
+.opt small{display:block;color:var(--mute)}
+input[type=text]{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+/* Pie */
+footer{background:var(--dark);color:#cfcfd6;padding:28px 0 calc(28px + env(safe-area-inset-bottom));font-size:14px}
+footer .cols{display:grid;gap:18px}
+@media(min-width:720px){footer .cols{grid-template-columns:1.2fr 1fr 1fr}}
+footer b{color:#fff;display:block;margin-bottom:4px}
+footer a{color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;transition:.3s;z-index:50;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="./" aria-label="Óptica Duhalde, inicio"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="40 20 800 450" role="img" aria-label="Óptica Duhalde">
+      <defs><style>.t{font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:300;fill:#fff}</style>
+      <path id="D" fill-rule="evenodd" d="M468 47H604C700 47 752 126 752 220S700 393 604 393H468V386H490V54H468ZM538 56V384H598C676 384 712 316 712 220S676 56 598 56Z"/></defs>
+      <path fill="#fff" fill-rule="evenodd" d="M230 45A156 175 0 1 0 230.1 45ZM234 48A127 172 0 1 0 234.1 48Z"/>
+      <text class="t" x="150" y="253" font-size="33" textLength="166" lengthAdjust="spacing">PTICA</text>
+      <line x1="410" y1="25" x2="410" y2="465" stroke="#fff" stroke-width="1.6"/>
+      <use href="#D" fill="#fff"/>
+      <rect x="410" y="208" width="405" height="63" fill="#9ea2ba" opacity=".88"/>
+      <text class="t" x="512" y="253" font-size="32" textLength="272" lengthAdjust="spacing">DUHALDE</text>
+    </svg></a>
+    <nav>
+      <a class="pill" href="asesor.html">Asesoría</a>
+      <button class="cartbtn" id="cartBtn" aria-label="Ver carro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.6 8H6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span class="badge" id="cartN" hidden>0</span></button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Monturas que te quedan de verdad</h1>
+    <p>Elige tu montura online y retírala en la óptica o recíbela en casa. ¿No sabes cuál? Nuestra asesoría de imagen en línea lee tu rostro y tus colores en un minuto.</p>
+    <a class="cta" href="asesor.html">Descubre tu estilo <small>gratis</small></a>
+    <a class="cta2" href="#catalogo">Ver monturas ↓</a>
+    <div class="feats"><span>Retiro en Colo Colo 222</span><span>Envío a regiones</span><span>Asesoría de imagen incluida</span></div>
+    <div class="forme" id="forMe" hidden>
+      <div class="dots" id="forMeDots"></div>
+      <div><b id="forMeT"></b><small id="forMeS"></small></div>
+      <button id="forMeBtn">Ver para mí</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="cat" id="catalogo">
+    <div class="cathead">
+      <h2>Monturas</h2>
+      <div class="tabs" role="group" aria-label="Tipo"><button data-tipo="optico" aria-pressed="true">Ópticas</button><button data-tipo="sol" aria-pressed="false">Sol</button><button data-tipo="todos" aria-pressed="false">Todas</button></div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="tools"><span id="count"></span><label>Ordenar <select id="sort"><option value="rel">Destacados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="new">Novedades</option></select></label></div>
+    <div class="grid" id="grid"></div>
+    <p class="demo" id="demo" hidden>Catálogo de ejemplo: los modelos y precios se reemplazarán por las monturas reales de la óptica.</p>
+  </section>
+
+  <section class="adv">
+    <div>
+      <h3>¿Cuál te queda mejor?</h3>
+      <ol><li>Leemos la forma de tu rostro con la cámara.</li><li>Calculamos tu estación de color y tus mejores tonos de marco.</li><li>Te pruebas las siluetas en vivo y te mostramos las monturas de la tienda para ti.</li></ol>
+      <p class="note">Todo ocurre en tu teléfono: no guardamos fotos ni datos de tu rostro.</p>
+    </div>
+    <a class="cta" href="asesor.html">Hacer mi asesoría</a>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div><b>Óptica Duhalde</b>Cuida tu visión, cuida tu imagen.<br>Colo Colo 222, Oficina 1111, Concepción</div>
+    <div><b>Contacto</b><a href="https://wa.me/56999420534" target="_blank" rel="noopener">WhatsApp +56 9 9942 0534</a><br><a href="https://www.instagram.com/opduhalde/" target="_blank" rel="noopener">Instagram @opduhalde</a></div>
+    <div><b>Compras</b>Las monturas se venden sin cristales ópticos. Los lentes con receta se fabrican en la óptica con tu receta vigente.</div>
+  </div>
+</footer>
+
+<dialog id="pd"><div class="dlg" id="pdBody"></div></dialog>
+<dialog id="cart"><div class="dlg" id="cartBody"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {SIL, FCOL, silSvg} from './siluetas.js';
+const WA = '56999420534';
+const FORMAS = {wayfarer:'Wayfarer', rectangular:'Rectangular', cuadrado:'Cuadrado', redondo:'Redondo', ovalado:'Ovalado', gato:'Ojo de gato', aviador:'Aviador', oversize:'Oversize', browline:'Browline', geometrico:'Geométrico'};
+const $ = id => document.getElementById(id);
+const clp = n => '$' + Math.round(n).toLocaleString('es-CL');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const silOf = p => SIL.find(s => s.k === p.silueta) || SIL[0];
+const hexOf = p => FCOL[p.color] || (p.color === 'Negro' ? '#151515' : '#333');
+const picHtml = p => p.img ? `<img src="${esc(p.img)}" alt="${esc(p.nombre)}" loading="lazy">` : silSvg(silOf(p), hexOf(p));
+const store = {get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
+
+let PROD = [], DEMO = false;
+const ST = {tipo:'optico', forma:null, material:null, me:false, sort:'rel'};
+const ME = store.get('asesor.ultima', null);
+const hasMe = !!(ME && ME.rec);
+let CART = store.get('tienda.carro', []);
+
+// --- recomendaciones del asesor ---
+const isRec = p => hasMe && ME.rec.includes(silOf(p).f);
+const isAvoid = p => hasMe && ME.avoid.includes(silOf(p).f);
+const inPal = p => hasMe && ME.pal.includes(p.color);
+const score = p => (isRec(p) ? 3 : 0) + (inPal(p) ? 2 : 0) - (isAvoid(p) ? 4 : 0) + (p.stock > 0 ? 0.5 : 0);
+
+function tags(p){
+  const t = [];
+  if (isRec(p)) t.push('<span class="tag rec">Ideal para tu rostro</span>');
+  if (inPal(p)) t.push('<span class="tag pal">En tu paleta</span>');
+  if (p.nuevo) t.push('<span class="tag new">Nuevo</span>');
+  return t.join('');
+}
+function list(){
+  let L = PROD.filter(p => ST.tipo === 'todos' || p.tipo === ST.tipo);
+  if (ST.forma) L = L.filter(p => silOf(p).f === ST.forma);
+  if (ST.material) L = L.filter(p => p.material.toLowerCase().includes(ST.material));
+  if (ST.me) L = L.filter(p => !isAvoid(p) && (isRec(p) || inPal(p)));
+  const by = {asc:(a, b) => a.precio - b.precio, desc:(a, b) => b.precio - a.precio, new:(a, b) => (b.nuevo ? 1 : 0) - (a.nuevo ? 1 : 0), rel:(a, b) => (hasMe ? score(b) - score(a) : 0) || (b.stock > 0) - (a.stock > 0)};
+  return L.sort(by[ST.sort]);
+}
+function renderFilters(){
+  const base = PROD.filter(p => ST.tipo === 'todos' || p.tipo === ST.tipo);
+  const fs = [...new Set(base.map(p => silOf(p).f))];
+  $('filters').innerHTML = (hasMe ? `<button class="chip me" data-f="me" aria-pressed="${ST.me}">Para mí</button>` : '')
+    + `<button class="chip" data-f="all" aria-pressed="${!ST.forma && !ST.material && !ST.me}">Todas</button>`
+    + fs.map(f => `<button class="chip" data-f="forma" data-k="${f}" aria-pressed="${ST.forma === f}">${FORMAS[f] || f}</button>`).join('')
+    + ['acetato', 'metal'].map(m => `<button class="chip" data-f="material" data-k="${m}" aria-pressed="${ST.material === m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('');
+}
+function render(){
+  renderFilters();
+  const L = list();
+  $('count').textContent = `${L.length} modelo${L.length === 1 ? '' : 's'}`;
+  $('grid').innerHTML = L.length ? L.map(p => `<button class="card" data-id="${esc(p.id)}"><div class="pic">${picHtml(p)}</div><div class="info">${tags(p) ? `<div class="tags">${tags(p)}</div>` : ''}<b>${esc(p.nombre)}</b><span class="sw"><i style="background:${hexOf(p)}"></i>${esc(p.color)} · ${esc(p.material)}</span><span class="price">${clp(p.precio)}</span>${p.stock > 0 ? '' : '<span class="out">Agotado, consúltanos</span>'}</div></button>`).join('')
+    : `<p class="empty">No hay modelos con ese filtro. <button class="chip" data-f="all">Ver todas</button></p>`;
+}
+$('filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  const f = b.dataset.f, k = b.dataset.k;
+  if (f === 'all') Object.assign(ST, {forma:null, material:null, me:false});
+  else if (f === 'me') ST.me = !ST.me;
+  else ST[f] = ST[f] === k ? null : k;
+  render();
+});
+$('grid').addEventListener('click', e => { const b = e.target.closest('[data-f=all]'); if (b){ Object.assign(ST, {forma:null, material:null, me:false}); render(); return; } const c = e.target.closest('.card'); if (c) openP(c.dataset.id); });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (!b) return; ST.tipo = b.dataset.tipo; ST.forma = null; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+$('sort').onchange = e => { ST.sort = e.target.value; render(); };
+
+// --- ficha de producto ---
+function openP(id){
+  const p = PROD.find(q => q.id === id); if (!p) return;
+  const s = silOf(p), [cal, rest] = (p.medidas || '').split('□'), [pte, pat] = (rest || '').split('-');
+  const fit = hasMe ? (isRec(p) ? `Esta forma es de las recomendadas para tu rostro ${ME.shape.toLowerCase()}.` : isAvoid(p) ? `Esta forma no es de las más favorecedoras para tu rostro ${ME.shape.toLowerCase()}; pruébala igual si te gusta.` : `Forma neutra para tu rostro ${ME.shape.toLowerCase()}.`) + (inPal(p) ? ` Y el color ${p.color.toLowerCase()} está en tu paleta ${ME.season}.` : '') : '';
+  $('pdBody').innerHTML = `<button class="x" data-close aria-label="Cerrar">×</button>
+    <div class="big">${picHtml(p)}</div>
+    <h2>${esc(p.nombre)}</h2><div class="pr">${clp(p.precio)}</div>
+    <div class="tags">${tags(p)}</div>
+    <dl class="specs"><dt>Código</dt><dd>${esc(p.id)}</dd><dt>Forma</dt><dd>${FORMAS[s.f] || s.n}</dd><dt>Color</dt><dd>${esc(p.color)}</dd><dt>Material</dt><dd>${esc(p.material)}</dd>${p.medidas ? `<dt>Medidas</dt><dd>${esc(p.medidas)} mm<br><small style="font-weight:400;color:var(--mute)">Cristal ${esc(cal)} · puente ${esc(pte)} · patilla ${esc(pat)}</small></dd>` : ''}<dt>Disponibilidad</dt><dd>${p.stock > 0 ? (p.stock <= 2 ? `Últimas ${p.stock} unidades` : 'Disponible') : 'Agotado'}</dd></dl>
+    ${fit ? `<div class="fit">✓<div>${fit}</div></div>` : `<div class="fit">?<div>¿No sabes si te queda? <a href="asesor.html">Haz la asesoría</a> y te marcamos las monturas para tu rostro y tus colores.</div></div>`}
+    <p class="note">${p.tipo === 'sol' ? 'Montura con cristales de sol. Pregúntanos por el tipo de cristal y su protección.' : 'Montura sin cristales ópticos. Si necesitas lentes con receta, tráela a la óptica y los fabricamos para esta montura.'}</p>
+    <div class="row"><button class="btn pri" data-add="${esc(p.id)}" ${p.stock > 0 ? '' : 'disabled'}>Agregar al carro</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola Óptica Duhalde, tengo una consulta por la montura ${p.nombre} (${p.id}).`)}">Consultar</a></div>`;
+  $('pd').showModal(); $('pdBody').scrollTop = 0;
+}
+
+// --- carro ---
+const saveCart = () => { store.set('tienda.carro', CART); const n = CART.reduce((a, l) => a + l.q, 0); $('cartN').textContent = n; $('cartN').hidden = !n; };
+function add(id){ const p = PROD.find(q => q.id === id); const l = CART.find(x => x.id === id); if (l) l.q = Math.min(l.q + 1, p.stock || 1); else CART.push({id, q:1}); saveCart(); toast('Agregada al carro'); }
+let ENTREGA = store.get('tienda.entrega', {modo:'retiro', comuna:''});
+function renderCart(){
+  const lines = CART.map(l => ({...l, p:PROD.find(q => q.id === l.id)})).filter(l => l.p);
+  const total = lines.reduce((a, l) => a + l.p.precio*l.q, 0);
+  $('cartBody').innerHTML = `<button class="x" data-close aria-label="Cerrar">×</button><h2>Tu carro</h2>
+  ${lines.length ? lines.map(l => `<div class="line"><div class="th">${silSvg(silOf(l.p), hexOf(l.p))}</div><div><b>${esc(l.p.nombre)}</b><small>${esc(l.p.id)} · ${esc(l.p.color)}</small><div class="qty"><button data-q="-1" data-id="${esc(l.id)}" aria-label="Quitar uno">−</button><span>${l.q}</span><button data-q="1" data-id="${esc(l.id)}" aria-label="Agregar uno">+</button></div></div><b>${clp(l.p.precio*l.q)}</b></div>`).join('')
+  + `<div class="sum"><span>Total monturas</span><span>${clp(total)}</span></div>
+  <div class="opts">
+    <label class="opt"><input type="radio" name="ent" value="retiro" ${ENTREGA.modo === 'retiro' ? 'checked' : ''}><div><b>Retiro en la óptica</b><small>Colo Colo 222, Oficina 1111, Concepción · sin costo</small></div></label>
+    <label class="opt"><input type="radio" name="ent" value="envio" ${ENTREGA.modo === 'envio' ? 'checked' : ''}><div><b>Envío a domicilio</b><small>El costo se coordina según tu comuna</small>${ENTREGA.modo === 'envio' ? `<input type="text" id="comuna" placeholder="Tu comuna y ciudad" value="${esc(ENTREGA.comuna)}">` : ''}</div></label>
+  </div>
+  <div class="row"><a class="btn wa" id="checkout" target="_blank" rel="noopener" href="#">Pedir por WhatsApp</a></div>
+  <p class="note">Te confirmamos stock, despacho y forma de pago por WhatsApp. El pago en línea con tarjeta se habilitará próximamente.</p>`
+  : `<p class="empty">Tu carro está vacío.</p><div class="row"><button class="btn pri" data-close>Ver monturas</button></div>`}`;
+  const co = $('checkout');
+  if (co){
+    const msg = () => `Hola Óptica Duhalde, quiero comprar estas monturas:\n${lines.map(l => `• ${l.p.nombre} (${l.p.id}, ${l.p.color}) x${l.q}: ${clp(l.p.precio*l.q)}`).join('\n')}\nTotal monturas: ${clp(total)}\nEntrega: ${ENTREGA.modo === 'retiro' ? 'retiro en la óptica' : 'envío a ' + (ENTREGA.comuna || '(indicar comuna)')}${hasMe ? `\nMi asesoría: ${ME.season}, rostro ${ME.shape.toLowerCase()}` : ''}`;
+    const upd = () => { co.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg())}`; };
+    upd(); const cm = $('comuna'); if (cm) cm.oninput = () => { ENTREGA.comuna = cm.value; store.set('tienda.entrega', ENTREGA); upd(); };
+  }
+}
+$('cartBtn').onclick = () => { renderCart(); $('cart').showModal(); };
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-close]'); if (c){ c.closest('dialog').close(); return; }
+  const a = e.target.closest('[data-add]'); if (a){ add(a.dataset.add); $('pd').close(); return; }
+  const q = e.target.closest('[data-q]'); if (q){ const l = CART.find(x => x.id === q.dataset.id), p = PROD.find(x => x.id === q.dataset.id); l.q += +q.dataset.q; if (l.q > (p.stock || 1)) l.q = p.stock || 1; if (l.q <= 0) CART = CART.filter(x => x !== l); saveCart(); renderCart(); }
+});
+document.addEventListener('change', e => { if (e.target.name === 'ent'){ ENTREGA.modo = e.target.value; store.set('tienda.entrega', ENTREGA); renderCart(); } });
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+let tt; function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 1800); }
+
+// --- resultado de la asesoría ---
+if (hasMe){
+  $('forMe').hidden = false;
+  $('forMeT').textContent = `Tu asesoría: ${ME.season}`;
+  $('forMeS').textContent = `Rostro ${ME.shape.toLowerCase()} · ${ME.date.split('-').reverse().join('-')}`;
+  $('forMeDots').innerHTML = ME.pal.slice(0, 5).map(n => `<i style="background:${FCOL[n] || '#333'}"></i>`).join('');
+  $('forMeBtn').onclick = () => { ST.me = true; ST.tipo = 'todos'; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === 'todos')); render(); $('catalogo').scrollIntoView(); };
+}
+
+// --- datos ---
+try {
+  const r = await fetch('productos.json', {cache:'no-cache'}); const j = await r.json();
+  PROD = j.productos; DEMO = /EJEMPLO/.test(j.nota || '');
+} catch { PROD = []; }
+$('demo').hidden = !DEMO;
+CART = CART.filter(l => PROD.some(p => p.id === l.id)); saveCart();
+if (new URLSearchParams(location.search).get('para') === 'mi' && hasMe){ $('forMeBtn').click(); }
+render();
+</script>
+</body>
+</html>
