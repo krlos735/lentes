@@ -128,6 +128,17 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
 .intro .pri{min-height:56px;padding:0 40px;font-size:18px;background:#fff;color:#111;border-color:#fff}
 .brand{display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px;letter-spacing:.42em;font-weight:600;margin-bottom:18px;text-indent:.42em}.brand i{width:1px;height:34px;background:currentColor;opacity:.7}
 .lastas{font-size:14px;opacity:.9;margin:14px 0 0}
+.privline{font-size:13px;opacity:.85;margin:16px auto 0;max-width:24em}
+.privline svg{display:inline-block;vertical-align:-3px;margin-right:5px;width:15px;height:15px}
+.privcard>svg{flex:none;width:18px;height:18px;margin-top:2px}
+.linkbtn{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-weight:600;color:inherit}
+.privcard{display:flex;gap:10px;border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0 4px;font-size:14px}
+.privcard>svg{color:var(--acc)}
+.privcard ul{margin:6px 0 6px;padding-left:18px;color:var(--mute)}.privcard li{margin:2px 0}
+.privcard .linkbtn{font-size:13px;color:var(--acc)}
+.priv{border:0;border-radius:22px;padding:20px 20px 16px;max-width:min(520px,92vw);max-height:86dvh;background:var(--card);color:var(--ink);font-size:14px;line-height:1.5}
+.priv::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+.priv h2{margin:0 0 6px;font-size:21px}.priv h3{margin:14px 0 2px;font-size:15px}.priv p{margin:4px 0;color:var(--mute)}.priv p b{color:var(--ink)}
 .intro small{display:block;opacity:.65;font-size:12px;margin-top:18px;max-width:28em}
 /* Prueba de siluetas */
 .sheet.try{padding-top:6px}
@@ -196,6 +207,20 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
   </div>
   <div class="top" id="top" hidden><div class="prog" id="prog"></div><div id="hint"></div></div>
   <div class="sheet" id="sheet" role="dialog" aria-live="polite"><div class="grab"></div><div class="pane" id="pane"></div></div>
+  <dialog id="priv" class="priv">
+    <h2 tabindex="-1" autofocus>Aviso de privacidad</h2>
+    <p>Este asesor en línea de <b>Óptica Duhalde</b> te orienta sobre la forma de tu rostro, tus colores y los marcos que te favorecen.</p>
+    <h3>Qué analizamos</h3>
+    <p>Con tu permiso, la cámara (o la foto que elijas) se usa para ubicar puntos de tu rostro y estimar sus proporciones y tus tonos de piel, ojos y pelo.</p>
+    <h3>Dónde ocurre</h3>
+    <p>Todo el análisis se hace en tu teléfono, dentro del navegador. No subimos ni guardamos en servidores fotos, video ni medidas de tu rostro. Para funcionar, la página descarga el programa de detección desde servidores públicos, pero tu imagen no se envía a ellos.</p>
+    <h3>Qué queda en tu teléfono</h3>
+    <p>Para mostrarte tu última asesoría al volver, guardamos en este navegador solo tu estación de color, tu forma de rostro y la fecha. Si descargas tu ficha, la imagen queda en tu teléfono.</p>
+    <h3>Qué nos llega a nosotros</h3>
+    <p>Nada, salvo que tú lo decidas: si tocas «Agendar mi asesoría», se abre WhatsApp con un resumen de texto (sin fotos) que puedes revisar antes de enviar.</p>
+    <p class="note">Puedes dejar de usar la cámara cuando quieras cerrando la página o quitando el permiso en tu navegador.</p>
+    <div class="row"><button id="privDel">Borrar mi última asesoría</button><button class="pri" id="privOk">Entendido</button></div>
+  </dialog>
   <div class="intro" id="intro">
     <div>
       <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="40 20 800 450" role="img" aria-label="Óptica Duhalde">
@@ -217,6 +242,7 @@ button:focus-visible,.btn:focus-visible,.btn:focus-within{outline:3px solid var(
       <div class="feats"><span style="--i:0">Tu rostro</span><span style="--i:1">Tus colores</span><span style="--i:2">Tu estilo</span></div>
       <button class="pri" id="begin">Comenzar</button>
       <p id="lastAs" class="lastas" hidden></p>
+      <p class="privline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Tu cámara se usa solo en tu teléfono. No guardamos ni enviamos fotos ni datos de tu rostro. <button class="linkbtn" data-priv>Privacidad</button></p>
       <small>Cuida tu visión, cuida tu imagen. Orientación estimada con la cámara; tu asesora la confirma en la óptica.</small>
     </div>
   </div>
@@ -728,12 +754,13 @@ function go(n, sub = 0){
 }
 
 // ---------- Paso 1: cámara ----------
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function paneCam(){
   const on = !!stream;
   return `<div class="kick">${kick(1)}</div><h2>Verifiquemos tu rostro</h2>
   <div class="checkrow" id="checks">${[['face','Rostro'],['front','De frente'],['near','Distancia'],['light','Luz'],['still','Quieto']].map(([k, l]) => `<span data-k="${k}"><i></i>${l}</span>`).join('')}</div>
-  <p class="sub">${on ? 'Sin lentes y mirando a la cámara: la foto se toma sola cuando todo esté en verde.' : 'Usaremos tu cámara para leer tu rostro. Nada se guarda ni se envía.'}</p>
-  <div class="row">${on ? '<button data-act="snap">Tomar ahora</button>' : '<button class="pri" data-act="start">Activar cámara</button>'}<label class="btn">Usar una foto<input type="file" id="file" accept="image/*" hidden></label></div>
+  ${on ? '<p class="sub">Sin lentes y mirando a la cámara: la foto se toma sola cuando todo esté en verde.</p>' : `<div class="privcard">${LOCK}<div><b>Antes de activar tu cámara</b><ul><li>La imagen se analiza solo en tu teléfono, dentro del navegador.</li><li>No guardamos ni enviamos fotos, video ni medidas de tu rostro.</li><li>Al terminar, solo tú decides si nos envías tu resultado por WhatsApp.</li></ul><button class="linkbtn" data-priv>Ver aviso de privacidad</button></div></div>`}
+  <div class="row">${on ? '<button data-act="snap">Tomar ahora</button>' : '<button class="pri" data-act="start">Entendido, activar cámara</button>'}<label class="btn">Usar una foto<input type="file" id="file" accept="image/*" hidden></label></div>
   <p class="note" id="status">${landmarker ? '' : 'Cargando detector facial…'}</p>`;
 }
 // ---------- Paso 2: forma ----------
@@ -1200,7 +1227,7 @@ function paneResult(){
   <div class="season" style="margin-top:12px"><div><small>${ST.use === 'sol' ? '¿También necesitas lentes ópticos?' : '¿Te interesan también lentes de sol?'}</small><div style="font-size:13px">Pruébatelos con tu misma forma y colores.</div></div><button data-act="flip" style="white-space:nowrap;flex:none">${ST.use === 'sol' ? 'Ver ópticos' : 'Ver de sol'}</button></div>
   <div class="row"><a class="btn pri" href="probador-lentes.html">Probármelos</a><a class="btn" id="wa" target="_blank" rel="noopener">Agendar mi asesoría</a></div>
   <div class="row" style="margin-top:8px"><button data-act="copy" id="copyBtn">Copiar resumen</button><button data-act="restart">Empezar de nuevo</button></div>
-  <p class="note">${OPTICA.nombre} · ${OPTICA.direccion} · Instagram @${OPTICA.instagram}</p>`;
+  <p class="note">${OPTICA.nombre} · ${OPTICA.direccion} · Instagram @${OPTICA.instagram} · <button class="linkbtn" data-priv>Privacidad</button></p>`;
 }
 function picks(){
   const F = FACES[ST.shape], pal = SEASONS[ST.season].pal.map(p => p[0]), mat = ST.mat || 'igual';
@@ -1251,7 +1278,7 @@ function afterRender(n){
 pane.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, k = b.dataset.k;
-  if (act === 'start') startCam();
+  if (act === 'start'){ ST.camOk = true; startCam(); }
   else if (act === 'snap'){ if (lastFace){ stopCount(); capture(); } else say('Aún no veo tu rostro.'); }
   else if (act === 'shape'){ ST.shape = k; updateShape(); }
   else if (act === 'mini'){ ST.mini = !ST.mini; sheet.classList.toggle('mini', ST.mini); b.textContent = ST.mini ? 'Mostrar opciones ▴' : 'Ver más mi cara ▾'; }
@@ -1265,7 +1292,7 @@ pane.addEventListener('click', async e => {
   }
   else if (act === 'use'){
     ST.use = k; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    setTimeout(() => { go(1); startCam(); }, reduce ? 0 : 380);
+    setTimeout(() => { go(1); if (ST.camOk) startCam(); }, reduce ? 0 : 380);
   }
   else if (act === 'flip'){ ST.use = ST.use === 'sol' ? 'diario' : 'sol'; ST.alt = true; go(4); }
   else if (act === 'next') ST.step === 3 && ST.sub < 2 ? go(3, ST.sub + 1) : ST.step === 4 && ST.style && ST.mat ? go(6) : go(ST.step + 1, 0);
@@ -1296,6 +1323,9 @@ const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/f
   } catch (e){ say('No se pudo cargar el detector facial: ' + e.message); }
 })();
 
+document.addEventListener('click', e => { if (e.target.closest('[data-priv]')){ e.preventDefault(); e.stopPropagation(); const d = $('priv'); d.showModal(); d.scrollTop = 0; document.activeElement && document.activeElement.blur(); } }, true);
+$('privOk').onclick = () => $('priv').close();
+$('privDel').onclick = () => { try { localStorage.removeItem('asesor.ultima'); } catch {} $('lastAs').hidden = true; $('privDel').textContent = 'Borrada ✓'; $('privDel').disabled = true; };
 try { const u = JSON.parse(localStorage.getItem('asesor.ultima') || 'null'); if (u){ $('lastAs').textContent = `Tu última asesoría: ${u.season} · rostro ${u.shape.toLowerCase()}`; $('lastAs').hidden = false; } } catch {}
 $('begin').onclick = () => {
   $('intro').classList.add('hide'); $('top').hidden = false;
