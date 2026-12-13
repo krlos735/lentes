@@ -524,7 +524,15 @@ const SIL = [
   {k:'octogonal', n:'Octogonal', f:'geometrico', sh:{poly:8}, w:50, h:44, b:20, rim:[3.4, 3.1, 2.7], br:'keyhole', type:'full', fin:'solido'},
   {k:'pentagonal', n:'Geométrico', f:'geometrico', sh:{poly:5}, w:51, h:42, b:19, rim:[3.6, 3.1, 2.5], br:'saddle', type:'full', fin:'cristal'},
   {k:'dframe', n:'D-frame', f:'wayfarer', sh:{dframe:true, nc:0.08}, w:50, h:40, b:20, rim:[4.4, 3.6, 2.9], br:'keyhole', type:'full', fin:'solido', pins:true},
-  {k:'flattop', n:'Flat-top sol', f:'oversize', bold:true, sh:{n:4.6, flatTop:0.92, nc:0.14, tp:0.1}, w:59, h:44, b:16, rim:[5.4, 4.2, 3.2], wing:3, br:'saddle', type:'full', fin:'solido', sun:true}
+  {k:'flattop', n:'Flat-top sol', f:'oversize', bold:true, sh:{n:4.6, flatTop:0.92, nc:0.14, tp:0.1}, w:59, h:44, b:16, rim:[5.4, 4.2, 3.2], wing:3, br:'saddle', type:'full', fin:'solido', sun:true},
+  {k:'rect-fino', n:'Rectangular fino', f:'rectangular', sh:{n:5, nc:0.12, tp:0.03}, w:53, h:28, b:17, rim:[3, 2.6, 2.2], br:'saddle', type:'full', fin:'solido', pins:true},
+  {k:'rect-metal', n:'Rectangular metal', f:'rectangular', sh:{n:4.6, nc:0.1}, w:53, h:31, b:18, rim:[1.1, 1.1, 1.1], br:'wire', type:'full', fin:'metal', pads:true},
+  {k:'semi-acetato', n:'Semi al aire acetato', f:'rectangular', sh:{n:4.4, nc:0.12, tp:0.06}, w:54, h:33, b:18, rim:[4.6, 3, 0.6], wing:2, br:'wire', type:'semi', fin:'solido', pads:true},
+  {k:'clubmaster-redondo', n:'Clubmaster redondo', f:'browline', sh:{n:2.1, nc:0.04}, w:48, h:44, b:20, rim:[5, 2.8, 1], wing:2, br:'wire', type:'browline', fin:'solido', pads:true, pins:true},
+  {k:'gato-fino', n:'Ojo de gato fino', f:'gato', sh:{n:2.6, nc:0.14, tp:0.08, cat:0.3}, w:53, h:34, b:17, rim:[3.4, 2.6, 2.2], wing:4, br:'keyhole', type:'full', fin:'solido', pins:true},
+  {k:'hex-grande', n:'Hexagonal grande', f:'geometrico', bold:true, sh:{poly:6}, w:56, h:50, b:17, rim:[5, 4.4, 4], br:'saddle', type:'full', fin:'solido'},
+  {k:'doble-puente', n:'Doble puente', f:'aviador', sh:{n:4.4, flatTop:0.96, nc:0.12, tp:0.06}, w:55, h:44, b:16, rim:[3.4, 3, 2.6], br:'wire', bar:true, pads:true, type:'full', fin:'solido'},
+  {k:'corazon', n:'Corazón', f:'oversize', bold:true, sh:{heart:true}, w:50, h:44, b:18, rim:[4, 3.6, 3.4], br:'keyhole', type:'full', fin:'solido', sun:true}
 ];
 const CAREY = {'#6b3f1f':1, '#b07a45':1};
 const FIN = {solido:'Acetato', cristal:'Acetato cristal', degradado:'Acetato degradado', metal:'Metal'};
@@ -541,6 +549,12 @@ function lensPts(p){
     for (let it = 0; it < 6; it++) pts = pts.map((q, i) => { const a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length]; return [(a[0] + 2*q[0] + b[0])/4, (a[1] + 2*q[1] + b[1])/4]; });
     const mx = Math.max(...pts.map(q => Math.abs(q[0]))), my = Math.max(...pts.map(q => Math.abs(q[1])));
     return pts.map(([x, y]) => [x/mx*w/2, y/my*h/2]);
+  }
+  if (sh.heart){
+    const raw = [];
+    for (let i = 0; i < 200; i++){ const t = i/200*Math.PI*2; raw.push([16*Math.sin(t)**3, 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)]); }
+    const xs = raw.map(q => q[0]), ys = raw.map(q => q[1]), mx = Math.max(...xs.map(Math.abs)), y0 = (Math.max(...ys) + Math.min(...ys))/2, my = (Math.max(...ys) - Math.min(...ys))/2;
+    return raw.map(([x, y]) => [x/mx*w/2, (y - y0)/my*h/2]);
   }
   const pts = [];
   for (let i = 0; i < 200; i++){
@@ -606,7 +620,7 @@ function silGeo(p){
     const bxx = p.b/2 + 0.4, yT = yRim - 0.4, yE = topY*0.42, yC = yE + (p.br === 'keyhole' ? 5 : 2.2);
     bridge = {fill:true, d:`M${F(-bxx)} ${F(-yT)}Q0 ${F(-yT + 0.5)} ${F(bxx)} ${F(-yT)}L${F(bxx)} ${F(-yE)}C${F(bxx*0.55)} ${F(-yE)} ${F(bxx*0.55)} ${F(-yC)} 0 ${F(-yC)}C${F(-bxx*0.55)} ${F(-yC)} ${F(-bxx*0.55)} ${F(-yE)} ${F(-bxx)} ${F(-yE)}Z`};
   } else bridge = {fill:false, w:p.type === 'rimless' ? 1.6 : 1.3, d:`M${-bx} ${F(-by)}Q0 ${F(-by - 3)} ${bx} ${F(-by)}`};
-  if (p.br === 'double'){ const tx = cx - p.w*0.16, ty = topY + 0.4; extras.push({d:`M${F(-tx)} ${F(-ty)}Q0 ${F(-ty - 1.4)} ${F(tx)} ${F(-ty)}`, w:1.3, kind:'metal'}); }
+  if (p.br === 'double' || p.bar){ const tx = cx - p.w*(p.bar ? 0.22 : 0.16), ty = topY + (p.bar ? p.rim[0] - 0.4 : 0.4); extras.push({d:`M${F(-tx)} ${F(-ty)}Q0 ${F(-ty - (p.bar ? 0.4 : 1.4))} ${F(tx)} ${F(-ty)}`, w:p.bar ? 2.2 : 1.3, kind:'metal'}); }
   // bisagras y patillas cortas
   const hy = topY*(p.fin === 'metal' || p.type === 'rimless' ? 0.5 : 0.62), near = outer.filter(q => Math.abs(q[1] - hy) < 4), ex = cx + (near.length ? Math.max(...near.map(q => q[0])) : p.w/2) - (p.type === 'rimless' ? 0 : 0.6);
   const th = p.fin === 'metal' ? 1.8 : Math.min(5, rt*0.95);
@@ -706,7 +720,7 @@ function drawSil(x, p, color, cx, cy, ang, pxmm){
 
 // ================= Interfaz de una sola pantalla =================
 const pane = $('pane'), sheet = $('sheet'), app = $('app');
-const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false, view:'silueta', sil:0, silColor:'#151515', favs:[]};
+const ST = {step:0, sub:0, done:0, f:null, face:null, col:null, shape:null, jewel:null, under:null, season:null, use:null, style:null, mat:null, photo:'', flat:false, view:'silueta', viewChosen:true, sil:0, silColor:'#151515', favs:[]};
 const ACCENT = {primavera:'#d9622b', verano:'#6466b0', otono:'#9a4e1c', invierno:'#1d3a8a'};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DESC = {
@@ -863,20 +877,12 @@ const colorName = h => { if (h === '#151515') return 'Negro'; for (const [n, c] 
 const isFav = () => ST.favs.some(f => f.k === SIL[ST.sil].k && f.c === ST.silColor);
 const favText = () => ST.favs.length ? `${ST.favs.length} favorita${ST.favs.length > 1 ? 's' : ''}: ${ST.favs.map(f => SIL.find(p => p.k === f.k).n + ' ' + colorName(f.c).toLowerCase()).join(', ')}` : 'Toca el corazón en las que te gusten. Puedes guardar varias.';
 function paneTry(){
-  if (!ST.viewChosen) return `<div class="kick">${kick(4)} · Prueba en vivo</div><h2>¿Cómo quieres probártelos?</h2>
-  <div class="opts tiles">
-    <button class="opt tile mode" data-act="pickview" data-k="silueta">${silSvg(SIL.find(q => q.k === 'wayfarer'), '#151515')}<span>Set de monturas</span><small>Analiza formas y colores como en la óptica</small></button>
-    <button class="opt tile mode" data-act="pickview" data-k="marco">${silSvg(SIL.find(q => q.k === 'gato-metal'), '#b4673a')}<span>Lentes reales</span><small>Mira cómo se verían de verdad</small></button>
-  </div>
-  <p class="note">Puedes cambiar de modo cuando quieras.</p>
-  <div class="row"><button data-act="back">Atrás</button></div>`;
   const p = SIL[ST.sil];
   return `<button class="minbtn" data-act="mini" aria-label="Achicar panel">${ST.mini ? 'Mostrar opciones ▴' : 'Ver más mi cara ▾'}</button>
   <div class="kick">${kick(4)} · Prueba de ${ST.use === 'sol' ? 'gafas de sol' : 'siluetas'}</div>
   <div class="tryhead"><div><div class="big" id="silName">${p.n}</div><p class="sub" id="silWhy">${silWhy(p)}</p></div><button class="heart" data-act="fav" id="favBtn" aria-pressed="${isFav()}" aria-label="Me gusta">${HEART}</button></div>
   <div class="silrow" id="silRow">${silOrder().map(i => `<button class="silchip ${silTag(SIL[i]) === 'avoid' ? 'avoid' : ''}" data-act="sil" data-k="${i}" aria-pressed="${i === ST.sil}">${silTag(SIL[i]) === 'rec' ? '<i class="st"></i>' : ''}${silSvg(SIL[i], 'currentColor')}${SIL[i].n}</button>`).join('')}</div>
-  <div class="trybar"><div class="viewtog" id="viewTog" role="group" aria-label="Vista"><button data-act="view" data-k="silueta" aria-pressed="${ST.view !== 'marco'}">Set de monturas</button><button data-act="view" data-k="marco" aria-pressed="${ST.view === 'marco'}">Lentes reales</button></div>
-  <div class="colrow" id="colRow">${tryColors().map(([n, h]) => `<button data-act="silcol" data-k="${h}" style="background:${h}" aria-pressed="${h === ST.silColor}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
+  <div class="trybar"><div class="colrow" id="colRow">${tryColors().map(([n, h]) => `<button data-act="silcol" data-k="${h}" style="background:${h}" aria-pressed="${h === ST.silColor}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
   <p class="note" id="favCount">${favText()}</p>
   <div class="row"><button data-act="back">Atrás</button><button class="pri" data-act="next">Continuar</button></div>`;
 }
@@ -1208,7 +1214,6 @@ function paneResult(){
   <h3>Para ti <span class="mute">· desliza para ver más</span></h3>
   <div class="carousel" id="picks">${P.length ? P.map((x, i) => `<div class="pick${i < 2 ? ' top' : ''}">${frameSvg(x.s, colorHex(x.c), 3.6)}<b>${x.n}</b><small>${FRAMES[x.s]} · ${x.c}</small><div class="tags">${x.why.map(w => `<span>${w}</span>`).join('')}</div></div>`).join('') : '<p class="sub">No hay marcos del catálogo que cumplan todo. Prueba otra respuesta de material.</p>'}</div>
   ${ST.favs.length ? `<h3>Tus siluetas favoritas</h3><div class="favs">${ST.favs.map(f => { const p = SIL.find(q => q.k === f.k); return `<div class="fav">${silSvg(p, f.c)}${p.n}<small>${colorName(f.c)}</small></div>`; }).join('')}</div>` : ''}
-  ${ST.view !== 'marco' ? `<div class="row" style="margin-top:8px"><button data-act="real">Verlos como lentes reales</button></div>` : ''}
   <h3>Formas que te favorecen</h3>
   <div class="chips">${F.rec.map(s => `<span class="chip">${frameSvg(s, 'currentColor', 4)}${FRAMES[s]}</span>`).join('')}</div>
   <h3>Tu ficha de color · ${S.n}</h3>
@@ -1306,7 +1311,7 @@ pane.addEventListener('click', async e => {
   else if (act === 'retake') retake();
   else if (act === 'ficha') fichaImage();
   else if (act === 'copy'){ try { await navigator.clipboard.writeText(summary()); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => b.textContent = 'Copiar resumen', 1800); }
-  else if (act === 'restart'){ Object.assign(ST, {sunr:null, eye:null, hair:null, jewel:null, use:null, style:null, mat:null, season:null, done:0, favs:[], alt:false, view:'silueta', viewChosen:false}); retake(); go(0.5); }
+  else if (act === 'restart'){ Object.assign(ST, {sunr:null, eye:null, hair:null, jewel:null, use:null, style:null, mat:null, season:null, done:0, favs:[], alt:false, view:'silueta', viewChosen:true}); retake(); go(0.5); }
 });
 pane.addEventListener('change', e => { if (e.target.id === 'file') onFile(e); });
 
