@@ -133,7 +133,7 @@ input[type=text]{width:100%;font:inherit;border:1px solid var(--line);border-rad
 /* Pie */
 footer{background:var(--dark);color:#cfcfd6;padding:28px 0 calc(28px + env(safe-area-inset-bottom));font-size:14px}
 footer .cols{display:grid;gap:18px}
-@media(min-width:720px){footer .cols{grid-template-columns:1.2fr 1fr 1fr}}
+@media(min-width:720px){footer .cols{grid-template-columns:1.2fr 1fr 1fr 1fr}}
 footer b{color:#fff;display:block;margin-bottom:4px}
 footer a{color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;transition:.3s;z-index:50;pointer-events:none}
@@ -167,7 +167,7 @@ footer a{color:#fff}
     <p>Elige tu montura online y retírala en la óptica o recíbela en casa. ¿No sabes cuál? Nuestra asesoría de imagen en línea lee tu rostro y tus colores en un minuto.</p>
     <a class="cta" href="asesor.html">Descubre tu estilo <small>gratis</small></a>
     <a class="cta2" href="#catalogo">Ver monturas ↓</a>
-    <div class="feats"><span>Retiro en Colo Colo 222</span><span>Envío a regiones</span><span>Asesoría de imagen incluida</span></div>
+    <div class="feats"><a href="medida.html" style="font-size:13px;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px;color:#fff;text-decoration:none;font-weight:700">Mide tu talla →</a><a href="test-cristales.html" style="font-size:13px;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px;color:#fff;text-decoration:none;font-weight:700">¿Qué cristal necesito? →</a><a href="pedido.html" style="font-size:13px;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px;color:#fff;text-decoration:none;font-weight:700">¿Están listos mis lentes? →</a><span>Retiro en Colo Colo 222</span><span>Envío a regiones</span><span>Asesoría de imagen incluida</span></div>
     <div class="forme" id="forMe" hidden>
       <div class="dots" id="forMeDots"></div>
       <div><b id="forMeT"></b><small id="forMeS"></small></div>
@@ -202,6 +202,7 @@ footer a{color:#fff}
   <div class="wrap cols">
     <div><b>Óptica Duhalde</b>Cuida tu visión, cuida tu imagen.<br>Colo Colo 222, Oficina 1111, Concepción</div>
     <div><b>Contacto</b><a href="https://wa.me/56999420534" target="_blank" rel="noopener">WhatsApp +56 9 9942 0534</a><br><a href="https://www.instagram.com/opduhalde/" target="_blank" rel="noopener">Instagram @opduhalde</a></div>
+    <div><b>Mis lentes</b><a href="pedido.html">¿Están listos mis lentes?</a><br><a href="medida.html">Mide tu distancia pupilar</a><br><a href="test-cristales.html">¿Qué cristal necesito?</a><br><a href="agenda.html">Agendar una hora</a></div>
     <div><b>Compras</b>Las monturas se venden sin cristales ópticos. Los lentes con receta se fabrican en la óptica con tu receta vigente.</div>
   </div>
 </footer>
@@ -250,7 +251,11 @@ function spin(el, base, range){
 const store = {get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
 
 let PROD = [], DEMO = false;
-const ST = {tipo:'optico', forma:null, material:null, me:false, sort:'rel'};
+const ST = {tipo:'optico', forma:null, material:null, me:false, talla:false, sort:'rel'};
+// Talla: ancho total aproximado de la montura = 2 × cristal + puente + 8 mm de bisagras
+const MED = (() => { const q = +new URLSearchParams(location.search).get('ancho'); if (q) return {ancho:q}; return store.get('medidas', null); })();
+const anchoOf = p => { const m = /(\d+)\D+(\d+)/.exec(p.medidas || ''); return m ? 2*+m[1] + +m[2] + 8 : null; };
+const isTalla = p => MED && anchoOf(p) && Math.abs(anchoOf(p) - MED.ancho) <= 6;
 const ME = store.get('asesor.ultima', null);
 const hasMe = !!(ME && ME.rec);
 let CART = store.get('tienda.carro', []);
@@ -265,6 +270,7 @@ function tags(p){
   const t = [];
   if (isRec(p)) t.push('<span class="tag rec">Ideal para tu rostro</span>');
   if (inPal(p)) t.push('<span class="tag pal">En tu paleta</span>');
+  if (isTalla(p)) t.push('<span class="tag pal">Tu talla</span>');
   if (p.nuevo) t.push('<span class="tag new">Nuevo</span>');
   return t.join('');
 }
@@ -273,14 +279,15 @@ function list(){
   if (ST.forma) L = L.filter(p => silOf(p).f === ST.forma);
   if (ST.material) L = L.filter(p => p.material.toLowerCase().includes(ST.material));
   if (ST.me) L = L.filter(p => !isAvoid(p) && (isRec(p) || inPal(p)));
+  if (ST.talla) L = L.filter(isTalla);
   const by = {asc:(a, b) => a.precio - b.precio, desc:(a, b) => b.precio - a.precio, new:(a, b) => (b.nuevo ? 1 : 0) - (a.nuevo ? 1 : 0), rel:(a, b) => (hasMe ? score(b) - score(a) : 0) || (b.stock > 0) - (a.stock > 0)};
   return L.sort(by[ST.sort]);
 }
 function renderFilters(){
   const base = PROD.filter(p => ST.tipo === 'todos' || p.tipo === ST.tipo);
   const fs = [...new Set(base.map(p => silOf(p).f))];
-  $('filters').innerHTML = (hasMe ? `<button class="chip me" data-f="me" aria-pressed="${ST.me}">Para mí</button>` : '')
-    + `<button class="chip" data-f="all" aria-pressed="${!ST.forma && !ST.material && !ST.me}">Todas</button>`
+  $('filters').innerHTML = (MED ? `<button class="chip me" data-f="talla" aria-pressed="${ST.talla}">Mi talla · ${MED.ancho} mm</button>` : '') + (hasMe ? `<button class="chip me" data-f="me" aria-pressed="${ST.me}">Para mí</button>` : '')
+    + `<button class="chip" data-f="all" aria-pressed="${!ST.forma && !ST.material && !ST.me && !ST.talla}">Todas</button>`
     + fs.map(f => `<button class="chip" data-f="forma" data-k="${f}" aria-pressed="${ST.forma === f}">${FORMAS[f] || f}</button>`).join('')
     + ['acetato', 'metal'].map(m => `<button class="chip" data-f="material" data-k="${m}" aria-pressed="${ST.material === m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('');
 }
@@ -295,8 +302,9 @@ function render(){
 $('filters').addEventListener('click', e => {
   const b = e.target.closest('[data-f]'); if (!b) return;
   const f = b.dataset.f, k = b.dataset.k;
-  if (f === 'all') Object.assign(ST, {forma:null, material:null, me:false});
+  if (f === 'all') Object.assign(ST, {forma:null, material:null, me:false, talla:false});
   else if (f === 'me') ST.me = !ST.me;
+  else if (f === 'talla') ST.talla = !ST.talla;
   else ST[f] = ST[f] === k ? null : k;
   render();
 });
@@ -372,6 +380,7 @@ try {
 $('demo').hidden = !DEMO;
 CART = CART.filter(l => PROD.some(p => p.id === l.id)); saveCart();
 if (new URLSearchParams(location.search).get('para') === 'mi' && hasMe){ $('forMeBtn').click(); }
+if (new URLSearchParams(location.search).get('ancho')){ ST.talla = true; ST.tipo = 'todos'; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === 'todos')); setTimeout(() => $('catalogo').scrollIntoView(), 50); }
 render();
 </script>
 </body>

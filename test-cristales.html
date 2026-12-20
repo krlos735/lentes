@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¿Qué cristal necesito? · Óptica Duhalde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Montserrat:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16161a;--mute:#6c6c74;--line:#e7e5e1;--bg:#faf9f7;--card:#fff;--soft:#f2f1ee;--brand:#5a6088;--lav:#9ea2ba;--dark:#121216}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:600px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--dark) 92%,transparent);backdrop-filter:blur(14px);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;height:62px}
+.logo{height:46px;display:block}
+header nav{margin-left:auto}
+.pill{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);text-decoration:none;font-size:14px;font-weight:600;color:#fff}
+.prog{display:flex;gap:4px;margin:18px 0 6px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+.prog i.on{background:var(--brand)}
+.q{animation:in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateX(24px)}}
+.kick{font-size:13px;font-weight:700;color:var(--brand)}
+h1{font-size:clamp(28px,7vw,38px);line-height:1.1;margin:8px 0 8px;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.2;margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:16px;font-weight:600;transition:transform .1s}
+.opt:active{transform:scale(.98)}
+.opt .e{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px}
+.opt[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.back{border:0;background:none;color:var(--mute);font-weight:600;padding:14px 0}
+.btn{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:0 16px;color:var(--ink);margin-top:10px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.hero{background:radial-gradient(700px 400px at 15% 0%,#2a2d45,var(--dark) 70%);color:#fff;border-radius:24px;padding:22px;margin-top:18px}
+.hero p{opacity:.85;margin:0}
+.hero ul{margin:14px 0 0;padding-left:18px;opacity:.85}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:10px;animation:in .4s both}
+.rec.top{border-color:var(--brand);box-shadow:0 6px 24px rgba(90,96,136,.12)}
+.rec h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+.rec h3 .e{flex:none;width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:18px}
+.rec .why{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.rec .why b{color:var(--ink)}
+.rec .what{margin:6px 0 0;font-size:15px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:var(--brand);color:#fff;margin-left:auto}
+.tag.opt2{background:var(--soft);color:var(--mute)}
+.honest{background:#fff7e0;border:1px solid #f0dc9a;color:#6b5410;border-radius:12px;padding:8px 12px;font-size:13px;margin-top:8px}
+.alert{display:flex;gap:10px;background:#eef0f8;border-radius:16px;padding:12px 14px;margin-top:14px;font-size:14px}
+.alert b{display:block}
+h4{margin:22px 0 2px;font-size:15px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:12px 0 30px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="./" aria-label="Óptica Duhalde, tienda"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="40 20 800 450" role="img" aria-label="Óptica Duhalde">
+      <defs><style>.t{font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;font-weight:300;fill:#fff}</style>
+      <path id="D" fill-rule="evenodd" d="M468 47H604C700 47 752 126 752 220S700 393 604 393H468V386H490V54H468ZM538 56V384H598C676 384 712 316 712 220S676 56 598 56Z"/></defs>
+      <path fill="#fff" fill-rule="evenodd" d="M230 45A156 175 0 1 0 230.1 45ZM234 48A127 172 0 1 0 234.1 48Z"/>
+      <text class="t" x="150" y="253" font-size="33" textLength="166" lengthAdjust="spacing">PTICA</text>
+      <line x1="410" y1="25" x2="410" y2="465" stroke="#fff" stroke-width="1.6"/>
+      <use href="#D" fill="#fff"/>
+      <rect x="410" y="208" width="405" height="63" fill="#9ea2ba" opacity=".88"/>
+      <text class="t" x="512" y="253" font-size="32" textLength="272" lengthAdjust="spacing">DUHALDE</text>
+    </svg></a>
+    <nav><a class="pill" href="./">Tienda</a></nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+
+<script>
+const WA = '56999420534';
+const Q = [
+  {k:'pant', t:'¿Cuántas horas al día usas pantallas?', s:'Computador, celular, tablet o tele.', o:[['poco', 'Menos de 2 horas', '📱'], ['medio', 'Entre 2 y 6 horas', '💻'], ['mucho', 'Más de 6 horas', '🖥']]},
+  {k:'noche', t:'¿Manejas de noche?', o:[['seguido', 'Seguido', '🌙'], ['aveces', 'A veces', '🚗'], ['no', 'No manejo de noche', '🛋']]},
+  {k:'sol', t:'¿Cuánto tiempo pasas al aire libre?', o:[['mucho', 'Mucho: trabajo o deporte afuera', '☀'], ['entra', 'Entro y salgo durante el día', '⛅'], ['poco', 'Casi siempre bajo techo', '🏠']]},
+  {k:'cerca', t:'¿Te cuesta leer de cerca?', s:'Por ejemplo, el celular, un menú o la letra chica.', o:[['si', 'Sí, alejo las cosas para leer', '📖'], ['aveces', 'A veces, con poca luz', '💡'], ['no', 'No', '👌']]},
+  {k:'edad', t:'¿En qué rango de edad estás?', s:'Desde los 40, la vista de cerca cambia en casi todas las personas.', o:[['m40', 'Menos de 40', '🙂'], ['40a55', 'Entre 40 y 55', '😊'], ['m55', 'Más de 55', '😌']]},
+  {k:'dep', t:'¿Usas lentes haciendo deporte o en actividades con riesgo de golpes?', s:'También aplica para niños.', o:[['si', 'Sí', '⚽'], ['no', 'No', '🚶']]},
+  {k:'alta', t:'¿Tus lentes actuales son gruesos o tu receta tiene un aumento alto?', o:[['si', 'Sí', '🔍'], ['nose', 'No sé', '🤷'], ['no', 'No', '✋']]},
+  {k:'ctrl', t:'¿Cuándo fue tu último control de la vista?', o:[['reciente', 'Hace menos de un año', '✅'], ['medio', 'Entre 1 y 2 años', '🗓'], ['viejo', 'Hace más de 2 años o no recuerdo', '⏳']]}
+];
+// Cada recomendación: puntaje según respuestas + explicación de por qué
+const RECS = {
+  ar:{n:'Antirreflejo', e:'✨', what:'Elimina los reflejos en el cristal: ves con más contraste y los demás ven tus ojos, no brillos.', s:A => 1 + ({medio:1, mucho:2}[A.pant] || 0) + ({seguido:2, aveces:1}[A.noche] || 0), why:A => [A.pant !== 'poco' && 'usas pantallas varias horas', A.noche !== 'no' && 'manejas de noche, donde los focos molestan más'].filter(Boolean)},
+  foto:{n:'Fotocromático', e:'🌗', what:'Se oscurece solo con el sol y se aclara bajo techo. Un solo par para todo el día.', s:A => ({entra:3, mucho:2}[A.sol] || 0), why:A => [A.sol === 'entra' ? 'entras y sales del sol durante el día' : A.sol === 'mucho' && 'pasas mucho tiempo al aire libre'].filter(Boolean), note:'Dentro del auto se oscurece poco, porque el parabrisas filtra los rayos UV.'},
+  solg:{n:'Lentes de sol con tu receta', e:'🕶', what:'Cristales oscuros graduados; con filtro polarizado eliminan el reflejo del pavimento, el agua y la nieve.', s:A => (A.sol === 'mucho' ? 3 : A.sol === 'entra' ? 1 : 0) + (A.dep === 'si' && A.sol !== 'poco' ? 1 : 0), why:A => [A.sol === 'mucho' && 'pasas mucho tiempo al sol', A.dep === 'si' && 'haces deporte'].filter(Boolean)},
+  multi:{n:'Multifocales (progresivos)', e:'👓', what:'Un mismo cristal para ver de lejos, a media distancia y de cerca, sin cambiarte de lentes.', s:A => (A.cerca === 'si' ? 3 : A.cerca === 'aveces' ? 1.5 : 0) + (A.edad === 'm40' ? -2 : 1.5), why:A => [A.cerca !== 'no' && 'te cuesta leer de cerca', A.edad !== 'm40' && 'a partir de los 40 la vista de cerca cambia en casi todos'].filter(Boolean), note:'La necesidad la confirma un control visual con tu receta.'},
+  ocup:{n:'Cristal ocupacional', e:'🗂', what:'Pensado para oficina: nítido a la distancia del computador y de los papeles, con un campo más amplio que un multifocal.', s:A => (A.pant === 'mucho' ? 2 : 0) + (A.edad === 'm40' ? -2 : 1) + (A.cerca === 'no' ? -1 : 0), why:A => [A.pant === 'mucho' && 'pasas muchas horas frente a pantallas', A.edad !== 'm40' && 'tu vista de cerca puede necesitar apoyo'].filter(Boolean)},
+  poli:{n:'Policarbonato o Trivex', e:'🛡', what:'Cristales mucho más resistentes a golpes y más livianos. Los más recomendados para niños y deporte.', s:A => A.dep === 'si' ? 3 : 0, why:A => [A.dep === 'si' && 'usas lentes en actividades con riesgo de golpes'].filter(Boolean)},
+  alto:{n:'Alto índice (más delgados)', e:'🪶', what:'Para recetas con aumento alto: el cristal queda más delgado y liviano, y la montura luce mejor.', s:A => ({si:3, nose:0.8}[A.alta] || 0), why:A => [A.alta === 'si' ? 'tu receta tiene un aumento alto' : A.alta === 'nose' && 'si tu aumento es alto, te conviene consultarlo'].filter(Boolean)},
+  azul:{n:'Filtro de luz azul', e:'🔵', what:'Filtra parte de la luz azul de las pantallas. Algunas personas lo sienten más cómodo.', s:A => A.pant === 'mucho' ? 1.2 : A.pant === 'medio' ? 0.6 : 0, why:A => [A.pant !== 'poco' && 'usas pantallas varias horas'].filter(Boolean), honest:'Los estudios no han demostrado que reduzca el cansancio visual ni proteja la vista. Lo que más ayuda es el antirreflejo y descansar la vista: cada 20 minutos, mira algo lejano por 20 segundos.', cap:1.2}
+};
+const $ = id => document.getElementById(id);
+const A = {}; let i = -1;
+function intro(){
+  $('app').innerHTML = `<div class="hero q"><div class="kick" style="color:var(--lav)">Test de 1 minuto</div><h1>¿Qué cristal necesitas?</h1><p>8 preguntas sobre tu día a día. Al final te explicamos qué tratamientos te servirían y por qué.</p><ul><li>No es un examen de la vista.</li><li>No guardamos tus respuestas en ningún servidor.</li></ul><button class="btn" id="go" style="background:#fff;border:0">Empezar</button></div>`;
+  $('go').onclick = () => { i = 0; ask(); };
+}
+function ask(){
+  const q = Q[i];
+  $('app').innerHTML = `<div class="prog">${Q.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="q"><div class="kick">Pregunta ${i + 1} de ${Q.length}</div><h2>${q.t}</h2>${q.s ? `<p class="sub">${q.s}</p>` : '<p class="sub"></p>'}
+  <div class="opts">${q.o.map(([k, t, e]) => `<button class="opt" data-k="${k}" aria-pressed="${A[q.k] === k}"><span class="e">${e}</span>${t}</button>`).join('')}</div>
+  <button class="back" id="bk">← ${i ? 'Anterior' : 'Volver'}</button></div>`;
+  $('app').querySelectorAll('.opt').forEach(b => b.onclick = () => { A[q.k] = b.dataset.k; b.setAttribute('aria-pressed', 'true'); setTimeout(() => { i++; i < Q.length ? ask() : result(); scrollTo(0, 0); }, 180); });
+  $('bk').onclick = () => { i--; i < 0 ? intro() : ask(); };
+}
+function result(){
+  const L = Object.entries(RECS).map(([k, r]) => ({k, ...r, sc:Math.min(r.s(A), r.cap ?? 99), w:r.why(A)})).filter(r => r.sc > 0.5).sort((a, b) => b.sc - a.sc);
+  const top = L.filter(r => r.k !== 'azul').slice(0, 3), rest = L.filter(r => !top.includes(r));
+  const card = (r, n) => `<div class="rec ${n === 0 ? 'top' : ''}" style="animation-delay:${n*80}ms"><h3><span class="e">${r.e}</span>${r.n}${n === 0 ? '<span class="tag">Prioridad</span>' : n < 0 ? '<span class="tag opt2">Opcional</span>' : ''}</h3><p class="what">${r.what}</p>${r.w.length ? `<p class="why"><b>Por qué:</b> ${r.w.join(' y ')}.</p>` : ''}${r.note ? `<p class="why">${r.note}</p>` : ''}${r.honest ? `<div class="honest">${r.honest}</div>` : ''}</div>`;
+  const ctrl = A.ctrl === 'viejo' || (A.cerca !== 'no' && A.ctrl !== 'reciente');
+  try { localStorage.setItem('cristales', JSON.stringify({recs:top.map(r => r.n), fecha:new Date().toISOString().slice(0, 10)})); } catch {}
+  const msg = `Hola Óptica Duhalde, hice el test de cristales en su página. Me recomendó:\n${top.map(r => '• ' + r.n).join('\n')}${rest.length ? `\nTambién: ${rest.map(r => r.n).join(', ')}` : ''}\n¿Me pueden cotizar?`;
+  $('app').innerHTML = `<div class="q" style="margin-top:20px"><div class="kick">Tu resultado</div><h2>Lo que más te serviría</h2><p class="sub">Según cómo usas tu vista en el día a día.</p>
+  ${top.map((r, n) => card(r, n)).join('') || '<p class="sub">Con tus respuestas, un cristal con antirreflejo básico es suficiente.</p>'}
+  ${ctrl ? `<div class="alert"><span>🩺</span><div><b>Te recomendamos un control de la vista</b>${A.ctrl === 'viejo' ? 'Pasaron más de 2 años desde el último: tu receta puede haber cambiado.' : 'Para confirmar qué necesitas de cerca, hace falta una receta actualizada.'}</div></div>` : ''}
+  ${rest.length ? `<h4>También podrías considerar</h4>${rest.map(r => card(r, -1)).join('')}` : ''}
+  <a class="btn wa" style="margin-top:18px" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">Cotizar por WhatsApp</a>
+  <div class="row"><a class="btn pri" href="agenda.html?servicio=receta">Agendar hora</a><button class="btn" id="re">Repetir</button></div>
+  <p class="note">Orientación general, no un diagnóstico. El tipo de cristal final depende de tu receta y lo definimos contigo en la óptica.</p></div>`;
+  $('re').onclick = () => { for (const k in A) delete A[k]; i = 0; ask(); };
+}
+intro();
+</script>
+</body>
+</html>
