@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulador de visión · Óptica Duhalde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16161a;--mute:#6c6c74;--line:#e7e5e1;--card:#fff;--soft:#f2f1ee;--brand:#5a6088;--lav:#9ea2ba}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0 0 var(--sh,45%) 0;touch-action:none}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);color:#fff}
+.top a,.top button{color:#fff;text-decoration:none;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);border-radius:999px;padding:6px 12px;backdrop-filter:blur(6px)}
+.top b{font-size:15px;margin-right:auto}
+.lab{position:absolute;top:calc(58px + env(safe-area-inset-top));z-index:4;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.55);padding:5px 10px;border-radius:999px;pointer-events:none;white-space:nowrap}
+#labL{left:10px}#labR{right:10px;background:rgba(90,96,136,.9)}
+#split{position:absolute;top:0;bottom:0;width:48px;margin-left:-24px;z-index:3;cursor:ew-resize;touch-action:none}
+#split::before{content:"";position:absolute;left:23px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+#split::after{content:"⇆";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-radius:24px 24px 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));max-height:62dvh;overflow:auto}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+h2{margin:12px 0 2px;font-size:20px;line-height:1.2}
+.desc{margin:0;color:var(--mute);font-size:14px}
+.ctl{margin-top:12px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ctl label span{color:var(--brand);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--brand);margin:6px 0 0}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.info{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mute);margin-top:12px}
+.info b{color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);padding:0 12px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0}
+#start{position:fixed;inset:0;z-index:10;background:radial-gradient(700px 500px at 20% 0%,#2a2d45,#121216 70%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 22px calc(28px + env(safe-area-inset-bottom))}
+#start h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+#start p{opacity:.82;margin:0 0 18px;max-width:30em}
+#start .btn{flex:none;width:100%;margin-top:8px}
+#start .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+</style>
+</head>
+<body>
+<div id="view"><canvas id="gl"></canvas><div id="split"></div><span class="lab" id="labL">Sin lentes</span><span class="lab" id="labR">Con lentes</span></div>
+<div class="top"><a href="./">← Tienda</a><b>Simulador de visión</b><button id="flip" hidden>Girar cámara</button></div>
+<section class="sheet" id="sheet">
+  <div class="chips" id="modes"></div>
+  <h2 id="mT"></h2><p class="desc" id="mD"></p>
+  <div id="ctls"></div>
+  <div class="info" id="mI"></div>
+  <div class="row"><a class="btn" href="test-cristales.html">¿Qué cristal necesito?</a><a class="btn pri" href="agenda.html?servicio=receta">Agendar hora</a></div>
+  <p class="note">Simulación ilustrativa: muestra cómo se ve en general cada condición, no cómo ve una persona en particular. Solo un control de la vista indica qué necesitas.</p>
+</section>
+<div id="start">
+  <h1>Mira el mundo como lo ve otra persona</h1>
+  <p>Apunta la cámara a tu alrededor y desliza la línea para comparar la visión sin lentes y con lentes. Ideal para entender qué le pasa a un hijo, un papá o a ti mismo.</p>
+  <button class="btn pri" id="goCam">Usar la cámara</button>
+  <button class="btn ghost" id="goImg">Ver con una imagen de ejemplo</button>
+  <p class="note" style="color:rgba(255,255,255,.6)">La imagen se procesa solo en tu teléfono. No se graba ni se envía.</p>
+</div>
+
+<script>
+// ---------- Condiciones ----------
+// Diámetro del círculo de desenfoque ≈ pupila × dioptrías (en radianes). Con una cámara de ~64° eso da los píxeles de blur.
+const MODES = {
+  miopia:{n:'Miopía', t:'Miopía: lo lejano se ve borroso', d:'Es la más común en niños y jóvenes. De cerca se ve bien, pero las caras, la pizarra o los letreros se desdibujan.', ctl:[['dio', 'Graduación', 0.25, 6, 0.25, 1.5, v => `−${v.toFixed(2)}`, ['−0,25', '−3', '−6']]], i:'<b>Con lentes:</b> un cristal monofocal corrige la distancia. En niños, existen cristales especiales que ayudan a frenar el avance de la miopía: pregúntanos.', L:'Sin lentes', R:'Con lentes'},
+  astig:{n:'Astigmatismo', t:'Astigmatismo: todo se estira hacia un lado', d:'El ojo enfoca distinto en cada dirección. Las líneas se ven dobles o "corridas" y cansa leer.', ctl:[['dio', 'Cilindro', 0.25, 4, 0.25, 1.5, v => `−${v.toFixed(2)}`, ['−0,25', '−2', '−4']], ['eje', 'Eje', 0, 180, 5, 30, v => `${v}°`, ['0°', '90°', '180°']]], i:'<b>Con lentes:</b> un cristal tórico corrige el astigmatismo en su eje exacto, que sale en tu receta.', L:'Sin lentes', R:'Con lentes'},
+  presbicia:{n:'Presbicia', t:'Presbicia: cuesta ver de cerca', d:'Aparece en casi todos desde los 40. El celular o un menú se ven borrosos y hay que alejarlos. Apunta la cámara a algo cercano, como un texto.', ctl:[['dio', 'Adición', 0.75, 3, 0.25, 1.75, v => `+${v.toFixed(2)}`, ['+0,75', '+1,75', '+3']]], i:'<b>Con lentes:</b> lentes de lectura, ocupacionales o multifocales, según si también necesitas ver de lejos.', L:'Sin lentes', R:'Con lentes'},
+  noche:{n:'Reflejos de noche', t:'Manejar de noche: reflejos en el cristal', d:'Un cristal sin tratamiento refleja parte de la luz: aparecen brillos y "fantasmas" alrededor de los focos. Funciona mejor apuntando a luces en un lugar oscuro.', ctl:[['dio', 'Reflejos', 0, 1, 0.05, 0.7, v => `${Math.round(v*100)} %`, ['Pocos', '', 'Muchos']]], i:'<b>Con antirreflejo:</b> el cristal deja pasar casi toda la luz y los reflejos casi desaparecen. Es el tratamiento que más se nota.', L:'Sin antirreflejo', R:'Con antirreflejo'},
+  sol:{n:'Sol y polarizado', t:'Sol fuerte: encandilamiento', d:'El reflejo del sol en el pavimento, el agua o el auto de adelante encandila y borra los detalles.', ctl:[['dio', 'Intensidad del sol', 0, 1, 0.05, 0.7, v => `${Math.round(v*100)} %`, ['Nublado', '', 'Pleno sol']]], i:'<b>Con lentes polarizados:</b> bloquean la luz reflejada en superficies planas. Ves con más contraste y menos cansancio. También existen con tu receta.', L:'Sin polarizado', R:'Polarizado'}
+};
+const ST = {mode:'miopia', v:{}, split:0.5, src:null, facing:'environment'};
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const sheet = $('sheet');
+new ResizeObserver(() => document.documentElement.style.setProperty('--sh', sheet.offsetHeight - 16 + 'px')).observe(sheet);
+$('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button class="chip" data-m="${k}">${m.n}</button>`).join('');
+$('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (b){ ST.mode = b.dataset.m; ui(); } };
+function ui(){
+  const m = MODES[ST.mode];
+  $('modes').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === ST.mode));
+  $('mT').textContent = m.t; $('mD').textContent = m.d; $('mI').innerHTML = m.i; $('labL').textContent = m.L; $('labR').textContent = m.R;
+  ST.v = {};
+  $('ctls').innerHTML = m.ctl.map(([k, n, a, b, s, d, f, t]) => { ST.v[k] = d; return `<div class="ctl"><label>${n} <span id="o_${k}">${f(d)}</span></label><input type="range" id="r_${k}" min="${a}" max="${b}" step="${s}" value="${d}"><div class="ticks">${t.map(x => `<span>${x}</span>`).join('')}</div></div>`; }).join('');
+  for (const [k, , , , , , f] of m.ctl){ const r = $('r_' + k); r.oninput = () => { ST.v[k] = +r.value; $('o_' + k).textContent = f(+r.value); }; }
+}
+// línea divisoria
+const sp = $('split');
+const place = () => { sp.style.left = ST.split*100 + '%'; };
+sp.addEventListener('pointerdown', e => { sp.setPointerCapture(e.pointerId); sp.dataset.d = 1; });
+sp.addEventListener('pointermove', e => { if (!sp.dataset.d) return; const r = $('view').getBoundingClientRect(); ST.split = Math.min(0.97, Math.max(0.03, (e.clientX - r.left)/r.width)); place(); });
+sp.addEventListener('pointerup', () => delete sp.dataset.d);
+$('view').addEventListener('pointerdown', e => { if (e.target === sp) return; const r = $('view').getBoundingClientRect(); ST.split = Math.min(0.97, Math.max(0.03, (e.clientX - r.left)/r.width)); place(); });
+place(); ui();
+
+// ---------- Fuente de imagen ----------
+const video = document.createElement('video'); video.playsInline = true; video.muted = true;
+let stream = null;
+async function cam(){
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:ST.facing, width:{ideal:1280}, height:{ideal:720}}, audio:false});
+    video.srcObject = stream; await video.play(); ST.src = video; $('flip').hidden = false; $('start').hidden = true;
+  } catch { $('start').querySelector('p').textContent = location.protocol === 'file:' ? 'La cámara solo funciona con la página publicada (https). Puedes usar la imagen de ejemplo.' : 'No pudimos abrir la cámara. Prueba con la imagen de ejemplo.'; }
+}
+function sample(){
+  // Escena de ejemplo: letrero lejano, texto cercano y luces (dibujada, sin fotos externas)
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 960; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 960); g.addColorStop(0, '#1b2440'); g.addColorStop(.55, '#3a4a6b'); g.addColorStop(.56, '#2a2a2e'); g.addColorStop(1, '#141416'); x.fillStyle = g; x.fillRect(0, 0, 1280, 960);
+  for (let i = 0; i < 9; i++){ x.fillStyle = `hsl(220 15% ${14 + i%3*4}%)`; x.fillRect(i*150 - 20, 260 - (i*37)%120, 130, 300); for (let w = 0; w < 18; w++){ x.fillStyle = (w*7 + i)%5 ? '#f6d68a' : '#33384a'; x.fillRect(i*150 + (w%3)*36, 290 - (i*37)%120 + Math.floor(w/3)*40, 20, 22); } }
+  x.fillStyle = '#1f6f3a'; x.fillRect(420, 120, 440, 150); x.strokeStyle = '#fff'; x.lineWidth = 6; x.strokeRect(432, 132, 416, 126);
+  x.fillStyle = '#fff'; x.font = '700 64px Figtree, Arial'; x.textAlign = 'center'; x.fillText('CONCEPCIÓN', 640, 190); x.font = '600 40px Figtree, Arial'; x.fillText('Centro  2 km  →', 640, 240);
+  for (const [px, py, r] of [[160, 600, 16], [300, 610, 12], [980, 600, 18], [1120, 612, 13], [640, 640, 10]]){ const rg = x.createRadialGradient(px, py, 0, px, py, r*3); rg.addColorStop(0, '#fff'); rg.addColorStop(.3, '#fff6d0'); rg.addColorStop(1, 'rgba(255,240,200,0)'); x.fillStyle = rg; x.beginPath(); x.arc(px, py, r*3, 0, 7); x.fill(); }
+  x.fillStyle = '#f4f1ea'; x.beginPath(); x.roundRect(200, 700, 880, 240, 18); x.fill();
+  x.fillStyle = '#16161a'; x.textAlign = 'left'; x.font = '700 34px Figtree, Arial'; x.fillText('Menú del día', 240, 752);
+  x.font = '400 24px Figtree, Arial'; ['Cazuela de vacuno con zapallo ........ $6.900', 'Pastel de choclo ............................. $7.500', 'Ensalada chilena y pan amasado ...... $3.200'].forEach((t, i) => x.fillText(t, 240, 800 + i*38));
+  x.font = '400 15px Figtree, Arial'; x.fillStyle = '#555'; x.fillText('Precios incluyen IVA. Consulte por alternativas vegetarianas y sin gluten.', 240, 918);
+  ST.src = c; ST.still = true; $('start').hidden = true;
+}
+$('goCam').onclick = cam; $('goImg').onclick = sample;
+$('flip').onclick = () => { ST.facing = ST.facing === 'user' ? 'environment' : 'user'; cam(); };
+
+// ---------- WebGL ----------
+const cv = $('gl'), gl = cv.getContext('webgl', {premultipliedAlpha:false, preserveDrawingBuffer:true});
+const VS = `attribute vec2 p; varying vec2 uv; void main(){ uv = p*.5+.5; gl_Position = vec4(p,0.,1.); }`;
+const FS = `precision highp float;
+varying vec2 uv; uniform sampler2D t; uniform vec2 res, tex; uniform vec4 fit; uniform float split, r, ang, k, mir; uniform int mode;
+vec3 src(vec2 q){ q = fit.xy + q*fit.zw; if (mir > .5) q.x = 1. - q.x; return texture2D(t, vec2(q.x, 1. - q.y)).rgb; }
+const int N = 32; const float GA = 2.39996323;
+vec3 blur(vec2 q, float rad, mat2 M){ vec3 s = vec3(0.); for (int i = 0; i < N; i++){ float fi = float(i) + .5; float rr = sqrt(fi/float(N)); float a = fi*GA; vec2 o = M*vec2(cos(a), sin(a))*rr*rad/res; s += src(q + o); } return s/float(N); }
+vec3 glow(vec2 q, float rad){ vec3 s = vec3(0.); for (int i = 0; i < 24; i++){ float fi = float(i) + .5; float rr = sqrt(fi/24.); float a = fi*GA; vec3 c = src(q + vec2(cos(a), sin(a))*rr*rad/res); s += max(c - .78, 0.)*(1. - rr); } return s/12.; }
+void main(){
+  vec2 q = uv; bool L = q.x < split; vec3 c;
+  if (mode == 0 || mode == 2){ c = L ? blur(q, r, mat2(1.)) : src(q); }
+  else if (mode == 1){ float ca = cos(ang), sa = sin(ang); mat2 R = mat2(ca, sa, -sa, ca); mat2 M = R*mat2(1., 0., 0., .12); c = L ? blur(q, r, M) : src(q); }
+  else if (mode == 3){ vec3 b = src(q); if (L){ b += max(src(.5 - (q - .5)*.96) - .7, 0.)*1.6*k + glow(q, 70.*k + 10.)*1.6*k; b += max(src(q + vec2(.012, .02)) - .75, 0.)*1.2*k; } else { b += glow(q, 14.)*.25*k; } c = b; }
+  else { vec3 b = src(q); if (L){ float lum = dot(b, vec3(.299, .587, .114)); b = mix(b, vec3(1.), smoothstep(.45, 1., lum)*.75*k) + .08*k; } else { b *= mix(1., .62, k); float lum = dot(b, vec3(.299, .587, .114)); b = mix(vec3(lum), b, 1. + .35*k); b = min(b, vec3(.82)); b = pow(b, vec3(1. - .12*k)); } c = b; }
+  if (abs(uv.x - split) < 1./res.x) c = vec3(1.);
+  gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
+}`;
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const pl = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+const U = n => gl.getUniformLocation(pr, n);
+const MODE_I = {miopia:0, astig:1, presbicia:2, noche:3, sol:4};
+let uploaded = null;
+function frame(){
+  requestAnimationFrame(frame);
+  const s = ST.src; if (!s) return;
+  const sw = s.videoWidth || s.width, shh = s.videoHeight || s.height; if (!sw) return;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(cv.clientWidth*dpr), H = Math.round(cv.clientHeight*dpr);
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  gl.viewport(0, 0, W, H);
+  if (s === video || uploaded !== s){ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, s); uploaded = s; }
+  // recorte tipo "cover"
+  const ca = W/H, ia = sw/shh; let fw = 1, fh = 1; if (ia > ca) fw = ca/ia; else fh = ia/ca;
+  gl.uniform4f(U('fit'), (1 - fw)/2, (1 - fh)/2, fw, fh);
+  gl.uniform2f(U('res'), W, H);
+  const v = ST.v, m = ST.mode;
+  const pxPerRad = W/fw/1.117;                               // ~64° de campo horizontal de la imagen completa
+  const rad = (m === 'miopia' || m === 'astig' || m === 'presbicia') ? 0.003*(v.dio || 0)*pxPerRad*1.4*(m === 'astig' ? 1.5 : 1) : 0;
+  gl.uniform1f(U('r'), Math.min(rad, 90)); gl.uniform1f(U('ang'), (v.eje || 0)*Math.PI/180); gl.uniform1f(U('k'), v.dio ?? 0);
+  gl.uniform1f(U('split'), ST.split); gl.uniform1f(U('mir'), s === video && ST.facing === 'user' ? 1 : 0); gl.uniform1i(U('mode'), MODE_I[m]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+requestAnimationFrame(frame);
+window.__sample = sample;
+</script>
+</body>
+</html>
